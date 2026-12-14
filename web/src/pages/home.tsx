@@ -277,6 +277,8 @@ const PIPELINES: { id: keyof typeof bench.pipelines; label: string; graph: boole
   { id: "hybrid", label: "Hybrid: keyword and vector", graph: false },
   { id: "graph", label: "Graph: keyword seeds and citation walk", graph: true },
   { id: "graph_hybrid", label: "Graph with hybrid seeds", graph: true },
+  { id: "graph_adaptive", label: "Graph, adaptive walk", graph: true },
+  { id: "graph_hybrid_adaptive", label: "Graph, hybrid seeds, adaptive walk", graph: true },
 ]
 
 function Results() {

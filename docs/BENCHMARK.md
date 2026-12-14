@@ -134,3 +134,33 @@ The other pipelines send the same number of passages in the same prompt, so thei
 Answer accuracy for the hybrid pipeline was 82.1% through the API and 75.7% through the command-line backend. The two backends differ in thinking settings, so accuracy is compared only within one backend. All five pipelines above ran on the same one.
 
 **Graph state.** After this run the graph was upgraded in place to carry an evidence record on every citation edge. The edge set did not change, and a retrieval rerun on the test split returned the same Both@10 and Recall@10 for all five pipelines.
+
+## Adaptive walk
+
+Added by hand from [`test-answers-adaptive`](../results/test-answers-adaptive.json); `niyam eval report` regenerates only the sections above. The run used the same answer model (`claude-haiku-5-5`), answer prompt (`deee34108274`), judge (`claude-sonnet-5-5`), judge prompt (`d46360e6eb70`) and command-line backend as the run above, on the same 502 test questions. The adaptive scorers were fitted on the dev splits only ([ADAPTIVE.md](ADAPTIVE.md)). Retrieval latency is not reported: other jobs were reading the same HydraDB node during the run.
+
+| Pipeline | Accuracy | Both@10 | Recall@10 |
+| --- | --- | --- | --- |
+| graph | 0.888 [0.861, 0.914] | 0.964 [0.946, 0.980] | 0.979 [0.968, 0.988] |
+| graph_hybrid | 0.886 [0.857, 0.912] | 0.974 [0.960, 0.988] | 0.986 [0.978, 0.993] |
+| graph_adaptive | 0.871 [0.841, 0.898] | 0.954 [0.934, 0.972] | 0.976 [0.966, 0.985] |
+| graph_hybrid_adaptive | 0.876 [0.847, 0.906] | 0.962 [0.944, 0.978] | 0.980 [0.970, 0.988] |
+
+Paired on the same questions, exact two-sided McNemar test:
+
+| Control | Walk | Metric | N | Wins | Losses | Difference [95% CI] | p |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| bm25 | graph_adaptive | Both@10 | 502 | 108 | 1 | +0.213 [+0.179, +0.249] | 3.39e-31 |
+| bm25 | graph_adaptive | accuracy | 502 | 92 | 23 | +0.137 [+0.100, +0.179] | 5.79e-11 |
+| hybrid | graph_hybrid_adaptive | Both@10 | 502 | 83 | 0 | +0.165 [+0.133, +0.199] | 2.07e-25 |
+| hybrid | graph_hybrid_adaptive | accuracy | 502 | 78 | 18 | +0.120 [+0.082, +0.155] | 4.45e-10 |
+| graph | graph_adaptive | Both@10 | 502 | 7 | 12 | -0.010 [-0.028, +0.008] | 0.359 |
+| graph | graph_adaptive | accuracy | 502 | 19 | 28 | -0.018 [-0.044, +0.010] | 0.243 |
+| graph_hybrid | graph_hybrid_adaptive | Both@10 | 502 | 4 | 10 | -0.012 [-0.028, +0.002] | 0.18 |
+| graph_hybrid | graph_hybrid_adaptive | accuracy | 502 | 23 | 28 | -0.010 [-0.036, +0.018] | 0.576 |
+
+On these citation-dependent questions the adaptive walk is 1 to 2 points below the plain walk, and the difference is not significant. It keeps most of the walk's gain over its own seeds. Its purpose is the general question sets, where the plain walk loses to keyword search ([BENCHMARK-GENERAL.md](BENCHMARK-GENERAL.md)). Each pipeline was answered and judged once, so run-to-run variation of the model is not measured.
+
+```bash
+uv run niyam eval run --split test --retrievers graph_adaptive,graph_hybrid_adaptive --tag test-answers-adaptive
+```

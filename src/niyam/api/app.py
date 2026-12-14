@@ -36,6 +36,7 @@ from niyam.api.schemas import (
     LinkedPassage,
     PassageOut,
     ReferencesResponse,
+    WalkDecision,
 )
 from niyam.api.security import AccessControl
 from niyam.api.security import describe as describe_access
@@ -121,6 +122,15 @@ def _retrieve(
     return services.retriever(FALLBACK_RETRIEVER).retrieve(question, k), FALLBACK_RETRIEVER, [
         note
     ]
+
+
+def _walk(retrieval: Retrieval) -> list[WalkDecision]:
+    """The adaptive walk's decisions, if the retriever recorded them."""
+    rows = retrieval.meta.get("walk") if isinstance(retrieval.meta, dict) else None
+    if not isinstance(rows, list):
+        return []
+    fields = set(WalkDecision.model_fields)
+    return [WalkDecision(**{k: v for k, v in row.items() if k in fields}) for row in rows]
 
 
 def _cited(services: Services, retrieval: Retrieval, pids: list[str]) -> list[CitedPassage]:
@@ -259,6 +269,7 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
         graph_bookmark=None if graph_failed else stamp.bookmark,
         graph_consistency=None if graph_failed else stamp.consistency,
         retriever_used=used,
+        walk=_walk(retrieval),
         degraded=bool(notes),
         degraded_reasons=notes,
         usage=answer.usage,

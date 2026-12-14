@@ -87,6 +87,7 @@ curl -s localhost:8080/ask -H 'content-type: application/json' \
   "graph_bookmark": null,
   "graph_consistency": null,
   "retriever_used": "graph",
+  "walk": [],
   "degraded": false,
   "degraded_reasons": [],
   "usage": {"input_tokens": 100, "output_tokens": 20, "cost_usd": 0.001, "latency_ms": 0.0, "calls": 1},
@@ -108,6 +109,12 @@ lookup. They are null without a graph read or after graph retrieval failed.
 The normal consistency is `causal`. A retrieval timeout falls back to
 `bm25` and records the reason in `degraded_reasons`. If only the later
 citation lookup fails, the API keeps the answer and reports the missing links.
+
+`walk` is filled only by the adaptive retrievers (`graph_adaptive`,
+`graph_hybrid_adaptive`). It lists every passage the citation walk reached, with
+`admitted` (whether it took a place in the top `k`), `reason`, `chance` (the
+scorer's estimate that it is relevant), `via` (the search result it was reached
+from), `direction` and `citation` (the citing words on the edge).
 
 Each cited passage has a `tag`: the answer cites it as `[P<tag>]`, its rank in the
 retrieval.

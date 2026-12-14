@@ -6,6 +6,8 @@ Financial regulation is written as a web of rules that point at each other. "Sub
 
 *Niyam* (नियम) is the Hindi word for rule.
 
+**Live:** https://niyam.pallabdas.me (web app and API; the API is under `/api`, for example `/api/health`).
+
 ## Who it is for
 
 Compliance officers, regulatory lawyers and risk teams at banks, fintechs and asset managers. They answer questions like "may the customer still claim a refund after the deadline?" every day, and each wrong answer is a regulatory finding. See [docs/PLAN.md](docs/PLAN.md) for the market, the product plan and the research behind this choice.
@@ -66,7 +68,7 @@ All gold passages in the top 10, on three RegNLP test sets over the same 13,015 
 - The settings were fitted on the development splits. The test sets were run once, afterwards.
 - It makes the same two HydraDB reads as the plain walk and adds about one millisecond.
 
-Method and full tables: [docs/ADAPTIVE.md](docs/ADAPTIVE.md), [docs/BENCHMARK-GENERAL.md](docs/BENCHMARK-GENERAL.md). The answer-accuracy numbers below are for the plain walk; the adaptive walk has not been through the answer and judge run yet.
+Method and full tables: [docs/ADAPTIVE.md](docs/ADAPTIVE.md), [docs/BENCHMARK-GENERAL.md](docs/BENCHMARK-GENERAL.md). Answer accuracy for the adaptive walk is in the next section.
 
 ### Answer accuracy, cost and latency
 
@@ -79,6 +81,10 @@ Every question was then answered by `claude-haiku-5-5` from the 10 retrieved pas
 | Hybrid | 75.7% | 71.9 to 79.3 |
 | **Graph** | **88.8%** | 86.1 to 91.4 |
 | **Graph with hybrid seeds** | **88.6%** | 85.7 to 91.2 |
+| Graph, adaptive walk | 87.1% | 84.1 to 89.8 |
+| Graph with hybrid seeds, adaptive walk | 87.6% | 84.7 to 90.6 |
+
+The adaptive walk ran later with the same model, prompt, judge and backend. On these citation-dependent questions it is 1.8 and 1.0 points below the plain walk, which is not significant (McNemar p = 0.24 and 0.58); it is built for the general question sets above.
 
 Against vector RAG, the graph pipeline answers 114 questions correctly that vector RAG gets wrong, and loses 19. With the same seeds, the walk adds 15.5 points over BM25 (98 won, 20 lost) and 12.9 points over hybrid (88 won, 23 lost).
 
