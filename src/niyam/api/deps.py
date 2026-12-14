@@ -146,7 +146,7 @@ class Services:
         return self._corpus.built
 
     def close(self) -> None:
-        for lazy in (self._history, self._translator):
+        for lazy in (self._history, self._translator, self._backend):
             if lazy.built and hasattr(lazy.get(), "close"):
                 lazy.get().close()
 

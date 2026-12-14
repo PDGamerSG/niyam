@@ -37,6 +37,9 @@ class AskResponse(BaseModel):
     answer_english: str
     cited: list[CitedPassage]
     paths: list[PathStep]
+    connections: list[list[PathStep]] = Field(default_factory=list)
+    graph_bookmark: str | None = None
+    graph_consistency: str | None = None
     retriever_used: str
     degraded: bool = False
     degraded_reasons: list[str] = Field(default_factory=list)
@@ -85,7 +88,21 @@ class CheckResult(BaseModel):
     detail: str = ""
 
 
+class CitationPaths(BaseModel):
+    paths: list[list[PathStep]]
+    message: str | None = None
+
+
+class HydraHealth(BaseModel):
+    ready: bool | None = None
+    query_failures: int | None = None
+    query_timeouts: int | None = None
+    cache_bytes: int | None = None
+    mean_query_ms: float | None = None
+
+
 class HealthResponse(BaseModel):
+    hydradb: HydraHealth | None = None
     status: str  # "ok" when every check passes, otherwise "degraded"
     corpus: CheckResult
     graph: CheckResult
