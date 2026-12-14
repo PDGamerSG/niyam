@@ -13,7 +13,8 @@ judge prompts, so the published benchmark does not move.
 | Answer checks | `check_citations` plus a strict figure check | `trust/citation_check.py` |
 | Obligation register | `insert.facts` (entities, relations, evidence) | `trust/obligations.py` |
 | Dated answers and audit replay | `neighbors(as_of=, known_at=)`, `diff(...).timeline()` | `temporal/history.py` |
-| Agent access | `selfgraph mcp --read-only` | `make mcp` |
+| Change impact report | `algo.SSpaths` (through `dependents`), decision traces, `relations.iterate`, `relations.list` | `trust/impact.py`, `GET /passages/{pid}/impact-report` |
+| Agent access | `selfgraph mcp --read-only`, over stdio or streamable HTTP with a bearer token | `make mcp`, `make mcp-http` |
 
 The HTTP routes are in `src/niyam/api/routes_trust.py`. The CLI group is
 `niyam trust`. Both use the HydraDB node from the settings. Set
@@ -492,6 +493,96 @@ server's tool list:
 Checked on embedded Kuzu: a read-only server listed 30 tools, none of them a write
 tool, and `relation_evidence` returned the citation evidence of a fixture edge.
 
+### Over HTTP with a bearer token
+
+SelfGraph 0.3.0 can also serve the same tools over streamable HTTP at `/mcp`.
+`make mcp-http` starts it read-only on the regulation namespace:
+
+```bash
+export NIYAM_MCP_TOKEN=$(openssl rand -hex 32)
+make mcp-http      # http://127.0.0.1:8765/mcp
+```
+
+- It refuses to start when `NIYAM_MCP_TOKEN` is unset or shorter than 16
+  characters.
+- The token reaches SelfGraph as `SELFGRAPH_MCP_TOKEN`, not as `--token`, so it does
+  not show in the process list.
+- It binds to 127.0.0.1 by default. `NIYAM_MCP_HOST` and `NIYAM_MCP_PORT` change the
+  address and port (default 8765).
+- It reads the same `NIYAM_HYDRADB_URI`, `NIYAM_HYDRADB_USER` and
+  `NIYAM_HYDRADB_TOKEN` as `make mcp`.
+
+Every request must send `Authorization: Bearer <token>`. Client configuration for
+an MCP client that connects over HTTP (Claude Code reads `${NIYAM_MCP_TOKEN}` from
+the environment in `.mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "niyam-regulations": {
+      "type": "http",
+      "url": "http://127.0.0.1:8765/mcp",
+      "headers": {"Authorization": "Bearer ${NIYAM_MCP_TOKEN}"}
+    }
+  }
+}
+```
+
+or from the command line:
+
+```bash
+claude mcp add --transport http niyam-regulations http://127.0.0.1:8765/mcp \
+    --header "Authorization: Bearer $NIYAM_MCP_TOKEN"
+```
+
+Checked against the local HydraDB node, read-only, with curl and with the `mcp`
+Python client (2.3.0):
+
+```text
+no token                 HTTP 401  {"error":"a valid bearer token is required"}
+                                   www-authenticate: Bearer
+wrong token              HTTP 401  {"error":"a valid bearer token is required"}
+right token, Host: example.com
+                         HTTP 403  {"error":"the Host header must name a loopback address"}
+right token, initialize  HTTP 200  mcp-session-id: ...
+tools/list               30 tools: check_answerable, check_citations, check_readiness,
+                         code_impact, draft_schema_from_tables, entity_evidence,
+                         entity_merges, find_entities, find_path, get_decision,
+                         get_entity, get_preference, get_relation, get_schema,
+                         graph_diff, list_decisions, list_entities, list_namespaces,
+                         list_preferences, list_relations,
+                         maintenance_duplicate_entities, neighbors,
+                         preference_versions, relation_evidence, relation_versions,
+                         retrieve, run_cypher, search, suggest_schema, use_namespace
+mcp client, no token     refused: MCPError Server returned an error response
+mcp client, with token   30 tools, no insert, update, delete, certify or create tool
+  neighbors(passage 4 1.2.2, in, REFERS_TO)
+                         4 1.2.3, 4 10.2.1.Guidance, 4 3.2.2, 4 7.1.2
+```
+
+The four citing passages match the first hop of the impact report for the same
+rule. The scripts used are plain JSON-RPC `initialize`, `notifications/initialized`
+and `tools/list` calls; no tool that writes was called.
+
+Limits of the HTTP mode in 0.3.0:
+
+- One shared bearer token. There are no users, scopes, expiry or rate limit, and
+  no OAuth. Anyone with the token has every read tool.
+- Plain HTTP. There is no TLS option. To serve other machines, set
+  `NIYAM_MCP_HOST=0.0.0.0` and put a TLS proxy in front.
+- On a loopback address the server also refuses a `Host` or `Origin` header that
+  does not name a loopback address (403, its guard against DNS rebinding). So a
+  proxy or tunnel in front of a 127.0.0.1 server must pass `Host: 127.0.0.1`, or the
+  server must bind to a non-loopback address, where these header checks are off and
+  only the token is checked.
+- The read-only limits above still hold: `use_namespace` can switch to another
+  namespace on the same node (such as `niyam-rules`), and `run_cypher` reads every
+  namespace. Its write guard is a keyword scan, which SelfGraph itself calls "a
+  guard, not a sandbox". For a hard limit, give the server a HydraDB user that can
+  only read, on a node that holds only the regulation graph.
+- `check_answerable` and `check_readiness` are served but read a lot. Readiness
+  reads the whole namespace; `check_answerable` timed out on HydraDB before.
+
 ## What was verified where
 
 | Check | Where |
@@ -503,9 +594,32 @@ tool, and `relation_evidence` returned the citation evidence of a fixture edge.
 | Answer checks | unit tests, no store; the recorded test answers with `scripts/measure_citation_check.py` |
 | Obligation extraction | fake LLM in tests; three passages live on the Claude CLI backend, stored in embedded Kuzu |
 | Replay and timeline | embedded Kuzu (tests and demo) |
-| MCP read-only server | embedded Kuzu |
+| MCP read-only server | embedded Kuzu (stdio); local HydraDB node, read-only (HTTP with token) |
+| Change impact report | unit tests (MemoryBackend, embedded Kuzu); local HydraDB node, read-only |
 
 Nothing in this work wrote to the live HydraDB node.
+
+## Change impact report
+
+`GET /passages/{pid}/impact-report` lists what to re-check after a rule changes: the
+rules that cite it within 1 to 3 hops, the review of each citation edge on their
+paths, the obligations stored on the rule and on each dependent, and the amendments
+recorded for any of them. `format=markdown` returns the same as a printable memo.
+It only reads. See [API.md](API.md#change-impact-report) for the fields.
+
+- Dependents come from `dependents(pid, hops)`, which is `algo.SSpaths` on HydraDB.
+  Each dependent keeps its shortest path to the rule.
+- The review of an edge is the latest decision trace written by
+  `niyam trust review`. A certification made outside Niyam, with no decision
+  trace, is not shown.
+- Obligations are read with one `FROM_PASSAGE` lookup per passage. Reading every
+  `Obligation` entity by type took 10 s on the local node; the lookups take about
+  6 ms a passage.
+- Changes are amendments recorded by `RuleHistory`, by effective date from `since`.
+  The corpus text that the history stores as version 1 is not listed as a change.
+
+On the local node, the most cited rule (document 28, passage 7.2.1, cited directly by 68 passages) has 116
+dependents within 3 hops, and the report took 0.53 s.
 
 ## Limits
 
