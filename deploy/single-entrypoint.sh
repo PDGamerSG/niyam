@@ -19,10 +19,11 @@ if [ "${NIYAM_BUILD_GRAPH_ON_START:-1}" = "1" ]; then
   (niyam graph wait && niyam graph build) > /var/niyam/graph-build.log 2>&1 &
 fi
 
-# Build the dense index in the background at low priority, so the vector-seeded
-# retrievers become available without any request waiting minutes for it. Until it
-# is ready, /ask serves them with keyword seeds and says so.
-if [ "${NIYAM_WARM_VECTOR_INDEX:-1}" = "1" ]; then
+# Optionally build the dense index in the background at low priority. Off by default:
+# on a one-CPU, 2 GB instance the build had not finished after 47 minutes and slowed
+# every request. Without it, /ask serves the vector-seeded retrievers with keyword
+# seeds and says so.
+if [ "${NIYAM_WARM_VECTOR_INDEX:-0}" = "1" ]; then
   nice -n 15 niyam index build > /var/niyam/index-build.log 2>&1 &
 fi
 
