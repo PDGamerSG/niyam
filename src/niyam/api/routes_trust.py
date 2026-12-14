@@ -18,7 +18,6 @@ from niyam.temporal.models import Replay, TimelineEntry
 from niyam.trust import citation_check, obligations, review
 from niyam.trust.models import (
     AnswerCheckRequest,
-    CitationCheck,
     CitationRecord,
     Modality,
     ObligationList,
@@ -115,8 +114,10 @@ def post_review(
 # Answer checks
 
 
-@router.post("/answers/check", response_model=CitationCheck)
-def post_answer_check(request: AnswerCheckRequest, services: ServicesDep) -> CitationCheck:
+@router.post("/answers/check", response_model=citation_check.AnswerCheck)
+def post_answer_check(
+    request: AnswerCheckRequest, services: ServicesDep
+) -> citation_check.AnswerCheck:
     """Check an answer's [Pn] tags and figures against the passages it cites.
 
     `cited[i].n` is the number the answer uses for that passage; by default it is the

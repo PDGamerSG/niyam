@@ -326,15 +326,26 @@ function AskError({ error, onRetry }: { error: ApiError; onRetry: () => void }) 
   )
 }
 
+const WARNING_LABEL: Record<string, string> = {
+  uncited: "Cites no rule",
+  sources: "About what the sources say",
+  name: "Uses a term the cited rule does not, though another retrieved rule does",
+  example: "A number in an example that no cited rule holds",
+}
+
 /** The API checks every answer against its sources: sentences without support, figures not in a cited rule. */
 function AnswerCheckPanel({ check }: { check: CitationCheck }) {
   const problems = [
     ...check.unsupported_sentences.map((u) => ({ label: "Not backed by the rule it cites", text: u.sentence })),
     ...check.unsupported_figures.map((f) => ({ label: `The ${f.kind} ${f.figure} is not in a cited rule`, text: f.sentence })),
-    ...check.uncited_sentences.map((t) => ({ label: "Cites no rule", text: t })),
     ...check.unknown_citations.map((c) => ({ label: "Cites a passage that was not retrieved", text: c })),
   ]
-  if (check.ok && problems.length === 0) {
+  const notes = check.warnings
+    ? check.warnings.filter((w) => w.kind !== "sources").map((w) => ({ label: WARNING_LABEL[w.kind] ?? w.kind, text: w.sentence }))
+    : check.uncited_sentences.map((t) => ({ label: "Cites no rule", text: t }))
+  const level = check.level ?? (!check.ok ? "fail" : notes.length > 0 ? "review" : "pass")
+
+  if (level === "pass") {
     return (
       <div className="flex items-start gap-2.5 rounded-[10px] border border-border bg-card px-4 py-3 text-[0.9rem]">
         <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
@@ -345,6 +356,23 @@ function AnswerCheckPanel({ check }: { check: CitationCheck }) {
       </div>
     )
   }
+  if (level === "review") {
+    return (
+      <details className="group rounded-[10px] border border-border bg-card px-4 py-3 text-[0.9rem]">
+        <summary className="flex cursor-pointer items-start gap-2.5">
+          <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          <span>
+            <span className="font-medium">Checked against the sources.</span>{" "}
+            <span className="text-muted-foreground">
+              Every cited claim and figure is in a cited rule. {notes.length} {notes.length === 1 ? "note" : "notes"} worth a look.
+            </span>
+          </span>
+        </summary>
+        <CheckList items={notes} />
+      </details>
+    )
+  }
+  const items = [...problems, ...notes]
   return (
     <details className="group rounded-[10px] border border-thread/50 bg-thread-soft/40 px-4 py-3 text-[0.9rem]" open={problems.length <= 3}>
       <summary className="flex cursor-pointer items-start gap-2.5 font-medium">
@@ -355,17 +383,22 @@ function AnswerCheckPanel({ check }: { check: CitationCheck }) {
             : `${problems.length} ${problems.length === 1 ? "part" : "parts"} of the answer need checking against the rules`}
         </span>
       </summary>
-      {problems.length > 0 && (
-        <ul className="mt-3 flex flex-col gap-3 pl-6">
-          {problems.map((p, i) => (
-            <li key={i} className="flex flex-col gap-0.5">
-              <span className="text-[0.8rem] text-thread-ink dark:text-thread">{p.label}</span>
-              <span className="text-muted-foreground">“{p.text}”</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <CheckList items={items} />
     </details>
+  )
+}
+
+function CheckList({ items }: { items: { label: string; text: string }[] }) {
+  if (items.length === 0) return null
+  return (
+    <ul className="mt-3 flex flex-col gap-3 pl-6">
+      {items.map((p, i) => (
+        <li key={i} className="flex flex-col gap-0.5">
+          <span className="text-[0.8rem] text-thread-ink dark:text-thread">{p.label}</span>
+          <span className="text-muted-foreground">“{p.text}”</span>
+        </li>
+      ))}
+    </ul>
   )
 }
 

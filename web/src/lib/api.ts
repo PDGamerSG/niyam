@@ -43,6 +43,9 @@ export type CitationCheck = {
   unknown_citations: string[]
   uncited_sentences: string[]
   unsupported_figures: { figure: string; kind: string; sentence: string }[]
+  /** "pass", "review" (backed, with notes worth a look) or "fail". Older responses omit it. */
+  level?: "pass" | "review" | "fail"
+  warnings?: { kind: "uncited" | "sources" | "name" | "example"; sentence: string; terms: string[] }[]
 }
 
 export type AskResponse = {

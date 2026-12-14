@@ -303,6 +303,10 @@ retrieved passage holds (13 to 14, 3.8.1 to 3.8.2, 15,000 to 16,000), and the
 same answer checked against the passages of another question. The dev split has
 no recorded answers.
 
+The fixes below came from reading the failures in these same answers, so the
+rates are measured in sample and are likely better than on answers the check has
+not seen. The check does not feed any retriever, prompt or benchmark number.
+
 ```bash
 git show origin/main:src/niyam/trust/citation_check.py > /tmp/citation_check_main.py
 NIYAM_DATA_DIR=/path/to/data uv run python scripts/measure_citation_check.py \
