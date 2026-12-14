@@ -1,0 +1,148 @@
+"""Manage and inspect the regulation graph."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import random
+import time
+from contextlib import closing, contextmanager
+
+import typer
+from click import ClickException
+
+from niyam.config import get_settings
+from niyam.data import load_corpus, load_items
+
+app = typer.Typer(no_args_is_help=True)
+
+
+@contextmanager
+def _backend():
+    from niyam.graph.hydra import open_backend
+
+    try:
+        with closing(open_backend()) as backend:
+            yield backend
+    except RuntimeError as exc:
+        raise ClickException(str(exc)) from exc
+
+
+@app.command()
+def wait(timeout: float = 60):
+    """Wait for an authenticated Bolt query."""
+    from niyam.graph.hydra import open_backend
+
+    end = time.monotonic() + timeout
+    while True:
+        try:
+            remaining = max(0.01, end - time.monotonic())
+            open_backend(timeout=min(2, remaining)).close()
+            typer.echo("HydraDB is ready")
+            return
+        except RuntimeError as exc:
+            if time.monotonic() >= end:
+                raise ClickException(str(exc)) from exc
+            time.sleep(min(0.5, max(0, end - time.monotonic())))
+
+
+@app.command()
+def build(rebuild: bool = False, limit: int | None = None):
+    """Load the ADGM corpus with SelfGraph."""
+    from selfgraph.errors import StoreError
+
+    from niyam.graph.build import build as load
+
+    settings = get_settings()
+    if limit is not None and limit <= 0:
+        raise typer.BadParameter("limit must be positive")
+    try:
+        asyncio.run(load(settings, load_corpus(settings.corpus_dir)[:limit], rebuild))
+    except (StoreError, RuntimeError) as exc:
+        raise ClickException(f"Graph build failed. Check 'make hydradb'. {exc}") from exc
+
+
+@app.command()
+def stats():
+    """Count current nodes and relations in HydraDB."""
+    with _backend() as backend:
+        counts = backend.counts()
+    path = get_settings().results_dir / "graph_stats.json"
+    if path.exists():
+        saved = json.loads(path.read_text())
+        if all(saved.get(key) == value for key, value in counts.items()):
+            counts = saved
+    typer.echo(json.dumps(counts, indent=2))
+
+
+@app.command()
+def refs(pid: str):
+    """Show outgoing citations."""
+    with _backend() as backend:
+        for edge in backend.out_edges([pid]):
+            typer.echo(edge.model_dump_json())
+
+
+@app.command()
+def impact(pid: str):
+    """Show passages that cite this passage."""
+    with _backend() as backend:
+        for edge in backend.in_edges([pid]):
+            typer.echo(edge.model_dump_json())
+
+
+def _ratio(n: int, total: int) -> str:
+    return f"{n}/{total} ({n / total:.4f})" if total else "0/0 (undefined)"
+
+
+@app.command()
+def resolve_report(split: str = "dev", sample: int = 10):
+    """Check source to target coverage and sample edges for inspection."""
+    root = get_settings().corpus_dir
+    items = load_items(root, split)
+    corpus = {p.pid: p for p in load_corpus(root)}
+    sources = sorted({q.source_pid for q in items})
+    edges = {}
+    with _backend() as backend:
+        for i in range(0, len(sources), 100):
+            for edge in backend.out_edges(sources[i : i + 100]):
+                edges[edge.from_pid, edge.to_pid] = edge
+    hits = sum(q.gold_pids in edges for q in items)
+    unique = {q.gold_pids for q in items}
+    known = len(unique.intersection(edges))
+    typer.echo(f"{split} pair recall {_ratio(hits, len(items))}")
+    typer.echo(f"Distinct pair recall {_ratio(known, len(unique))}")
+    typer.echo(f"Precision lower bound on split sources {_ratio(known, len(edges))}")
+    typer.echo("Other edges may be valid. The split labels only selected pairs.")
+    for pair in random.Random(42).sample(sorted(edges), min(max(sample, 0), len(edges))):
+        a, b = (corpus[pid] for pid in pair)
+        typer.echo(
+            f"{a.document_id}/{a.passage_id} -> {b.document_id}/{b.passage_id} "
+            f"{edges[pair].citation!r}"
+        )
+
+
+@app.command()
+def compare(split: str = "dev"):
+    """Measure retrieval only. No answer model or API key is needed."""
+    from niyam.graph.retriever import GraphRetriever
+    from niyam.retrieve.bm25 import BM25Retriever
+
+    root = get_settings().corpus_dir
+    passages, items = load_corpus(root), load_items(root, split)
+    bm25 = BM25Retriever(passages)
+    with _backend() as backend:
+        for retriever in (bm25, GraphRetriever(bm25, backend, passages)):
+            both = recall = 0
+            elapsed = 0.0
+            for item in items:
+                result = retriever.retrieve(item.question, k=10)
+                hits = sum(pid in result.pids for pid in item.gold_pids)
+                both += hits == 2
+                recall += hits
+                elapsed += result.latency_ms
+            typer.echo(
+                f"{split} {retriever.name} Both@10 {_ratio(both, len(items))} "
+                f"Recall@10 {_ratio(recall, 2 * len(items))} "
+                f"mean {elapsed / max(1, len(items)):.2f} ms/question"
+            )
