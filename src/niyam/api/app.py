@@ -8,6 +8,7 @@ the synchronous retrievers, the LLM client and SelfGraph's `SyncSelfGraph`.
 
 from __future__ import annotations
 
+import importlib
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -127,6 +128,23 @@ def _unique_steps(steps: list[PathStep]) -> list[PathStep]:
     return list(seen.values())
 
 
+def _links_between(services: Services, pids: list[str]) -> list[PathStep]:
+    """Citation edges that connect the cited passages to each other.
+
+    A citing rule and the rule it cites are often both found by search, so neither
+    carries a walk path. The edge between them is still the reason they belong in
+    one answer, so it is read from the graph and shown.
+    """
+    if len(pids) < 2:
+        return []
+    try:
+        edges = services.backend().out_edges(pids)
+    except Exception:  # noqa: BLE001 - the answer stands without the extra links
+        return []
+    wanted = set(pids)
+    return [edge for edge in edges if edge.to_pid in wanted and edge.to_pid != edge.from_pid]
+
+
 @app.post("/ask", response_model=AskResponse)
 def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
     from niyam.i18n.sarvam import TranslatorError, UnsupportedLanguage
@@ -171,7 +189,10 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
             notes.append(f"answer not translated to {lang} ({error}); returned in English")
 
     cited = _cited(services, retrieval, answer.cited_pids)
-    paths = answer.paths or _unique_steps([step for c in cited for step in c.path])
+    paths = _unique_steps(
+        (answer.paths or [step for c in cited for step in c.path])
+        + _links_between(services, [c.pid for c in cited])
+    )
     return AskResponse(
         answer=text,
         language=lang,
@@ -335,3 +356,12 @@ def health(services: ServicesDep) -> HealthResponse:
         translator=translator,
         passages=count,
     )
+
+
+# Optional route groups. Each module exposes an APIRouter named `router`.
+for _module in ("niyam.api.routes_graph", "niyam.api.routes_trust"):
+    try:
+        app.include_router(importlib.import_module(_module).router)
+    except ModuleNotFoundError as error:
+        if error.name != _module:
+            raise

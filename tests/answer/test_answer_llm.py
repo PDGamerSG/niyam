@@ -264,7 +264,8 @@ def test_cli_backend_command_stdin_and_env(tmp_path, monkeypatch):
     env = seen["kwargs"]["env"]
     assert "CLAUDECODE" not in env and "CLAUDE_CODE_SIMPLE" not in env
     assert env["CLAUDE_CODE_USE_BEDROCK"] == "1"
-    assert env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] == "321"
+    assert env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] == "8000"
+    assert env["MAX_THINKING_TOKENS"] == "0"
     # Per-question cost comes from the price table, not from the CLI report.
     assert usage.cost_usd == pytest.approx(cost_usd("claude-haiku-5-5", 1000, 120, env={}))
     assert client.stats.reported_cost_usd == pytest.approx(0.0123)

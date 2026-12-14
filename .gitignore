@@ -14,3 +14,4 @@ dist/
 .DS_Store
 results/runs/
 .claude/
+.cache-cli/

@@ -42,6 +42,7 @@ log = logging.getLogger(__name__)
 
 BACKEND_ENV = "NIYAM_LLM_BACKEND"
 CLAUDE_BIN_ENV = "NIYAM_CLAUDE_BIN"
+CLI_OUTPUT_HEADROOM = 4
 ANTHROPIC = "anthropic"
 CLAUDE_CLI = "claude-cli"
 BACKENDS = (ANTHROPIC, CLAUDE_CLI)
@@ -285,7 +286,11 @@ class ClaudeCLIBackend:
             if key in _KEEP_VARS
             or (not key.startswith(_PARENT_SESSION_PREFIXES) and key not in _PARENT_SESSION_VARS)
         }
-        env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = str(max_tokens)
+        # The CLI counts thinking tokens against the output cap and cannot turn
+        # thinking off by flag. Ask for no thinking, and leave headroom so a reply
+        # of `max_tokens` visible tokens is never cut off by thinking overhead.
+        env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = str(max(max_tokens * CLI_OUTPUT_HEADROOM, 8000))
+        env.setdefault("MAX_THINKING_TOKENS", "0")
         return env
 
     def call(

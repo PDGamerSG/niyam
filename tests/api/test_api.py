@@ -107,6 +107,37 @@ def client(history, answerer):
 # /ask
 
 
+class SeedsOnlyRetriever:
+    """Finds the citing and the cited passage by search, so neither has a walk path."""
+
+    name = "graph"
+
+    def retrieve(self, question: str, k: int = 10) -> Retrieval:
+        return Retrieval(
+            question=question,
+            retriever=self.name,
+            passages=[
+                RetrievedPassage(passage=BY_PID["p-src"], score=2.0, rank=1),
+                RetrievedPassage(passage=BY_PID["p-tgt"], score=1.0, rank=2),
+            ],
+        )
+
+
+def test_ask_shows_citation_links_between_cited_passages(history, answerer):
+    client = make_client(
+        passages=CORPUS,
+        retrievers={"graph": SeedsOnlyRetriever(), "bm25": BM25Retriever(CORPUS)},
+        backend=MemoryBackend(EDGES),
+        answerer=answerer,
+        translator=Translator("", backoff=0),
+        history=history,
+    )
+    body = client.post("/ask", json={"question": QUESTION, "language": "en"}).json()
+    app.dependency_overrides.clear()
+    assert [c["origin"] for c in body["cited"]] == ["seed", "seed"]
+    assert body["paths"] == [EDGE.model_dump()]
+
+
 def test_ask_in_english_with_graph_paths(client):
     response = client.post("/ask", json={"question": QUESTION, "language": "en"})
     assert response.status_code == 200, response.text
