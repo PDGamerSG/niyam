@@ -1,8 +1,8 @@
 # ObliQA-XRef | ADGM | test
 
-Run [`test-retrieval`](../results/test-retrieval.json) covers 502 questions and 13,015 passages. Reference answers are synthetic and validated by the benchmark authors' pipeline.
+Run [`test-answers`](../results/test-answers.json) covers 502 questions and 13,015 passages. Reference answers are synthetic, not written by lawyers. The benchmark's judge marks each test answer as supported by its two passages.
 
-Retrieval only. Answer accuracy, answer cost and total latency were not measured.
+Every pipeline used `claude-haiku-5-5` with the same prompt. The judge `claude-sonnet-5-5` compared answers with the references. Prompt hashes are `deee34108274` for answers and `d46360e6eb70` for grading.
 
 ## Results per question
 
@@ -10,11 +10,19 @@ Brackets give 95% percentile bootstrap intervals over questions (2,000 samples, 
 
 | Pipeline | Accuracy | Both@10 | Recall@10 | USD | Retrieval p50 ms | Retrieval p95 ms | Total p50 ms | Total p95 ms |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| vector | n/a | 0.723 [0.681, 0.763] | 0.856 [0.834, 0.877] | n/a | 38.55 [37.83, 40.00] | 72.70 [67.58, 81.49] | n/a | n/a |
-| bm25 | n/a | 0.741 [0.703, 0.777] | 0.867 [0.847, 0.885] | n/a | 0.45 [0.44, 0.46] | 0.61 [0.59, 0.64] | n/a | n/a |
-| hybrid | n/a | 0.797 [0.761, 0.833] | 0.896 [0.878, 0.915] | n/a | 44.88 [43.65, 46.44] | 101.97 [91.51, 114.66] | n/a | n/a |
-| graph | n/a | 0.964 [0.946, 0.980] | 0.979 [0.968, 0.988] | n/a | 24.78 [24.00, 25.74] | 41.54 [38.02, 46.31] | n/a | n/a |
-| graph_hybrid | n/a | 0.974 [0.960, 0.988] | 0.986 [0.978, 0.993] | n/a | 64.57 [63.44, 66.02] | 106.23 [100.66, 111.36] | n/a | n/a |
+| vector | 0.699 [0.657, 0.739] | 0.723 [0.681, 0.763] | 0.856 [0.834, 0.877] | 0.001519 [0.001470, 0.001572] | 42.20 [40.91, 43.86] | 94.47 [80.78, 100.45] | 11289.11 [10923.33, 11778.34] | 19746.53 [18706.92, 20674.73] |
+| bm25 | 0.733 [0.693, 0.769] | 0.741 [0.703, 0.777] | 0.867 [0.847, 0.885] | 0.001470 [0.001420, 0.001518] | 0.61 [0.58, 0.63] | 1.15 [1.07, 1.23] | 11129.94 [10698.68, 11540.60] | 18456.23 [17733.32, 19569.33] |
+| hybrid | 0.757 [0.719, 0.793] | 0.797 [0.761, 0.833] | 0.896 [0.878, 0.915] | 0.001537 [0.001485, 0.001587] | 42.93 [42.00, 43.77] | 79.44 [72.60, 91.41] | 11630.39 [11180.25, 12268.62] | 19647.15 [18712.41, 21641.44] |
+| graph | 0.888 [0.861, 0.914] | 0.964 [0.946, 0.980] | 0.979 [0.968, 0.988] | 0.001597 [0.001541, 0.001654] | 25.61 [24.58, 26.45] | 42.80 [39.54, 46.03] | 11726.53 [11260.28, 12295.47] | 20501.13 [19152.28, 22826.18] |
+| graph_hybrid | 0.886 [0.857, 0.912] | 0.974 [0.960, 0.988] | 0.986 [0.978, 0.993] | 0.001599 [0.001545, 0.001654] | 70.51 [68.35, 72.63] | 150.30 [137.92, 172.93] | 11851.90 [11394.93, 12486.17] | 20202.54 [19348.29, 21448.99] |
+
+| Pipeline | Judge cost for the run (USD) |
+| --- | --- |
+| vector | 2.377858 |
+| bm25 | 2.284128 |
+| hybrid | 2.447400 |
+| graph | 2.662642 |
+| graph_hybrid | 2.729338 |
 
 ## Matched controls
 
@@ -23,7 +31,9 @@ Each comparison adds the graph walk to the same seeds. Wins and losses count que
 | Control | Walk | Metric | N | Wins | Losses | Difference [95% CI] | p |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | hybrid | graph_hybrid | Both@10 | 502 | 92 | 3 | +0.177 [+0.143, +0.215] | 7.218e-24 |
+| hybrid | graph_hybrid | accuracy | 502 | 88 | 23 | +0.129 [+0.090, +0.169] | 3.796e-10 |
 | bm25 | graph | Both@10 | 502 | 114 | 2 | +0.223 [+0.187, +0.263] | 1.634e-31 |
+| bm25 | graph | accuracy | 502 | 98 | 20 | +0.155 [+0.116, +0.195] | 1.535e-13 |
 
 ## Evidence pairs
 
@@ -41,31 +51,31 @@ Recall@10 is the fraction of the gold pair found. Both@10 requires both passages
 
 | Method | Pipeline | N | Accuracy | Both@10 | Recall@10 |
 | --- | --- | --- | --- | --- | --- |
-| DPEL | vector | 173 | n/a | 0.763 | 0.876 |
-| SCHEMA | vector | 329 | n/a | 0.702 | 0.845 |
-| DPEL | bm25 | 173 | n/a | 0.746 | 0.870 |
-| SCHEMA | bm25 | 329 | n/a | 0.739 | 0.865 |
-| DPEL | hybrid | 173 | n/a | 0.815 | 0.905 |
-| SCHEMA | hybrid | 329 | n/a | 0.787 | 0.892 |
-| DPEL | graph | 173 | n/a | 0.977 | 0.983 |
-| SCHEMA | graph | 329 | n/a | 0.957 | 0.977 |
-| DPEL | graph_hybrid | 173 | n/a | 0.988 | 0.991 |
-| SCHEMA | graph_hybrid | 329 | n/a | 0.967 | 0.983 |
+| DPEL | vector | 173 | 0.705 | 0.763 | 0.876 |
+| SCHEMA | vector | 329 | 0.696 | 0.702 | 0.845 |
+| DPEL | bm25 | 173 | 0.734 | 0.746 | 0.870 |
+| SCHEMA | bm25 | 329 | 0.733 | 0.739 | 0.865 |
+| DPEL | hybrid | 173 | 0.757 | 0.815 | 0.905 |
+| SCHEMA | hybrid | 329 | 0.757 | 0.787 | 0.892 |
+| DPEL | graph | 173 | 0.890 | 0.977 | 0.983 |
+| SCHEMA | graph | 329 | 0.888 | 0.957 | 0.977 |
+| DPEL | graph_hybrid | 173 | 0.890 | 0.988 | 0.991 |
+| SCHEMA | graph_hybrid | 329 | 0.884 | 0.967 | 0.983 |
 
 ## Difficulty tier
 
 | Difficulty tier | Pipeline | N | Accuracy | Both@10 | Recall@10 |
 | --- | --- | --- | --- | --- | --- |
-| challenging | vector | 291 | n/a | 0.725 | 0.856 |
-| retrievable | vector | 211 | n/a | 0.720 | 0.855 |
-| challenging | bm25 | 291 | n/a | 0.732 | 0.863 |
-| retrievable | bm25 | 211 | n/a | 0.754 | 0.872 |
-| challenging | hybrid | 291 | n/a | 0.790 | 0.892 |
-| retrievable | hybrid | 211 | n/a | 0.806 | 0.903 |
-| challenging | graph | 291 | n/a | 0.966 | 0.978 |
-| retrievable | graph | 211 | n/a | 0.962 | 0.981 |
-| challenging | graph_hybrid | 291 | n/a | 0.969 | 0.983 |
-| retrievable | graph_hybrid | 211 | n/a | 0.981 | 0.991 |
+| challenging | vector | 291 | 0.708 | 0.725 | 0.856 |
+| retrievable | vector | 211 | 0.687 | 0.720 | 0.855 |
+| challenging | bm25 | 291 | 0.725 | 0.732 | 0.863 |
+| retrievable | bm25 | 211 | 0.744 | 0.754 | 0.872 |
+| challenging | hybrid | 291 | 0.735 | 0.790 | 0.892 |
+| retrievable | hybrid | 211 | 0.787 | 0.806 | 0.903 |
+| challenging | graph | 291 | 0.890 | 0.966 | 0.978 |
+| retrievable | graph | 211 | 0.886 | 0.962 | 0.981 |
+| challenging | graph_hybrid | 291 | 0.887 | 0.969 | 0.983 |
+| retrievable | graph_hybrid | 211 | 0.886 | 0.981 | 0.991 |
 
 ## Published ADGM Both@10
 
@@ -90,13 +100,37 @@ Vector search ranks by exact cosine similarity with `BAAI/bge-base-en-v1.5`. Eng
 Run `make setup` with Python 3.12. For the full answer benchmark, configure an [answer backend](ANSWERING.md), start Docker and run `make eval`. The following commands reproduce this report from the project root.
 
 ```sh
+export NIYAM_ANSWER_MODEL='claude-haiku-5-5'
+export NIYAM_JUDGE_MODEL='claude-sonnet-5-5'
 export NIYAM_CORPUS=adgm NIYAM_TOP_K=10
 export NIYAM_EMBED_MODEL='BAAI/bge-base-en-v1.5'
 make data
 make graph
 uv run niyam index build
-uv run niyam eval run --split test --tag test-retrieval --no-answers --retrievers vector,bm25,hybrid,graph,graph_hybrid
-uv run niyam eval report --tag test-retrieval
+uv run niyam eval run --split test --tag test-answers --retrievers vector,bm25,hybrid,graph,graph_hybrid
+uv run niyam eval report --tag test-answers
 ```
 
-Completed questions resume from `results/runs/test-retrieval/`. Use a fresh tag to remeasure latency or after changing retrieval code or prompts. Timing varies by host.
+Completed questions resume from `results/runs/test-answers/`. Use a fresh tag to remeasure latency or after changing retrieval code or prompts. Timing varies by host.
+
+## Notes on this run
+
+**Model backend.** The answers and the judgements in this run were made through the Claude Code command-line backend (`NIYAM_LLM_BACKEND=claude-cli`), with the same answer model (`claude-haiku-5-5`), prompt and passage budget for every pipeline. So the accuracy comparison is like for like.
+
+**Cost and latency in the tables above are not what the product costs.** The command-line client adds its own tokens to every call and starts a process per call. Its mean call here is about 4,400 to 6,400 input tokens and 11 seconds. The cost column is computed from those token counts at list prices; nothing was billed per token for this run.
+
+**Measured through the Anthropic API instead**, same model and prompt, hybrid pipeline, all 502 test questions:
+
+| Measure | Value |
+|---|---:|
+| Answer cost per question | $0.00067 |
+| Input / output tokens per question | 2,930 / 759 |
+| Total latency per question, p50 | 4.0 s |
+| Total latency per question, p95 | 6.6 s |
+| Judge cost for the 502 answers (`claude-sonnet-5-5`) | $2.22 |
+
+The other pipelines send the same number of passages in the same prompt, so their API cost per question is close to this figure; the 25-question API run measured $0.00066 to $0.00073 across the five. The graph pipelines add 25 ms (graph) and 71 ms (graph with hybrid seeds) of retrieval at the median, and no model call.
+
+Answer accuracy for the hybrid pipeline was 82.1% through the API and 75.7% through the command-line backend. The two backends differ in thinking settings, so accuracy is compared only within one backend. All five pipelines above ran on the same one.
+
+**Graph state.** After this run the graph was upgraded in place to carry an evidence record on every citation edge. The edge set did not change, and a retrieval rerun on the test split returned the same Both@10 and Recall@10 for all five pipelines.

@@ -53,7 +53,7 @@ Regulations are citation graphs written as prose. A rule says "subject to Rule 1
 - A wrong reading of a rule is a finding, a fine, or a product launch rolled back.
 - Analysts do the cross-reference walk by hand today: open the rule, open the three rules it cites, open the definitions.
 
-**Why they would pay.** The spend already exists. Regulatory technology is an established software category, and compliance teams already buy research tools per seat (Thomson Reuters Regulatory Intelligence, Wolters Kluwer, CUBE, Regology). What those tools do not give is an answer with the full citation path that an auditor can check line by line. An answer that cannot be traced cannot be used in a regulated firm; that is why "every answer shows its path and its sources" is the product, not a feature.
+**Why they would pay.** The spend already exists: compliance teams buy regulatory research and change-management tools today, and RBI has asked banks and larger NBFCs for workflow-based compliance tools (RBI/2023-24/117). Several vendors, including two in India, already give answers with citations. What none of the vendor pages we opened claims is the citation path from one rule to another, what a rule said on a given date, and which rules depend on a changed rule. Those are this product. RBI's guidance on AI asks for "transparency, explainability and traceability", which is the same requirement from the regulator's side. Sources, competitors and the claims we could not verify are in [MARKET.md](MARKET.md).
 
 **India first.** India has thousands of registered non-bank lenders and fintechs, and a very active regulator. The Reserve Bank of India replaces older circulars with Master Directions that say which earlier circulars they supersede. Compliance teams at smaller lenders work in Hindi and regional languages. Niyam takes a question in an Indian language (Sarvam), answers it from the graph, and returns the answer in the same language with the English source quoted.
 
@@ -71,8 +71,8 @@ Regulations are citation graphs written as prose. A rule says "subject to Rule 1
 | Capability | What it does | Graph feature |
 |---|---|---|
 | Text to graph | Passages, hierarchy, citations, defined terms | SelfGraph schema and insert on HydraDB |
-| Citation resolver | "Rule 3.2.1", "Section 102(2) of FSMR" to the passage they name | Deterministic first, LLM only for the undecided |
-| Graph retrieval | Seed by search, walk `REFERS_TO` and `DEFINES` | Cypher traversal in HydraDB |
+| Citation resolver | "Rule 3.2.1", "Section 102(2) of FSMR" to the passage they name | Deterministic rules. 91% of mentions resolve; an LLM step for the rest is not built |
+| Graph retrieval | Seed by search, walk `REFERS_TO` in both directions | Cypher traversal in HydraDB. Definitions are stored but not walked |
 | Answers with path | Answer, the rules used, the edge between them, the quoted citing phrase | Path returned with every answer |
 | As-of and what changed | A superseded rule keeps its history; ask as of a date; diff two dates | SelfGraph versioned facts, supersede, diff |
 | Impact analysis | "What cites this rule?" | Reverse traversal |
@@ -86,7 +86,7 @@ Regulations are citation graphs written as prose. A rule says "subject to Rule 1
 - **SelfGraph**: text to graph, schema, versioned facts. Its MCP server lets an agent read the same graph.
 - **Anthropic Claude**: answer model and judge.
 - **Sarvam**: Indian-language translation of questions and answers.
-- HydraDB lists a vector store plugin and connectors (workspace, email, CRM) as plugins of its platform. The firm's own policies would enter through those connectors in the hosted product.
+- HydraDB's website lists a vector store and connectors (workspace, email, CRM) as plugins of its hosted platform. They are not part of the open-source build used here.
 
 ## 7. Evaluation protocol
 
@@ -98,7 +98,7 @@ Regulations are citation graphs written as prose. A rule says "subject to Rule 1
 - Retrieval metrics from the benchmark: Recall@10, Both@10 (source and target both retrieved), SRC-only, TGT-only, Neither, PairMRR.
 - Answer accuracy: an LLM judge compares each answer with the reference answer. The judge prompt and every judgement are saved.
 - Cost and latency per question, measured end to end.
-- The benchmark's reference answers are synthetic and validated by its authors' pipeline, not written by lawyers. We say so wherever a number is shown.
+- The benchmark's reference answers are synthetic, not written by lawyers. Its judge marks each test answer as supported by the two passages; its optional answer-validation stage is not marked as passed for the test rows. We say so wherever a number is shown.
 
 ## 8. Limits
 

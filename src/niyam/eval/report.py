@@ -69,8 +69,9 @@ def render(summary: dict) -> str:
         f"# ObliQA-XRef | {summary['corpus'].upper()} | {split}",
         "",
         f"Run [`{tag}`](../results/{tag}.json) covers {summary['count']:,} questions "
-        f"and {summary['passages']:,} passages. Reference answers are synthetic and "
-        "validated by the benchmark authors' pipeline.",
+        f"and {summary['passages']:,} passages. Reference answers are synthetic, not "
+        "written by lawyers. The benchmark's judge marks each test answer as supported "
+        "by its two passages.",
         "",
     ]
     if split != "test" or summary["limit"]:
@@ -238,6 +239,15 @@ def render(summary: dict) -> str:
 
 
 def write_report(path: Path, output: Path) -> None:
+    """Write the report. Notes kept next to the summary are appended unchanged.
+
+    `results/<tag>.notes.md` is for facts about a run that the result files cannot
+    hold, such as which model backend served it.
+    """
     summary = json.loads(path.read_text(encoding="utf-8"))
+    text = render(summary)
+    notes = path.with_suffix(".notes.md")
+    if notes.exists():
+        text = text.rstrip("\n") + "\n\n## Notes on this run\n\n" + notes.read_text("utf-8")
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(render(summary), encoding="utf-8")
+    output.write_text(text, encoding="utf-8")
