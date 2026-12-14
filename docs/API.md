@@ -77,6 +77,9 @@ curl -s localhost:8080/ask -H 'content-type: application/json' \
     }
   ],
   "paths": [{"from_pid": "p-src", "relation": "REFERS_TO", "to_pid": "p-tgt", "evidence": "Rules 19.17.2"}],
+  "connections": [[{"from_pid": "p-src", "relation": "REFERS_TO", "to_pid": "p-tgt", "evidence": "Rules 19.17.2"}]],
+  "graph_bookmark": null,
+  "graph_consistency": null,
   "retriever_used": "graph",
   "degraded": false,
   "degraded_reasons": [],
@@ -87,6 +90,18 @@ curl -s localhost:8080/ask -H 'content-type: application/json' \
 
 The examples on this page come from the test fixtures (four passages, fake answer
 model), so ids are short.
+
+`paths` keeps the retrieval steps and direct links between cited passages.
+`connections` holds directed citation paths of up to three hops between those
+passages. Intermediate passages may be absent from the answer. Each step
+quotes the citing phrase. These paths are read after the answer is generated.
+
+`graph_bookmark` and `graph_consistency` describe the last successful Bolt
+retrieval read. If only the citation lookup used Bolt, they describe that
+lookup. They are null without a graph read or after graph retrieval failed.
+The normal consistency is `causal`. A retrieval timeout falls back to
+`bm25` and records the reason in `degraded_reasons`. If only the later
+citation lookup fails, the API keeps the answer and reports the missing links.
 
 ## Passages and citations
 
@@ -127,6 +142,43 @@ the passage asked about.
     "path": [{"from_pid": "p-tgt", "relation": "REFERS_TO", "to_pid": "p-time", "evidence": "Rule 19.17.1"}]
   }
 ]
+```
+
+### `GET /paths?from=PID&to=PID&max_hops=4&limit=3`
+
+Follow citations in their written direction. Both passage IDs must exist.
+The hop bound is 1 to 4 and the path limit is 1 to 10. The response contains
+`paths` (a list of lists of steps, as in `connections`) and a nullable `message`.
+An empty search returns 200 with a bounded result.
+
+```json
+{"paths": [], "message": "no path within 2 hops"}
+```
+
+### `GET /passages/{pid}/dependents?hops=3`
+
+The response has the same shape as `/impact`. This route accepts 1 to 3 hops
+and uses one incoming path query. Each rule appears once with its shortest
+accepted path to the requested rule. The existing `/impact` limit stays at 2.
+See [HydraDB limits](HYDRADB.md#limits-we-hit) for how paths are filtered.
+
+### `GET /rules/most-cited?limit=20`
+
+Return the top 1 to 100 passages by incoming current citations. Ties use the
+passage ID. The bookmark identifies the cached snapshot.
+
+```json
+{"graph_bookmark": "sgk:...", "rules": [{"pid": "p-time", "citations": 2}]}
+```
+
+### `GET /documents/citations`
+
+Count directed citations between document pairs, including citations within
+one document. Both count routes cache their first result. Run
+`uv run niyam graph most-cited --refresh` after a graph update.
+
+```json
+{"graph_bookmark": "sgk:...", "documents": [{"from_document_id": 3, "to_document_id": 3, "citations": 3}]}
 ```
 
 ## Rule history
@@ -237,6 +289,12 @@ uv run python -m niyam.temporal.demo
 ## Health
 
 ### `GET /health`
+
+The optional `hydradb` object reports `ready` from the admin readiness probe,
+cumulative `query_failures` and `query_timeouts`, total resident `cache_bytes`
+and `mean_query_ms` (row query time summed across scopes divided by query
+count). Missing probes or metrics leave fields null. The main graph check
+uses Bolt and still works with the admin port closed.
 
 Always `200`. `status` is `ok` when every check passes, otherwise `degraded`.
 Output with the corpus present and nothing else running:
