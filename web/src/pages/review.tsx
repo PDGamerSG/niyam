@@ -49,28 +49,18 @@ export function ReviewPage() {
   )
 }
 
-// Ranking every link is slow on the API, so keep the list for a few minutes in this tab.
-let queueCache: { at: number; value: Promise<{ pending: number; items: QueueItem[] }> } | null = null
-function cachedQueue() {
-  if (!queueCache || Date.now() - queueCache.at > 5 * 60_000) {
-    const value = api.reviewQueue(30)
-    value.catch(() => (queueCache = null))
-    queueCache = { at: Date.now(), value }
-  }
-  return queueCache.value
-}
+const PAGE = 30
+const MAX = 500 // the API returns at most 500 links per request
 
 function LinkQueue() {
-  const queue = useResource("queue", cachedQueue)
+  const [limit, setLimit] = React.useState(PAGE)
+  const queue = useResource(`queue:${limit}`, () => api.reviewQueue(limit), { keepPrevious: true })
   const [reviewed, setReviewed] = React.useState<Record<string, CitationRecord>>({})
 
   if (queue.error) return <Unavailable error={queue.error} what="the review queue" />
   if (!queue.data)
     return (
-      <div className="flex flex-col gap-4">
-        <p className="flex items-center gap-2 text-[0.9rem] text-muted-foreground">
-          <Spinner /> Ranking every link in the graph by confidence. This can take a minute.
-        </p>
+      <div className="flex flex-col gap-3">
         {[0, 1, 2].map((i) => (
           <Skeleton key={i} className="h-24 w-full rounded-[14px]" />
         ))}
@@ -85,13 +75,16 @@ function LinkQueue() {
         </EmptyHeader>
       </Empty>
     )
+  const { pending, items } = queue.data
+  const more = items.length < Math.min(pending, MAX)
   return (
     <div className="flex flex-col gap-4">
       <p className="figure text-[0.9rem] text-muted-foreground">
-        {queue.data.pending.toLocaleString("en")} links wait for review. The least certain come first.
+        {pending.toLocaleString("en")} links wait for review, least certain first. Showing{" "}
+        {items.length.toLocaleString("en")}.
       </p>
       <ol className="flex flex-col gap-3">
-        {queue.data.items.map((item) => (
+        {items.map((item) => (
           <QueueRow
             key={item.relation_id}
             item={item}
@@ -100,6 +93,22 @@ function LinkQueue() {
           />
         ))}
       </ol>
+      {more && (
+        <Button
+          variant="outline"
+          className="self-center"
+          disabled={queue.loading}
+          onClick={() => setLimit((l) => Math.min(l + PAGE, MAX))}
+        >
+          {queue.loading && <Spinner data-icon="inline-start" />}
+          Show {Math.min(PAGE, Math.min(pending, MAX) - items.length)} more
+        </Button>
+      )}
+      {!more && pending > items.length && (
+        <p className="text-center text-[0.86rem] text-muted-foreground">
+          The first {MAX} are listed. Review these, and the next ones move up.
+        </p>
+      )}
     </div>
   )
 }

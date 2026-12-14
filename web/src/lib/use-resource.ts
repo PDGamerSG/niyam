@@ -9,8 +9,15 @@ export type Resource<T> = {
   reload: () => void
 }
 
-/** Load something once per key. The previous result stays visible while the next one loads. */
-export function useResource<T>(key: string | null, load: () => Promise<T>): Resource<T> {
+/**
+ * Load something once per key. A reload of the same key keeps the previous result visible;
+ * with `keepPrevious`, so does a new key (for a list that grows).
+ */
+export function useResource<T>(
+  key: string | null,
+  load: () => Promise<T>,
+  options: { keepPrevious?: boolean } = {}
+): Resource<T> {
   const [tick, setTick] = React.useState(0)
   const current = key === null ? null : `${key}#${tick}`
   const [state, setState] = React.useState<{ key: string | null; data?: T; error?: ApiError }>({ key: null })
@@ -38,7 +45,7 @@ export function useResource<T>(key: string | null, load: () => Promise<T>): Reso
   const settled = state.key === current
   const sameKey = state.key !== null && state.key.slice(0, state.key.lastIndexOf("#")) === key
   return {
-    data: !sameKey || (settled && state.error) ? undefined : state.data,
+    data: (!sameKey && !options.keepPrevious) || (settled && state.error) ? undefined : state.data,
     error: settled ? state.error : undefined,
     loading: current !== null && !settled,
     reload: () => setTick((t) => t + 1),
