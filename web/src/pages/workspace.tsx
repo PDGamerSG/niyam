@@ -1,9 +1,9 @@
 import * as React from "react"
 import { Link, useSearchParams } from "react-router"
-import { AlertTriangleIcon, InfoIcon, RotateCcwIcon } from "lucide-react"
+import { AlertTriangleIcon, CircleCheckIcon, InfoIcon, RotateCcwIcon } from "lucide-react"
 import { toast } from "sonner"
 
-import { api, ApiError, type AskResponse } from "@/lib/api"
+import { api, ApiError, describeError, type AskResponse, type CitationCheck } from "@/lib/api"
 import { EXAMPLES, exampleById, type Example } from "@/lib/examples"
 import { formatMs, formatUsd, RETRIEVERS, retrieverLabel } from "@/lib/rules"
 import { cn } from "@/lib/utils"
@@ -67,7 +67,10 @@ export function WorkspacePage() {
     api
       .ask({ question: q, retriever: opts.retriever, language: opts.language, k: 10 }, c.signal)
       .then((response) => {
-        const evidence = buildEvidence(response.answer_english, response.cited, response.paths)
+        const evidence = buildEvidence(response.answer_english, response.cited, [
+          ...response.paths,
+          ...(response.connections ?? []).flat(),
+        ])
         setLive({ key: runKey, result: { kind: "live", question: q, response, evidence } })
         if (response.degraded) toast.warning("Answered with a fallback. See the note above the answer.")
       })
@@ -264,6 +267,7 @@ function AnswerPanel({ result, onFocus, onAskLive }: { result: Result; onFocus: 
           />
         )}
       </div>
+      {live?.citation_check && <AnswerCheckPanel check={live.citation_check} />}
       <AnswerMeta result={result} />
     </section>
   )
@@ -301,35 +305,67 @@ function AnswerMeta({ result }: { result: Result }) {
 }
 
 function AskError({ error, onRetry }: { error: ApiError; onRetry: () => void }) {
-  const title = error.offline
-    ? "The API is not running"
-    : error.dependency === "LLM"
-      ? "The answer model is not available"
-      : error.dependency === "translator"
-        ? "Translation is not available"
-        : error.status === 422
-          ? "The question could not be read"
-          : "The question could not be answered"
-  const hint = error.offline
-    ? "Start it with make api (port 8080), then try again. The recorded examples below work without it."
-    : error.dependency === "LLM"
-      ? "Set ANTHROPIC_API_KEY for the API and restart it."
-      : error.dependency === "translator"
-        ? "Set SARVAM_API_KEY, or ask in English."
-        : null
+  const { title, body } = error.dependency === "translator"
+    ? { title: "Translation is not available", body: "Set SARVAM_API_KEY for the API, or ask in English." }
+    : error.status === 422
+      ? { title: "The question could not be read", body: error.message }
+      : describeError(error, "an answer")
   return (
-    <Alert variant="destructive">
+    <Alert variant={error.limited ? "default" : "destructive"}>
       <AlertTriangleIcon />
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription className="flex flex-col items-start gap-2">
-        <span>{hint ?? error.message}</span>
-        {hint && !error.offline && <span className="text-[0.82rem] opacity-80">{error.message}</span>}
+        <span>{body}</span>
+        {error.offline && <span className="text-[0.82rem] opacity-80">The recorded examples below work without it.</span>}
         <Button size="sm" variant="outline" onClick={onRetry}>
           <RotateCcwIcon data-icon="inline-start" />
           Try again
         </Button>
       </AlertDescription>
     </Alert>
+  )
+}
+
+/** The API checks every answer against its sources: sentences without support, figures not in a cited rule. */
+function AnswerCheckPanel({ check }: { check: CitationCheck }) {
+  const problems = [
+    ...check.unsupported_sentences.map((u) => ({ label: "Not backed by the rule it cites", text: u.sentence })),
+    ...check.unsupported_figures.map((f) => ({ label: `The ${f.kind} ${f.figure} is not in a cited rule`, text: f.sentence })),
+    ...check.uncited_sentences.map((t) => ({ label: "Cites no rule", text: t })),
+    ...check.unknown_citations.map((c) => ({ label: "Cites a passage that was not retrieved", text: c })),
+  ]
+  if (check.ok && problems.length === 0) {
+    return (
+      <div className="flex items-start gap-2.5 rounded-[10px] border border-border bg-card px-4 py-3 text-[0.9rem]">
+        <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+        <p>
+          <span className="font-medium">Checked against the sources.</span>{" "}
+          <span className="text-muted-foreground">Every sentence cites a rule, and every figure appears in a cited rule.</span>
+        </p>
+      </div>
+    )
+  }
+  return (
+    <details className="group rounded-[10px] border border-thread/50 bg-thread-soft/40 px-4 py-3 text-[0.9rem]" open={problems.length <= 3}>
+      <summary className="flex cursor-pointer items-start gap-2.5 font-medium">
+        <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-thread-ink dark:text-thread" aria-hidden />
+        <span>
+          {problems.length === 0
+            ? "The answer cites no rule. Treat it as unsupported."
+            : `${problems.length} ${problems.length === 1 ? "part" : "parts"} of the answer need checking against the rules`}
+        </span>
+      </summary>
+      {problems.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-3 pl-6">
+          {problems.map((p, i) => (
+            <li key={i} className="flex flex-col gap-0.5">
+              <span className="text-[0.8rem] text-thread-ink dark:text-thread">{p.label}</span>
+              <span className="text-muted-foreground">“{p.text}”</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
   )
 }
 

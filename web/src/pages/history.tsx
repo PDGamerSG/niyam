@@ -3,7 +3,7 @@ import { Link } from "react-router"
 import { PlusIcon } from "lucide-react"
 import { toast } from "sonner"
 
-import { api, ApiError, type Change, type SearchHit } from "@/lib/api"
+import { api, ApiError, apiKey, describeError, type Change, type SearchHit } from "@/lib/api"
 import { ruleLabel } from "@/lib/rules"
 import { useResource } from "@/lib/use-resource"
 import { cn } from "@/lib/utils"
@@ -241,7 +241,11 @@ function AmendDialog({ onRecorded }: { onRecorded: () => void }) {
       reset()
       onRecorded()
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : String(err))
+      const e2 = err instanceof ApiError ? err : new ApiError(0, String(err))
+      if (e2.needsKey) {
+        setError("This change needs the API key. Add it with the key button, then record again.")
+        apiKey.prompt()
+      } else setError(describeError(e2, "the amendment").body)
     } finally {
       setBusy(false)
     }

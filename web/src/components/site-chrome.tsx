@@ -19,6 +19,7 @@ import {
   CommandList,
 } from "@/components/ui/command"
 import { Spinner } from "@/components/ui/spinner"
+import { ApiKeyButton } from "@/components/api-key-dialog"
 
 export function Wordmark({ className, tone = "ink" }: { className?: string; tone?: "ink" | "night" }) {
   return (
@@ -45,13 +46,15 @@ export function Wordmark({ className, tone = "ink" }: { className?: string; tone
 }
 
 const NAV = [
-  { to: "/q", label: "Ask" },
-  { to: "/benchmark", label: "Benchmark" },
-  { to: "/history", label: "Rule changes" },
+  { to: "/q", label: "Ask", short: "Ask" },
+  { to: "/review", label: "Review", short: "Review" },
+  { to: "/history", label: "Rule changes", short: "Changes" },
+  { to: "/benchmark", label: "Benchmark", short: "Results" },
 ]
 
 export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   const [open, setOpen] = React.useState(false)
+  const health = useHealth()
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -111,12 +114,16 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           <span className="hidden sm:inline">Find a rule</span>
           <Kbd className={cn("hidden sm:inline-flex", overlay && "bg-white/10 text-night-ink/70")}>⌘K</Kbd>
         </button>
-        <HealthStatus overlay={overlay} />
+        <ApiKeyButton
+          overlay={overlay}
+          protectedRoutes={health && health !== "offline" ? health.access?.write_routes_protected : undefined}
+        />
+        <HealthStatus overlay={overlay} health={health} />
         <ThemeToggle overlay={overlay} />
       </div>
       <SearchDialog open={open} onOpenChange={setOpen} />
       <nav aria-label="Main, small screens" className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-xl border border-border bg-card/95 p-1 shadow-lg backdrop-blur md:hidden">
-        {[{ to: "/", label: "Home" }, ...NAV.map((n) => (n.to === "/history" ? { ...n, label: "Changes" } : n))].map((item) => (
+        {[{ to: "/", label: "Home" }, ...NAV.map((n) => ({ to: n.to, label: n.short }))].map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -180,8 +187,7 @@ export function useHealth() {
   return health
 }
 
-function HealthStatus({ overlay }: { overlay: boolean }) {
-  const health = useHealth()
+function HealthStatus({ overlay, health }: { overlay: boolean; health: Health | null | "offline" }) {
   const state =
     health === null ? "checking" : health === "offline" ? "offline" : health.status === "ok" ? "ok" : "degraded"
   const label = {
@@ -236,6 +242,30 @@ function HealthStatus({ overlay }: { overlay: boolean }) {
               )
             })}
           </ul>
+        )}
+        {health && health !== "offline" && (health.hydradb || health.access) && (
+          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-border pt-3 text-[0.8rem]">
+            {health.hydradb?.mean_query_ms != null && (
+              <>
+                <dt className="text-muted-foreground">HydraDB mean query</dt>
+                <dd className="figure text-right">{health.hydradb.mean_query_ms.toFixed(1)} ms</dd>
+              </>
+            )}
+            {health.hydradb?.query_timeouts != null && (
+              <>
+                <dt className="text-muted-foreground">Query timeouts</dt>
+                <dd className="figure text-right">{health.hydradb.query_timeouts}</dd>
+              </>
+            )}
+            {health.access && (
+              <>
+                <dt className="text-muted-foreground">Changes need a key</dt>
+                <dd className="text-right">{health.access.write_routes_protected ? "Yes" : "No"}</dd>
+                <dt className="text-muted-foreground">Questions a minute</dt>
+                <dd className="figure text-right">{health.access.ask_per_minute || "No limit"}</dd>
+              </>
+            )}
+          </dl>
         )}
       </PopoverContent>
     </Popover>
@@ -310,6 +340,7 @@ function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
           {!query.trim() && (
             <CommandGroup heading="Go to">
               <CommandItem onSelect={() => go("/q")}>Ask a question</CommandItem>
+              <CommandItem onSelect={() => go("/review")}>Review citation links and obligations</CommandItem>
               <CommandItem onSelect={() => go("/benchmark")}>Benchmark results</CommandItem>
               <CommandItem onSelect={() => go("/history")}>Rule changes</CommandItem>
             </CommandGroup>
@@ -344,6 +375,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-2 gap-x-12 gap-y-2 text-[0.9rem] sm:grid-cols-3">
           <Link className="text-muted-foreground hover:text-foreground" to="/q">Ask</Link>
           <Link className="text-muted-foreground hover:text-foreground" to="/benchmark">Benchmark</Link>
+          <Link className="text-muted-foreground hover:text-foreground" to="/review">Review</Link>
           <Link className="text-muted-foreground hover:text-foreground" to="/history">Rule changes</Link>
           <a className="text-muted-foreground hover:text-foreground" href="/api/docs">API reference</a>
           <a className="text-muted-foreground hover:text-foreground" href="https://github.com/hydra-db/hydradb">HydraDB</a>

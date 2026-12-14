@@ -36,12 +36,26 @@ export type AskRequest = {
   show_paths?: boolean
 }
 
+export type CitationCheck = {
+  ok: boolean
+  selfgraph_ok?: boolean
+  unsupported_sentences: { sentence: string; cited: string[]; missing: string[] }[]
+  unknown_citations: string[]
+  uncited_sentences: string[]
+  unsupported_figures: { figure: string; kind: string; sentence: string }[]
+}
+
 export type AskResponse = {
   answer: string
   language: string
   answer_english: string
   cited: CitedPassage[]
   paths: PathStep[]
+  /** Multi-hop citation paths between cited passages. Middle passages may not be cited. */
+  connections?: PathStep[][]
+  citation_check?: CitationCheck | null
+  graph_bookmark?: string | null
+  graph_consistency?: string | null
   retriever_used: string
   degraded: boolean
   degraded_reasons: string[]
@@ -125,12 +139,86 @@ export type AmendmentResult = {
 export type Check = { ok: boolean; detail: string }
 
 export type Health = {
+  hydradb?: {
+    ready: boolean | null
+    query_failures: number | null
+    query_timeouts: number | null
+    cache_bytes: number | null
+    mean_query_ms: number | null
+  } | null
+  access?: { write_routes_protected?: boolean; ask_per_minute?: number; ask_daily_limit?: number }
   status: "ok" | "degraded"
   corpus: Check
   graph: Check
   llm: Check
   translator: Check
   passages: number
+}
+
+export type CitationRecord = {
+  from_pid: string
+  to_pid: string
+  relation_id: string
+  citation: string
+  context: string
+  resolver: string
+  confidence: number | null
+  evidence: { source_id: string; quote?: string | null; confidence?: number | null }[]
+  status: "unreviewed" | "approved" | "rejected"
+  certified_by?: string | null
+  certified_at?: string | null
+  reviews: { decision_id: string; reviewer: string; decision: "approve" | "reject"; note: string; at: string }[]
+}
+
+export type QueueItem = {
+  from_pid: string
+  to_pid: string
+  relation_id: string
+  citation: string
+  context: string
+  resolver: string
+  confidence: number
+}
+
+export type Obligation = {
+  id: string
+  pid: string
+  document_id: number | null
+  passage_id: string
+  actor: string
+  modality: "must" | "must not" | "may" | "should"
+  action: string
+  condition: string
+  deadline: string
+  quote: string
+  model: string
+}
+
+export type ObligationList = {
+  pid?: string | null
+  obligations: Obligation[]
+  rejected: string[]
+  stored: boolean
+}
+
+export type Replay = {
+  pid: string
+  effective: string
+  known_at: string
+  basis: "graph" | "corpus" | "none"
+  version: RuleVersion | null
+  now: RuleVersion | null
+  changed_since: boolean
+}
+
+export type TimelineEntry = {
+  at: string
+  change: string
+  record_id: string
+  version: number | null
+  effective_date: string | null
+  source: string
+  text: string
 }
 
 export type SearchHit = {
@@ -140,6 +228,32 @@ export type SearchHit = {
   passage_id: string
   snippet: string
   match: "number" | "text"
+}
+
+const KEY_STORAGE = "niyam-api-key"
+
+/** The key for routes that change stored data. Kept in this browser only. */
+export const apiKey = {
+  get(): string {
+    try {
+      return localStorage.getItem(KEY_STORAGE) ?? ""
+    } catch {
+      return ""
+    }
+  },
+  set(value: string) {
+    try {
+      if (value) localStorage.setItem(KEY_STORAGE, value)
+      else localStorage.removeItem(KEY_STORAGE)
+    } catch {
+      /* storage blocked: the key lasts until reload */
+    }
+    window.dispatchEvent(new Event("niyam:key-changed"))
+  },
+  /** Ask the header to open the key dialog. */
+  prompt() {
+    window.dispatchEvent(new Event("niyam:key-needed"))
+  },
 }
 
 /** An API error with the status and, for 503, the part that is missing. */
@@ -157,14 +271,30 @@ export class ApiError extends Error {
   get offline() {
     return this.status === 0
   }
+
+  /** A write route refused the request: the API key is missing or wrong. */
+  get needsKey() {
+    return this.status === 401
+  }
+
+  /** Too many questions: the per-minute or daily limit was reached. */
+  get limited() {
+    return this.status === 429
+  }
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
+  const method = (init?.method ?? "GET").toUpperCase()
+  const key = method !== "GET" ? apiKey.get() : ""
   try {
     response = await fetch(`/api${path}`, {
       ...init,
-      headers: { "content-type": "application/json", ...init?.headers },
+      headers: {
+        "content-type": "application/json",
+        ...(key ? { "x-api-key": key } : {}),
+        ...init?.headers,
+      },
     })
   } catch {
     throw new ApiError(0, "The Niyam API is not reachable. Start it with `make api`.")
@@ -232,4 +362,66 @@ export const api = {
     request<ChangeSet>(`/changes${q({ since, until, by })}`),
   amend: (body: { pid: string; text: string; effective_date: string; source: string }) =>
     request<AmendmentResult>("/amendments", { method: "POST", body: JSON.stringify(body) }),
+
+  // Citation graph (routes_graph)
+  dependents: (pid: string, hops: 1 | 2 | 3) =>
+    request<ImpactedRule[]>(`/passages/${encodeURIComponent(pid)}/dependents${q({ hops })}`),
+  mostCited: (limit = 6) =>
+    request<{ graph_bookmark: string | null; rules: { pid: string; citations: number }[] }>(
+      `/rules/most-cited${q({ limit })}`
+    ),
+  paths: (from: string, to: string, maxHops = 4) =>
+    request<{ paths: PathStep[][]; message: string | null }>(`/paths${q({ from, to, max_hops: maxHops })}`),
+
+  // Trust (routes_trust)
+  citation: (from: string, to: string) =>
+    request<CitationRecord>(`/citations/${encodeURIComponent(from)}/${encodeURIComponent(to)}`),
+  review: (from: string, to: string, body: { reviewer: string; decision: "approve" | "reject"; note: string }) =>
+    request<CitationRecord>(`/citations/${encodeURIComponent(from)}/${encodeURIComponent(to)}/review`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  reviewQueue: (limit = 25) =>
+    request<{ pending: number; items: QueueItem[] }>(`/citations/review-queue${q({ limit })}`),
+  obligations: (pid: string) => request<ObligationList>(`/passages/${encodeURIComponent(pid)}/obligations`),
+  extractObligations: (pid: string) =>
+    request<ObligationList>(`/passages/${encodeURIComponent(pid)}/obligations`, { method: "POST" }),
+  register: (filters: { actor?: string; modality?: string; document_id?: number; limit?: number }) =>
+    request<ObligationList>(`/obligations${q(filters)}`),
+  replay: (pid: string, effective: string, knownAt?: string) =>
+    request<Replay>(`/passages/${encodeURIComponent(pid)}/replay${q({ effective, known_at: knownAt })}`),
+  timeline: (pid: string) => request<TimelineEntry[]>(`/passages/${encodeURIComponent(pid)}/timeline`),
+}
+
+/** A title and next step for any API error, in the interface's words. */
+export function describeError(error: ApiError, what: string): { title: string; body: string } {
+  if (error.offline) return { title: "The API is not running", body: `Start it with make api to load ${what}.` }
+  if (error.needsKey)
+    return {
+      title: "This needs the API key",
+      body: "The API protects routes that change stored data. Add the key with the key button in the header, then try again.",
+    }
+  if (error.limited) return { title: "Too many questions for now", body: `${capital(error.message)}. Wait a minute, then ask again.` }
+  if (error.status === 404) return { title: "Not found", body: capital(error.message) }
+  if (error.dependency === "graph")
+    return { title: "The citation graph is not available", body: "Start HydraDB with make hydradb. Questions still work with keyword search." }
+  if (error.dependency === "LLM")
+    return { title: "The model is not available", body: "Configure an answer backend for the API (ANTHROPIC_API_KEY or NIYAM_LLM_BACKEND), then restart it." }
+  if (error.dependency) return { title: `The ${error.dependency} is not available`, body: capital(error.message) }
+  return { title: `Could not load ${what}`, body: capital(error.message) }
+}
+
+const capital = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
+
+const refs = new Map<string, Promise<{ pid: string; document_id: number | null; passage_id: string }>>()
+
+/** A passage's rulebook and number, fetched once per page load. */
+export function passageRef(pid: string) {
+  let found = refs.get(pid)
+  if (!found) {
+    found = api.passage(pid).then((p) => ({ pid, document_id: p.document_id, passage_id: p.passage_id }))
+    found.catch(() => refs.delete(pid))
+    refs.set(pid, found)
+  }
+  return found
 }

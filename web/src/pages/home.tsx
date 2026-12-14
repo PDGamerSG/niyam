@@ -5,7 +5,8 @@ import { ArrowRightIcon } from "lucide-react"
 
 import bench from "@/data/benchmark.json"
 import { EXAMPLES, type Example } from "@/lib/examples"
-import { pct, ruleLabel } from "@/lib/rules"
+import { api, passageRef } from "@/lib/api"
+import { documentOf, pct, ruleLabel } from "@/lib/rules"
 import { cn } from "@/lib/utils"
 import { AskForm } from "@/components/ask-form"
 import { Constellation, loadGraph } from "@/components/constellation"
@@ -393,28 +394,49 @@ function HowItWorks() {
   )
 }
 
-type Hub = { label: string; doc: string; count: number }
+type Hub = { pid?: string; label: string; doc: string; count: number }
+
+/** Live counts from HydraDB; the shipped graph file when the API is not running. */
+async function loadHubs(): Promise<{ hubs: Hub[]; live: boolean }> {
+  try {
+    const ranking = await api.mostCited(6)
+    const hubs = await Promise.all(
+      ranking.rules.map(async (r) => {
+        const ref = await passageRef(r.pid)
+        return {
+          pid: r.pid,
+          label: ruleLabel(ref.document_id, ref.passage_id),
+          doc: documentOf(ref.document_id)?.name ?? "",
+          count: r.citations,
+        }
+      })
+    )
+    return { hubs, live: true }
+  } catch {
+    const g = await loadGraph()
+    const order = Array.from({ length: g.n }, (_, i) => i)
+      .sort((a, b) => g.indeg[b] - g.indeg[a])
+      .slice(0, 6)
+    return {
+      hubs: order.map((i) => {
+        const d = g.docs[g.doc[i]]
+        return { label: ruleLabel(d.id, g.ids[i]), doc: d.name, count: g.indeg[i] }
+      }),
+      live: false,
+    }
+  }
+}
 
 function MostCited() {
   const [hubs, setHubs] = React.useState<Hub[] | null>(null)
   React.useEffect(() => {
-    loadGraph()
-      .then((g) => {
-        const order = Array.from({ length: g.n }, (_, i) => i)
-          .sort((a, b) => g.indeg[b] - g.indeg[a])
-          .slice(0, 6)
-        setHubs(
-          order.map((i) => {
-            const d = g.docs[g.doc[i]]
-            return {
-              label: ruleLabel(d.id, g.ids[i]),
-              doc: d.name,
-              count: g.indeg[i],
-            }
-          })
-        )
-      })
-      .catch(() => setHubs([]))
+    let live = true
+    loadHubs()
+      .then((r) => live && setHubs(r.hubs))
+      .catch(() => live && setHubs([]))
+    return () => {
+      live = false
+    }
   }, [])
   const max = hubs?.[0]?.count ?? 1
   return (
@@ -433,7 +455,13 @@ function MostCited() {
           {hubs.map((h) => (
             <li key={h.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border py-4">
               <div className="min-w-0">
-                <div className="font-semibold">{h.label}</div>
+                {h.pid ? (
+                  <Link to={`/rule/${h.pid}`} className="font-semibold hover:underline">
+                    {h.label}
+                  </Link>
+                ) : (
+                  <div className="font-semibold">{h.label}</div>
+                )}
                 <div className="truncate text-[0.86rem] text-muted-foreground">{h.doc}</div>
               </div>
               <div className="flex items-center gap-3">

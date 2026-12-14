@@ -23,6 +23,8 @@ export function documentLabel(id: number | null | undefined) {
 export function ruleNumber(passageId: string) {
   return passageId
     .replace(/\.$/, "")
+    // Some ids carry a stray closing bracket from list numbering: "153)".
+    .replace(/^([^(]*)\)$/, "$1")
     .replace(/\.(?=\()/g, "")
     .replace(/\.Guidance\.?/i, " Guidance ")
     .replace(/\.(?=(Part|Chapter|Schedule|Section)\b)/g, ", ")

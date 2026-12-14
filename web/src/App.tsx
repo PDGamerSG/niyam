@@ -15,6 +15,7 @@ const RulePage = React.lazy(() =>
 const BenchmarkPage = React.lazy(() =>
   import("@/pages/benchmark").then((m) => ({ default: m.BenchmarkPage }))
 )
+const ReviewPage = React.lazy(() => import("@/pages/review").then((m) => ({ default: m.ReviewPage })))
 const HistoryPage = React.lazy(() =>
   import("@/pages/history").then((m) => ({ default: m.HistoryPage }))
 )
@@ -24,6 +25,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/rule\//, "Rule"],
   [/^\/benchmark/, "Benchmark"],
   [/^\/history/, "Rule changes"],
+  [/^\/review/, "Review"],
 ]
 
 function RouteEffects() {
@@ -78,6 +80,7 @@ export function App() {
             <Route path="/rule/:pid" element={<RulePage />} />
             <Route path="/benchmark" element={<BenchmarkPage />} />
             <Route path="/history" element={<HistoryPage />} />
+          <Route path="/review" element={<ReviewPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </React.Suspense>
