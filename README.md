@@ -46,17 +46,27 @@ The graph is built from the corpus text only: 14,134 citation edges resolved fro
 
 Full tables with confidence intervals, pair diagnostics and breakdowns: [docs/BENCHMARK.md](docs/BENCHMARK.md). The benchmark's reference answers are synthetic, not written by lawyers. Its judge marks every test answer as supported by the two passages; its separate, optional answer-validation stage is not marked as passed for the test rows.
 
-### Where the graph walk does not help
+### Other questions on the same corpus, and the adaptive walk
 
-The citation walk is built for questions that depend on a cross-reference. On general obligation questions over the same corpus it does not help, and it costs some recall, because walked passages take places in the top 10 that better keyword matches would have had. Measured with the same retrievers on two other RegNLP test sets (retrieval only, all gold passages in the top 10):
+The plain citation walk is built for questions that depend on a cross-reference. On general obligation questions it costs recall, because walked passages take places in the top 10 that better keyword matches would have had. The adaptive walk (`graph_adaptive`) decides for each walked passage whether it earns its place, and says why.
 
-| Test set | Questions | BM25 | Graph |
+All gold passages in the top 10, on three RegNLP test sets over the same 13,015 passages (retrieval only):
+
+| Retriever | ObliQA-XRef, citation-dependent (502) | ObliQA, general (2,786) | ObliQA-MP, multi-passage (447) |
 |---|---:|---:|---:|
-| ObliQA-XRef (citation-dependent) | 502 | 74.1% | **96.4%** |
-| ObliQA-MP (multi-passage, not citation-dependent) | 447 | **23.3%** | 16.6% |
-| ObliQA (general, first 700 of 2,786) | 700 | **68.0%** | 62.3% |
+| BM25 | 74.1% | 68.4% | 23.3% |
+| Hybrid | 79.7% | 71.1% | 25.3% |
+| Graph | **96.4%** | 63.0% | 16.6% |
+| Graph with hybrid seeds | **97.4%** | 65.2% | 18.1% |
+| **Graph, adaptive walk** | **95.4%** | **68.3%** | **23.7%** |
+| **Graph with hybrid seeds, adaptive walk** | **96.2%** | 70.5% | **25.7%** |
 
-So the walk should be applied when a question needs it, not always. Deciding that per question is the first item in [docs/ROADMAP.md](docs/ROADMAP.md).
+- With keyword seeds, the adaptive walk keeps the citation win within one point and matches BM25 on the general sets.
+- With hybrid seeds, it keeps the citation win but is 0.5 points below hybrid on ObliQA (p = 0.017). It reads keyword scores only, so it undervalues results that the vector side found. Not fixed yet.
+- The settings were fitted on the development splits. The test sets were run once, afterwards.
+- It makes the same two HydraDB reads as the plain walk and adds about one millisecond.
+
+Method and full tables: [docs/ADAPTIVE.md](docs/ADAPTIVE.md), [docs/BENCHMARK-GENERAL.md](docs/BENCHMARK-GENERAL.md). The answer-accuracy numbers below are for the plain walk; the adaptive walk has not been through the answer and judge run yet.
 
 ### Answer accuracy, cost and latency
 
