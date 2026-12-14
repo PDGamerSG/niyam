@@ -7,3 +7,5 @@ data
 results/runs
 tests
 **/__pycache__
+web/node_modules
+web/dist

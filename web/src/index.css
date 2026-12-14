@@ -1,0 +1,241 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/source-serif-4/opsz.css";
+@import "@fontsource/tiro-devanagari-hindi/400.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Niyam. Indigo ink on cool paper; marigold marks the citation thread, and only that.
+  - ink / indigo: text and primary actions
+  - marigold (--thread): a citation, a walk, a cited rule. Never decoration.
+  - night: the regulation graph's sky, used for the hero and graph panels
+*/
+
+@theme inline {
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-serif: "Source Serif 4 Variable", "Iowan Old Style", Georgia, serif;
+  --font-deva: "Tiro Devanagari Hindi", serif;
+
+  --color-thread: var(--thread);
+  --color-thread-soft: var(--thread-soft);
+  --color-thread-ink: var(--thread-ink);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-ink: var(--night-ink);
+  --color-paper: var(--paper);
+  --color-bar: var(--bar);
+  --color-bar-graph: var(--bar-graph);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --paper: #f3f4f8;
+  --background: #f3f4f8;
+  --foreground: #161b3d;
+  --card: #ffffff;
+  --card-foreground: #161b3d;
+  --popover: #ffffff;
+  --popover-foreground: #161b3d;
+  --primary: #26327d;
+  --primary-foreground: #f6f7fb;
+  --secondary: #e6e8f1;
+  --secondary-foreground: #1d2450;
+  --muted: #eceef4;
+  --muted-foreground: #5a6083;
+  --accent: #e7eaf6;
+  --accent-foreground: #1d2450;
+  --destructive: #c23a2b;
+  --border: #dcdfea;
+  --input: #d3d7e4;
+  --ring: #4a58b8;
+
+  --thread: #e49512;
+  --thread-soft: #fcebc9;
+  --thread-ink: #8a5300;
+  --night: #0e1334;
+  --night-2: #182051;
+  --night-ink: #e8eaf7;
+
+  /* Chart marks, checked with the dataviz validator against the card surface. */
+  --bar: #5f6cc4;
+  --bar-graph: #c27606;
+
+  --chart-1: #26327d;
+  --chart-2: #e49512;
+  --chart-3: #7d87c4;
+  --chart-4: #b7bde0;
+  --chart-5: #5a6083;
+  --radius: 0.5rem;
+
+  --sidebar: #eceef4;
+  --sidebar-foreground: #161b3d;
+  --sidebar-primary: #26327d;
+  --sidebar-primary-foreground: #f6f7fb;
+  --sidebar-accent: #e6e8f1;
+  --sidebar-accent-foreground: #1d2450;
+  --sidebar-border: #dcdfea;
+  --sidebar-ring: #4a58b8;
+}
+
+.dark {
+  --paper: #0b0f27;
+  --background: #0b0f27;
+  --foreground: #e6e8f5;
+  --card: #121738;
+  --card-foreground: #e6e8f5;
+  --popover: #151b40;
+  --popover-foreground: #e6e8f5;
+  --primary: #b8c0ff;
+  --primary-foreground: #0e1334;
+  --secondary: #1b2149;
+  --secondary-foreground: #e6e8f5;
+  --muted: #161c42;
+  --muted-foreground: #9aa1c6;
+  --accent: #1d2451;
+  --accent-foreground: #e6e8f5;
+  --destructive: #ff7b6b;
+  --border: rgb(210 216 255 / 11%);
+  --input: rgb(210 216 255 / 16%);
+  --ring: #8d98ec;
+
+  --thread: #f2ac3c;
+  --thread-soft: rgb(242 172 60 / 16%);
+  --thread-ink: #f7c46f;
+  --night: #080b22;
+  --night-2: #121842;
+  --night-ink: #e8eaf7;
+
+  --bar: #7480cf;
+  --bar-graph: #d6881c;
+
+  --chart-1: #b8c0ff;
+  --chart-2: #f2ac3c;
+  --chart-3: #6c76b8;
+  --chart-4: #39417a;
+  --chart-5: #9aa1c6;
+
+  --sidebar: #121738;
+  --sidebar-foreground: #e6e8f5;
+  --sidebar-primary: #b8c0ff;
+  --sidebar-primary-foreground: #0e1334;
+  --sidebar-accent: #1b2149;
+  --sidebar-accent-foreground: #e6e8f5;
+  --sidebar-border: rgb(210 216 255 / 11%);
+  --sidebar-ring: #8d98ec;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-feature-settings: "ss01", "tnum" 0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--thread-soft);
+    color: var(--foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* The text of a rule. A book face, sized for reading, clauses hung. */
+  .rule-text {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: 1.02rem;
+    line-height: 1.62;
+    hyphens: auto;
+    text-wrap: pretty;
+  }
+  /* A citation inside a rule: the phrase the graph followed. */
+  .cite-mark {
+    background: linear-gradient(transparent 62%, var(--thread-soft) 62%);
+    box-shadow: inset 0 -1.5px 0 var(--thread);
+    border-radius: 1px;
+    color: inherit;
+  }
+  .figure {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .display {
+    font-weight: 620;
+    letter-spacing: -0.032em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+  .heading {
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

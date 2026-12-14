@@ -123,6 +123,15 @@ make eval       # downloads the data, starts HydraDB, builds the graph, reruns e
 
 Details: [docs/API.md](docs/API.md), [docs/HYDRADB.md](docs/HYDRADB.md), [docs/TRUST.md](docs/TRUST.md), [docs/GRAPH.md](docs/GRAPH.md).
 
+### Web app
+
+```bash
+make web        # build web/ once; `make api` then serves it at http://localhost:8080
+make web-dev    # or: hot reload on http://localhost:5180, next to `make api`
+```
+
+The web app asks questions and shows the answer beside the rules it cites, with the citation that joins them. It also opens any rule with what it cites and what cites it, lists amendments, and shows the benchmark. The home page draws the whole corpus: 13,015 passages and 14,134 citations. The app calls the API under `/api`. With the API stopped, the recorded test-set answers still open. `make web-data` rebuilds its data files (graph, benchmark, examples) from `data/` and `results/`.
+
 ## How it works
 
 1. **Text to graph.** Each passage becomes a node. SelfGraph writes the document hierarchy (`PART_OF`), every resolved citation (`REFERS_TO`, with the citing phrase kept as evidence) and defined terms (`DEFINES`, `USES_TERM`) into HydraDB.
@@ -143,6 +152,7 @@ src/niyam/api        HTTP API
 src/niyam/i18n       Indian-language questions and answers (Sarvam)
 src/niyam/temporal   versions, as-of queries, what changed, replay
 src/niyam/trust      evidence, reviewed citations, obligations, answer checks
+web/                 the web app (Vite, React, shadcn/ui)
 ```
 
 ## Licence

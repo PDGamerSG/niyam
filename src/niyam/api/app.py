@@ -66,6 +66,24 @@ ServicesDep = Annotated[Services, Depends(get_services)]
 app.add_middleware(AccessControl)
 
 
+class StripApiPrefix:
+    """Serve every route under `/api` too, so the web app's pages and the API never clash."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"].startswith("/api/"):
+            scope = dict(scope, path=scope["path"][4:], niyam_api=True)
+            if scope.get("raw_path"):
+                scope["raw_path"] = scope["raw_path"][4:]
+        await self.inner(scope, receive, send)
+
+
+# Added last, so it runs first: access control and routing see the path without /api.
+app.add_middleware(StripApiPrefix)
+
+
 @app.exception_handler(DependencyUnavailable)
 def _unavailable(_: Request, error: DependencyUnavailable) -> JSONResponse:
     return JSONResponse(
@@ -107,6 +125,7 @@ def _retrieve(
 
 def _cited(services: Services, retrieval: Retrieval, pids: list[str]) -> list[CitedPassage]:
     found = {rp.passage.pid: rp for rp in retrieval.passages}
+    tags = {rp.passage.pid: rank for rank, rp in enumerate(retrieval.passages, 1)}
     cited = []
     for pid in dict.fromkeys(pids):
         hit = found.get(pid)
@@ -122,6 +141,7 @@ def _cited(services: Services, retrieval: Retrieval, pids: list[str]) -> list[Ci
                 quote=passage.text[:QUOTE_CHARS],
                 origin=hit.origin if hit else "",
                 path=hit.path if hit else [],
+                tag=tags.get(pid),
             )
         )
     return cited
@@ -399,7 +419,8 @@ def health(services: ServicesDep) -> HealthResponse:
 
 
 # Optional route groups. Each module exposes an APIRouter named `router`.
-for _module in ("niyam.api.routes_graph", "niyam.api.routes_trust"):
+# `routes_web` goes last: it serves the web app for any GET no other route answers.
+for _module in ("niyam.api.routes_graph", "niyam.api.routes_trust", "niyam.api.routes_web"):
     try:
         app.include_router(importlib.import_module(_module).router)
     except ModuleNotFoundError as error:

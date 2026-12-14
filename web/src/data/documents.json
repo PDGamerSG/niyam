@@ -1,0 +1,242 @@
+[
+ {
+  "id": 1,
+  "name": "Anti-Money Laundering and Sanctions",
+  "short": "AML",
+  "passages": 493
+ },
+ {
+  "id": 2,
+  "name": "Captive Insurance Business",
+  "short": "CIB",
+  "passages": 301
+ },
+ {
+  "id": 3,
+  "name": "Conduct of Business",
+  "short": "COBS",
+  "passages": 1206
+ },
+ {
+  "id": 4,
+  "name": "Fees Rules",
+  "short": "FEES",
+  "passages": 163
+ },
+ {
+  "id": 5,
+  "name": "Fund Passporting Rules",
+  "short": "",
+  "passages": 116
+ },
+ {
+  "id": 6,
+  "name": "Fund Rules",
+  "short": "FUNDS",
+  "passages": 779
+ },
+ {
+  "id": 7,
+  "name": "General Rulebook",
+  "short": "GEN",
+  "passages": 688
+ },
+ {
+  "id": 8,
+  "name": "Glossary",
+  "short": "GLO",
+  "passages": 9
+ },
+ {
+  "id": 9,
+  "name": "Islamic Finance Rules",
+  "short": "IFR",
+  "passages": 314
+ },
+ {
+  "id": 10,
+  "name": "Market Infrastructure Rules",
+  "short": "MIR",
+  "passages": 497
+ },
+ {
+  "id": 11,
+  "name": "Market Rules",
+  "short": "MKT",
+  "passages": 1030
+ },
+ {
+  "id": 12,
+  "name": "Prudential Insurance",
+  "short": "PIN",
+  "passages": 804
+ },
+ {
+  "id": 13,
+  "name": "Prudential Rulebook",
+  "short": "PRU",
+  "passages": 2030
+ },
+ {
+  "id": 14,
+  "name": "Bank Recovery and Resolution Regulations",
+  "short": "",
+  "passages": 398
+ },
+ {
+  "id": 15,
+  "name": "Common Reporting Standard Regulations",
+  "short": "",
+  "passages": 46
+ },
+ {
+  "id": 16,
+  "name": "Foreign Account Tax Compliance Regulations",
+  "short": "",
+  "passages": 48
+ },
+ {
+  "id": 17,
+  "name": "Financial Services and Markets Regulations",
+  "short": "FSMR",
+  "passages": 1793
+ },
+ {
+  "id": 18,
+  "name": "ADGM document 18",
+  "short": "Doc 18",
+  "passages": 30
+ },
+ {
+  "id": 19,
+  "name": "ADGM document 19",
+  "short": "Doc 19",
+  "passages": 192
+ },
+ {
+  "id": 20,
+  "name": "ADGM document 20",
+  "short": "Doc 20",
+  "passages": 18
+ },
+ {
+  "id": 21,
+  "name": "ADGM document 21",
+  "short": "Doc 21",
+  "passages": 72
+ },
+ {
+  "id": 22,
+  "name": "Code of Market Conduct",
+  "short": "CMC",
+  "passages": 128
+ },
+ {
+  "id": 23,
+  "name": "Confidentiality Policy",
+  "short": "",
+  "passages": 71
+ },
+ {
+  "id": 24,
+  "name": "ADGM document 24",
+  "short": "Doc 24",
+  "passages": 30
+ },
+ {
+  "id": 25,
+  "name": "ADGM document 25",
+  "short": "Doc 25",
+  "passages": 16
+ },
+ {
+  "id": 26,
+  "name": "ADGM document 26",
+  "short": "Doc 26",
+  "passages": 53
+ },
+ {
+  "id": 27,
+  "name": "Guidance and Policies Manual",
+  "short": "GPM",
+  "passages": 523
+ },
+ {
+  "id": 28,
+  "name": "Guidance on Continuous Disclosure",
+  "short": "",
+  "passages": 195
+ },
+ {
+  "id": 29,
+  "name": "ADGM document 29",
+  "short": "Doc 29",
+  "passages": 35
+ },
+ {
+  "id": 30,
+  "name": "Guidance on Mining",
+  "short": "",
+  "passages": 142
+ },
+ {
+  "id": 31,
+  "name": "ADGM document 31",
+  "short": "Doc 31",
+  "passages": 101
+ },
+ {
+  "id": 32,
+  "name": "ADGM document 32",
+  "short": "Doc 32",
+  "passages": 15
+ },
+ {
+  "id": 33,
+  "name": "ADGM document 33",
+  "short": "Doc 33",
+  "passages": 139
+ },
+ {
+  "id": 34,
+  "name": "ADGM document 34",
+  "short": "Doc 34",
+  "passages": 115
+ },
+ {
+  "id": 35,
+  "name": "ADGM document 35",
+  "short": "Doc 35",
+  "passages": 39
+ },
+ {
+  "id": 36,
+  "name": "ADGM document 36",
+  "short": "Doc 36",
+  "passages": 77
+ },
+ {
+  "id": 37,
+  "name": "ADGM document 37",
+  "short": "Doc 37",
+  "passages": 71
+ },
+ {
+  "id": 38,
+  "name": "ADGM document 38",
+  "short": "Doc 38",
+  "passages": 11
+ },
+ {
+  "id": 39,
+  "name": "ADGM document 39",
+  "short": "Doc 39",
+  "passages": 57
+ },
+ {
+  "id": 40,
+  "name": "ADGM document 40",
+  "short": "Doc 40",
+  "passages": 170
+ }
+]

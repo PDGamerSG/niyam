@@ -1,0 +1,1122 @@
+[
+ {
+  "item_id": "52e3433641be550d",
+  "question": "If the Regulator asks for records, what does an Applicant have to hand over, given that the Applicant must keep certain documents for six years after admission to the Official List?",
+  "source_pid": "da67dd0c-a4b8-4f7d-bb9f-2eb7cd72f3d3",
+  "target_pid": "78475e24-bdba-4dab-add7-238dcb871c7a",
+  "answer": "If the Regulator requests them, the Applicant must provide the documents listed in Rule 2.4.7 [P4]. Those are copies of the following, which the Applicant must keep for six years after admission to the Official List [P1]:\n(1) any agreement to acquire assets, a business or Securities in consideration for, or in relation to, which the Listed Entity's Shares are being issued [P1];\n(2) any letter, report, valuation, contract or other document referred to in the Prospectus or other document issued in connection with those Securities [P1];\n(3) the Applicant's constitution as at the date of admission [P1];\n(4) the annual report and accounts of the Applicant and of any guarantor, for each period that forms part of the Applicant's financial record in the Prospectus [P1];\n(5) any interim financial statements made up before the date of admission [P1];\n(6) any temporary and definitive documents of title [P1];\n(7) for an application for Securities issued under an Employee Share scheme, the scheme document [P1]; and\n(8) copies of Board resolutions of the Applicant allotting or issuing the Shares [P1].\n\nThe passages do not state a deadline for producing these documents once the Regulator asks, so the timing of any response is not specified.",
+  "usage": {
+   "input_tokens": 2338,
+   "output_tokens": 819,
+   "cost_usd": 0.0006433,
+   "latency_ms": 6236.495791003108,
+   "calls": 1
+  },
+  "retrieval_ms": 21.605459041893482,
+  "passages": [
+   {
+    "pid": "78475e24-bdba-4dab-add7-238dcb871c7a",
+    "document_id": 11,
+    "document": "MKT",
+    "passage_id": "2.4.7",
+    "quote": "Documents to be kept. An Applicant must keep copies of the following documents for six years after the admission to the Official List:\n(1)\tany agreement to acquire any assets, business or Securities in consideration for or in relation to which the Listed Entity's Shares are being issued;\n(2)\tany letter, report, valuation, contract or other documents referred to in the Prospectus or other document issued in connection with those Securities;\n(3)\tthe Applicant's constitution as at the date of admission;\n(4)\tthe annual report and accounts of the Applicant and of any guarantor, for each of the periods which form part of the Applicant's financial record contained in the Prospectus;\n(5)\tany interim financial statements which were made up prior to the date of admission;\n(6)\tany temporary and definitive documents of title;\n(7)\tin the case of an application in respect of Securities issued pursuant",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "1bf7e856-1dcd-4795-92e8-51b088925480",
+    "document_id": 11,
+    "document": "MKT",
+    "passage_id": "2.3.4.(1)",
+    "quote": "An Applicant must demonstrate to the Regulator's satisfaction that it and its business are suitable for admission to the Official List.",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "045f3a15-8bca-4f14-9e8a-99b09af30145",
+    "document_id": 4,
+    "document": "FEES",
+    "passage_id": "9.2.1",
+    "quote": "An Applicant for admission of Securities to the Official List of Securities must pay to the Regulator an application fee of $3,000.",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "da67dd0c-a4b8-4f7d-bb9f-2eb7cd72f3d3",
+    "document_id": 11,
+    "document": "MKT",
+    "passage_id": "2.4.8",
+    "quote": "Documents to be kept. An Applicant must provide to the Regulator the documents set out in Rule 2.4.7, if requested to do so.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "da67dd0c-a4b8-4f7d-bb9f-2eb7cd72f3d3",
+      "relation": "REFERS_TO",
+      "to_pid": "78475e24-bdba-4dab-add7-238dcb871c7a",
+      "evidence": "de to the Regulator the documents set out in Rule 2.4.7, if requested to do so.",
+      "citation": "Rule 2.4.7"
+     }
+    ]
+   },
+   {
+    "pid": "e0eb84d3-dad5-41d2-a401-5a35fa0a57f3",
+    "document_id": 11,
+    "document": "MKT",
+    "passage_id": "2.7.7.Guidance.1.",
+    "quote": "Rule 2.3.4 describes the suitability criteria which the Regulator will consider when assessing whether a Listed Entity's business is suitable for admission to the Official List.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "e0eb84d3-dad5-41d2-a401-5a35fa0a57f3",
+      "relation": "REFERS_TO",
+      "to_pid": "1bf7e856-1dcd-4795-92e8-51b088925480",
+      "evidence": "Rule 2.3.4 describes the suitability criteria which the",
+      "citation": "Rule 2.3.4"
+     }
+    ]
+   },
+   {
+    "pid": "b6eba295-6fe5-41d7-9392-46287b03796c",
+    "document_id": 11,
+    "document": "MKT",
+    "passage_id": "2.3.3.Guidance.1.",
+    "quote": "For the purposes of Rule 2.3.3, the Regulator considers \"present requirements\" to be sufficient for projected normal operations for a period of 12 months from the date of admission to the Official List.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "b6eba295-6fe5-41d7-9392-46287b03796c",
+      "relation": "REFERS_TO",
+      "to_pid": "c5ff4069-f284-4bb2-a504-11cf3694aa2e",
+      "evidence": "For the purposes of Rule 2.3.3, the Regulator considers \"present requiremen",
+      "citation": "Rule 2.3.3"
+     }
+    ]
+   },
+   {
+    "pid": "fa97161e-1e4a-4a6b-b09a-bf0989e66ff1",
+    "document_id": 11,
+    "document": "MKT",
+    "passage_id": "2.3.2",
+    "quote": "Audited financial statements. An Applicant must have published or filed audited accounts which:\n(1)\tcover a prior period of three years or any other, shorter period acceptable to the Regulator;\n(2)\tare consolidated for the Applicant and any of its subsidiary undertakings;\n(3)\thave been prepared in accordance with IFRS or other standards acceptable to the Regulator; and\n(4)\thave been audited and reported on by auditors in accordance with auditing standards of the International Auditing and Assurance Standards Board (IAASB) or other standards acceptable to the Regulator.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "14fd462c-02a7-42f9-b25c-100e99ec07f7",
+      "relation": "REFERS_TO",
+      "to_pid": "fa97161e-1e4a-4a6b-b09a-bf0989e66ff1",
+      "evidence": "accounts, for the purposes of this Rule and Rule 2.3.2(1), for the last three full financial years, no",
+      "citation": "Rule 2.3.2(1)"
+     }
+    ]
+   },
+   {
+    "pid": "c8a89808-c4a9-4340-bfa3-800dd232f47d",
+    "document_id": 11,
+    "document": "MKT",
+    "passage_id": "2.3.16.(3)",
+    "quote": "The Applicant must:\n(a)\twithin its Prospectus (or equivalent offer document, if the Applicant is not making an Offer within ADGM), state the objectives it is seeking to achieve from the admission of its Securities to the Official List, and any capital raising undertaken in connection with the admission; and\n(b)\thave working capital of at least $1.5 million, as shown in its reviewed pro forma statement of financial position under Rule 2.3.16(4)(c).",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "c8a89808-c4a9-4340-bfa3-800dd232f47d",
+      "relation": "REFERS_TO",
+      "to_pid": "afc7f20a-85e2-4d70-9e56-b8adbe4b8c8f",
+      "evidence": "forma statement of financial position under Rule 2.3.16(4)(c).",
+      "citation": "Rule 2.3.16(4)(c)"
+     }
+    ]
+   },
+   {
+    "pid": "7aa7740f-0ed0-4fd2-8217-d13529994838",
+    "document_id": 11,
+    "document": "MKT",
+    "passage_id": "2.3.9",
+    "quote": "Market capitalisation. An Applicant must ensure that it, and the Securities which it seeks to admit to the Official List:\n(1)\twhere the application relates to Shares, satisfy either the profits eligibility test in Rule 2.3.15 or the assets eligibility test in Rule 2.3.16; or\n(2)\twhere the application relates to Debentures, have a Market Capitalisation of at least $2 million.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "7aa7740f-0ed0-4fd2-8217-d13529994838",
+      "relation": "REFERS_TO",
+      "to_pid": "14fd462c-02a7-42f9-b25c-100e99ec07f7",
+      "evidence": "tisfy either the profits eligibility test in Rule 2.3.15 or the assets eligibility test in Rule 2.3.1",
+      "citation": "Rule 2.3.15"
+     }
+    ]
+   },
+   {
+    "pid": "8fb095d0-bfce-45ac-a53f-504c4c5e14e1",
+    "document_id": 11,
+    "document": "MKT",
+    "passage_id": "2.3.2.Guidance.2.",
+    "quote": "The Regulator would accept a shorter period than three years depending on the nature of the Applicant's business and any other material considerations, for example, where the Issuer has been in operation for less than three years, or where the Applicant is a Mining Exploration Reporting Entity or Petroleum Exploration Reporting Entity and is seeking admission under Rule 2.3.16 (assets eligibility test).",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "8fb095d0-bfce-45ac-a53f-504c4c5e14e1",
+      "relation": "REFERS_TO",
+      "to_pid": "166c6474-a832-4c5d-ad7c-c96c195a63f3",
+      "evidence": "orting Entity and is seeking admission under Rule 2.3.16 (assets eligibility test).",
+      "citation": "Rule 2.3.16"
+     }
+    ]
+   }
+  ],
+  "bm25": {
+   "answer": "INSUFFICIENT: The passages do not say that the Applicant must hand over the six-year documents when the Regulator asks for records, and they set no deadline for producing them, so the answer below covers only what the passages do state.\n\n**Documents the Applicant must keep:** copies of eight kinds of document for six years after admission to the Official List: (1) any agreement to acquire assets, a business or Securities for which the Shares are issued; (2) any letter, report, valuation, contract or other document referred to in the Prospectus or related issue document; (3) the Applicant's constitution as at admission; (4) the annual report and accounts of the Applicant and any guarantor for each period in the Prospectus financial record; (5) interim financial statements made before admission; (6) temporary and definitive documents of title; (7) for Employee Share scheme Securities, the scheme document; and (8) copies of Board resolutions allotting or issuing the Shares [P1].\n\n**Records the Applicant must submit to the Regulator, as applicable:**\n- (a) Audited accounts for the last three full financial years, for the purposes of this Rule and Rule 2.3.2(1). If the Applicant applies less than ninety days after its last financial year ends, unless it has audited accounts for its latest full financial year, the accounts may cover the three years to the end of the previous financial year, but must also include audited or reviewed accounts for its most recent semi-annual reporting period. If it applies more than six months and seventy-five days after its last financial year ends, it must provide audited or reviewed accounts for its most recent semi-annual reporting period (or a longer period if available) [P7].\n- (b) Unless the Regulator agrees it is not needed, a reviewed pro forma statement of financial position. The review must be conducted by an accredited professional auditor of the company or an independent accountant [P7].\n\n**Further requests from the Regulator:** when considering an application, the Regulator may carry out any enquiries and request any further information it considers appropriate, including consulting other regulators or exchanges. It may ask the Applicant to answer questions and explain any relevant matter, take into account any information it considers appropriate, require further information to be verified in the manner it specifies, and impose additional conditions [P8].",
+   "found": [
+    "78475e24-bdba-4dab-add7-238dcb871c7a"
+   ]
+  },
+  "source": {
+   "pid": "da67dd0c-a4b8-4f7d-bb9f-2eb7cd72f3d3",
+   "document_id": 11,
+   "document": "MKT",
+   "passage_id": "2.4.8",
+   "quote": "Documents to be kept. An Applicant must provide to the Regulator the documents set out in Rule 2.4.7, if requested to do so.",
+   "origin": "",
+   "path": []
+  },
+  "target": {
+   "pid": "78475e24-bdba-4dab-add7-238dcb871c7a",
+   "document_id": 11,
+   "document": "MKT",
+   "passage_id": "2.4.7",
+   "quote": "Documents to be kept. An Applicant must keep copies of the following documents for six years after the admission to the Official List:\n(1)\tany agreement to acquire any assets, business or Securities in consideration for or in relation to which the Listed Entity's Shares are being issued;\n(2)\tany letter, report, valuation, contract or other documents referred to in the Prospectus or other document issued in connection with those Securities;\n(3)\tthe Applicant's constitution as at the date of admission;\n(4)\tthe annual report and accounts of the Applicant and of any guarantor, for each of the periods which form part of the Applicant's financial record contained in the Prospectus;\n(5)\tany interim financial statements which were made up prior to the date of admission;\n(6)\tany temporary and definitive documents of title;\n(7)\tin the case of an application in respect of Securities issued pursuant",
+   "origin": "",
+   "path": []
+  }
+ },
+ {
+  "item_id": "6f627f764fc8dc77",
+  "question": "If an Issuer wants to offer Securities to the public in or from ADGM, what kinds of messages count as an Offer of Securities (and what messages are excluded), and when does the Issuer have to publish a Prospectus?",
+  "source_pid": "d7598df9-aeea-4b2d-b1ef-e4e98bea49dd",
+  "target_pid": "35fa228f-ac9c-4d5f-82af-61d001921310",
+  "answer": "An Offer of Securities is any communication to any person, in any form or by any means, that presents information on the terms of the Offer and the Securities so as to enable an investor to decide to buy or subscribe for them [P4]. Three kinds of communication are excluded: (a) communications in connection with trading Securities already admitted to trading on a Recognised Investment Exchange [P4]; (b) communications made to comply with the ongoing reporting requirements of the Regulator or a Recognised Investment Exchange [P4]; and (c) any other communication that the Rules prescribe as exempt [P4]. The passages do not list those further exempt communications.\n\nWhen an Issuer wants to make an Offer of Securities to the Public in or from ADGM, it must comply with all applicable requirements, which include Sections 58 to 71 of FSMR and Chapter 4 of the Markets Rules [P1]. Unless the Offer is an Exempt Offer, the Issuer must publish an Approved Prospectus under Section 61 of FSMR. Such an offer is called a \"Prospectus Offer\" [P2]. The Section 61 requirement does not apply to an Offer that is an exempt offer as prescribed in the Rules, or to Securities admitted to trading on a Recognised Investment Exchange that are exempt Securities as prescribed in the Rules [P6]. The passages do not say what those exempt offers or exempt Securities are.\n\nTiming: the person making a Prospectus Offer must apply to the FSRA for approval of the prospectus at least 20 days before the intended date on which the Offer commences. The FSRA expects to discuss the application with the Issuer well in advance, including reviewing draft offer documents where relevant [P3]. The passages do not give a separate publication date beyond this application deadline.\n\nContent and related duties:\n- The Approved Prospectus must follow the structure and content requirements in MKT Rule 4.5 and must include all required disclosures in MKT Appendix 1, as applicable [P2][P10].\n- If a specific disclosure requirement is not applicable or relevant, the Issuer must request a modification or waiver from the FSRA when it submits the (Draft) Approved Prospectus, with full details [P7].\n- The Issuer or the person making the Prospectus Offer remains responsible for all disclosures and for ensuring they are clear and not misleading [P9c].\n- For Digital Securities, the Prospectus must be easily analysable and comprehensible to retail investors [P9a]. Risk factors must reflect real risks and avoid boilerplate, and the most significant risks go first [P9b]. Other disclosure points for Digital Securities are in [P9d]\u2013[P9h].\n- If the person making a Prospectus Offer fails to publish required information, the Regulator may publish it in the manner the Rules prescribe [P5].\n- No one may use an offer document prepared under another jurisdiction's law for a Prospectus Offer, except in circumstances the Rules prescribe [P8].",
+  "usage": {
+   "input_tokens": 3741,
+   "output_tokens": 1816,
+   "cost_usd": 0.0012821,
+   "latency_ms": 9052.255667047575,
+   "calls": 1
+  },
+  "retrieval_ms": 49.880459206178784,
+  "passages": [
+   {
+    "pid": "d7598df9-aeea-4b2d-b1ef-e4e98bea49dd",
+    "document_id": 29,
+    "document": "Doc 29",
+    "passage_id": "3.5",
+    "quote": "Regulatory treatment of tokens deemed to be Securities. The requirements for Offers of Securities fall under Sections 58 to 71 of FSMR and Chapter 4 of the Markets Rules (\u201cMKT\u201d). When an Issuer wishes to make an Offer of Securities to the Public in or from ADGM, these requirements include, for example, the obligation to publish a Prospectus under Section 61 of FSMR.",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "40f1df53-7e94-41b8-aa22-6b0121cedf6d",
+    "document_id": 33,
+    "document": "Doc 33",
+    "passage_id": "24)",
+    "quote": "MARKETS RULES \u2013 OFFERS OF SECURITIES TO THE PUBLIC\nOffers of Securities\nIssuers wishing to make an Offer of Securities to the Public in, or from, ADGM must comply with all applicable requirements, including (unless it is an Exempt Offer) the obligation to publish an Approved Prospectus under Section 61 of FSMR (a \u201cProspectus Offer\u201d).  The requirements for the structure and content of an Approved Prospectus are detailed in MKT Rule 4.5 and described in more detail in paragraphs 28 \u2013 30 below.",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "9387564f-52b5-4e54-9869-0da1a1a8390c",
+    "document_id": 33,
+    "document": "Doc 33",
+    "passage_id": "25)",
+    "quote": "MARKETS RULES \u2013 OFFERS OF SECURITIES TO THE PUBLIC\nOffers of Securities\nIn accordance with MKT Rule 4.6.1, a person intending to make a Prospectus Offer must make an application for approval of a prospectus to the FSRA at least 20 days prior to the intended date of an Offer commencing. The FSRA expects to have discussed an application with the Issuer well in advance of this, including having reviewed draft Prospectus Offer documents, as applicable.",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "35fa228f-ac9c-4d5f-82af-61d001921310",
+    "document_id": 17,
+    "document": "FSMR",
+    "passage_id": "Part 6.Chapter 1.59.",
+    "quote": "General prohibitions and definitions. Definition of an Offer of Securities\nAn Offer of Securities means a communication to any person in any form or by any means, presenting information on the terms of the Offer and the Securities offered, so as to enable an investor to decide to buy or subscribe to those Securities but excluding\u2014\n(a)\tany communication in connection with the trading of Securities admitted to trading on a Recognised Investment Exchange;\n(b)\tany communication made for the purposes of complying with the on going reporting requirements of the Regulator or a Recognised Investment Exchange; or\n(c)\tany other communication prescribed in Rules as an exempt communication.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "d7598df9-aeea-4b2d-b1ef-e4e98bea49dd",
+      "relation": "REFERS_TO",
+      "to_pid": "35fa228f-ac9c-4d5f-82af-61d001921310",
+      "evidence": "irements for Offers of Securities fall under Sections 58 to 71 of FSMR and Chapter 4 of the Markets Rules (\u201cMKT\u201d).",
+      "citation": "Sections 58 to 71 of FSMR"
+     }
+    ]
+   },
+   {
+    "pid": "cd1d6043-c316-4559-ad75-ad86cdaeaa9f",
+    "document_id": 17,
+    "document": "FSMR",
+    "passage_id": "Part 6.Chapter 1.63.",
+    "quote": "Prospectus requirement. Regulator power to publish information\nWhere a person making a Prospectus Offer fails to publish any information which that person is required to publish by or under these Regulations, the Regulator may publish such information in the manner prescribed in the Rules.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "d7598df9-aeea-4b2d-b1ef-e4e98bea49dd",
+      "relation": "REFERS_TO",
+      "to_pid": "cd1d6043-c316-4559-ad75-ad86cdaeaa9f",
+      "evidence": "irements for Offers of Securities fall under Sections 58 to 71 of FSMR and Chapter 4 of the Markets Rules (\u201cMKT\u201d).",
+      "citation": "Sections 58 to 71 of FSMR"
+     }
+    ]
+   },
+   {
+    "pid": "c52f671c-82a7-42f1-a7dc-13b3ae276b60",
+    "document_id": 17,
+    "document": "FSMR",
+    "passage_id": "Part 6.Chapter 1.61.(3)",
+    "quote": "The requirement in subsection (1) does not apply\u2014\n(a)\tto an Offer of Securities where that Offer is an exempt offer as prescribed in the Rules; or\n(b)\tto any Securities to be admitted to trading on a Recognised Investment Exchange if those Securities are exempt Securities as prescribed in the Rules.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "d7598df9-aeea-4b2d-b1ef-e4e98bea49dd",
+      "relation": "REFERS_TO",
+      "to_pid": "c52f671c-82a7-42f1-a7dc-13b3ae276b60",
+      "evidence": "irements for Offers of Securities fall under Sections 58 to 71 of FSMR and Chapter 4 of the Markets Rules (\u201cMKT\u201d).",
+      "citation": "Sections 58 to 71 of FSMR"
+     }
+    ]
+   },
+   {
+    "pid": "22127f84-298b-4b49-9818-1b0916f4239b",
+    "document_id": 33,
+    "document": "Doc 33",
+    "passage_id": "29)",
+    "quote": "MARKETS RULES \u2013 OFFERS OF SECURITIES TO THE PUBLIC\nProspectus content for an Offer of Digital Securities\nWhere an Issuer considers that a specific disclosure requirement is not applicable/not relevant to their intended Offering, the Issuer is required to request from the FSRA a modification/waiver at the time of submission of the (Draft) Approved Prospectus for FSRA approval. Such request should be submitted in full detail to the FSRA.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "40f1df53-7e94-41b8-aa22-6b0121cedf6d",
+      "relation": "REFERS_TO",
+      "to_pid": "22127f84-298b-4b49-9818-1b0916f4239b",
+      "evidence": "MKT Rule 4.5 and described in more detail in paragraphs 28 \u2013 30 below.",
+      "citation": "paragraphs 28 \u2013 30"
+     }
+    ]
+   },
+   {
+    "pid": "a9f58455-0dee-4b21-9376-6886470fafa2",
+    "document_id": 17,
+    "document": "FSMR",
+    "passage_id": "Part 6.Chapter 1.64.",
+    "quote": "Prospectus requirement. Use of foreign offer documents\nNo person shall use any offer document produced in accordance with the law applicable in another jurisdiction for the purposes of making a Prospectus Offer except in the circumstances prescribed in the Rules.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "d7598df9-aeea-4b2d-b1ef-e4e98bea49dd",
+      "relation": "REFERS_TO",
+      "to_pid": "a9f58455-0dee-4b21-9376-6886470fafa2",
+      "evidence": "irements for Offers of Securities fall under Sections 58 to 71 of FSMR and Chapter 4 of the Markets Rules (\u201cMKT\u201d).",
+      "citation": "Sections 58 to 71 of FSMR"
+     }
+    ]
+   },
+   {
+    "pid": "a3fa71ad-abe0-456e-a630-04c5a3c00666",
+    "document_id": 33,
+    "document": "Doc 33",
+    "passage_id": "30)",
+    "quote": "MARKETS RULES \u2013 OFFERS OF SECURITIES TO THE PUBLIC\nProspectus content for an Offer of Digital Securities\nIn the particular context of Digital Securities, further guidance is set out below in relation to several key disclosure requirements for an Approved Prospectus:\n\na)\tProspectus language: Issuers should ensure that when preparing a Prospectus, it is \u2018easily analysable and comprehensible\u2019 to retail investors. This means that the Prospectus should be written in a style that is appropriate for retail investors, and that the use of defined terms, technical language and market terminology should be restricted to circumstances where their use aids the comprehension of a retail investor, or where their use is necessary to ensure the Prospectus is true, accurate and not misleading.\n\nb)\tRisk Factors: Pursuant to MKT Appendix 1.1.1-2.3, proper consideration is to be given to the real risks that ",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "40f1df53-7e94-41b8-aa22-6b0121cedf6d",
+      "relation": "REFERS_TO",
+      "to_pid": "a3fa71ad-abe0-456e-a630-04c5a3c00666",
+      "evidence": "MKT Rule 4.5 and described in more detail in paragraphs 28 \u2013 30 below.",
+      "citation": "paragraphs 28 \u2013 30"
+     }
+    ]
+   },
+   {
+    "pid": "f4f4462a-e44b-4cf5-960b-8005911579ad",
+    "document_id": 33,
+    "document": "Doc 33",
+    "passage_id": "28)",
+    "quote": "MARKETS RULES \u2013 OFFERS OF SECURITIES TO THE PUBLIC\nProspectus content for an Offer of Digital Securities\nThe required disclosures to be included in an Approved Prospectus are set out in Appendix 1 of MKT. A Prospectus related to the Offering of Digital Securities is to include all required disclosures set out within MKT Appendix 1, as applicable.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "40f1df53-7e94-41b8-aa22-6b0121cedf6d",
+      "relation": "REFERS_TO",
+      "to_pid": "f4f4462a-e44b-4cf5-960b-8005911579ad",
+      "evidence": "MKT Rule 4.5 and described in more detail in paragraphs 28 \u2013 30 below.",
+      "citation": "paragraphs 28 \u2013 30"
+     }
+    ]
+   }
+  ],
+  "bm25": {
+   "answer": "INSUFFICIENT: The passages do not define \"Offer of Securities\" or say which messages or communications fall within that term or are excluded from it, so the first part of your question cannot be fully answered.\n\nWhat the passages do cover:\n\n**Prospectus obligation.** An Issuer that wants to make an Offer of Securities to the Public in or from ADGM must comply with all applicable requirements, including the obligation to publish an Approved Prospectus under Section 61 of FSMR, unless the Offer is an Exempt Offer. Such an Offer is called a \"Prospectus Offer\" [P1][P2]. Section 58(1) of FSMR prohibits such Offers, but that prohibition does not apply to Exempt Offers [P4].\n\n**Timing.** Under MKT Rule 4.6.1, a person intending to make a Prospectus Offer must apply to the FSRA for approval of the prospectus at least 20 days before the intended date on which the Offer commences [P3]. The FSRA expects to have discussed the application with the Issuer well in advance, including reviewing draft Prospectus Offer documents where applicable [P3]. The passages do not set a separate deadline for publishing the approved Prospectus itself.\n\n**Exempt Offers (no Prospectus needed).** Under MKT Rule 4.3.1, the following are Exempt Offers [P4][P7]:\n1. An Offer made to or directed at only Professional Clients.\n2. An Offer in or from ADGM directed at no more than 50 Persons in any 12-month period, excluding Professional Clients who are not natural persons.\n3. An Offer where the total consideration paid by a Person to acquire the Securities is at least $100,000 (or equivalent).\n4. An Offer where the Securities are denominated in amounts of at least $100,000 (or equivalent).\n5. An Offer where the total aggregate consideration for the Securities offered is less than $100,000 (or equivalent), calculated over 12 months.\n6. An Offer where Shares are issued in substitution for Shares of the same class already issued, with no increase in issued share capital.\n7. An Offer where Convertibles issued under a Prospectus go to existing members or creditors of the Issuer or its Group, with no additional consideration.\n8. An Offer connected with a Takeover, where a document containing information the Regulator considers equivalent to a Prospectus is made available.\n9. An Offer connected with a merger, where a document the Regulator regards as equivalent to a Prospectus is available.\n10. An Offer connected with a rights issue, where the Securities are of a class subject to Reporting Entity disclosure and a document gives the number and nature of the Securities (including attaching rights), and the reasons for and details of the Offer.\n11. An Offer of Shares free of charge, or dividends paid in Shares of the same class, to existing Shareholders, where a document gives the number and nature of the Shares and the reasons for and details of the Offer.\n12. An Offer to an existing or former Director or Employee (or their Close Relative) of the Issuer or a Group member, where the Issuer or Group member already has Securities admitted to trading on a Regulated Exchange and a document with the number and nature of the Securities and the reasons for and details of the Offer is made available.\n13. An Offer in or from ADGM directed at no more than 200 Persons that are not Professional Clients or Market Counterparties, where the Securities are, or have been, offered within a Private Financing Platform or via a Multilateral Trading Facility [P4][P7]. Note that P7 excludes Debentures and Sukuk from this category, while P4 does not. The two versions conflict, and the passages do not say which is correct.\n\n**Rules on Exempt Offers.**\n- An Offer that falls within more than one category remains exempt if all of it falls within at least one category. The limits in categories 2 and 13 must not be aggregated [P4].\n- A later public Offer of Securities previously sold under an Exempt Offer is treated as a new Offer to the Public, unless it meets one of the Rule 4.3.1 criteria [P4].\n- The person making an Exempt Offer must include a prominent exempt offer statement on the front page of the Exempt Offer Document. The exact wording is not reproduced in the passages [P4].\n- For an Exempt Offer under category 13, the Issuer must provide a Product Summary Note with the Offer document. It must be fair and balanced, follow the APP 7 format, match the Offer document, and carry the Rule 4.3.4 disclaimer in bold on its front. The Issuer must notify the Regulator at least ten Business Days before the Exempt Offer and update the note when a change materially affects the key information [P4].\n\n**Other conditions that bear on Prospectus Offers.**\n- If a Prospectus is required, the FSRA may waive or modify a disclosure requirement that the Issuer considers irrelevant, but only by requesting it in full detail when submitting the (Draft) Approved Prospectus [P9].\n- For Digital Securities, the FSRA generally expects the Issuer to be incorporated in ADGM [P10]. It also expects Offers of Digital Securities in or from ADGM to be linked to seeking admission to trading on an ADGM RIE or MTF [P5].\n- Whether the FSRA can approve a Prospectus depends on the Issuer's wider plans. An Issuer offering only within ADGM without seeking ADGM listing may not have adequate investor protection, while an Issuer offering in ADGM and in an equivalent jurisdiction, without seeking ADGM listing, may be able to get approval [P6][P8]. The passages describe these as FSRA views, not fixed rules.",
+   "found": [
+    "d7598df9-aeea-4b2d-b1ef-e4e98bea49dd"
+   ]
+  },
+  "source": {
+   "pid": "d7598df9-aeea-4b2d-b1ef-e4e98bea49dd",
+   "document_id": 29,
+   "document": "Doc 29",
+   "passage_id": "3.5",
+   "quote": "Regulatory treatment of tokens deemed to be Securities. The requirements for Offers of Securities fall under Sections 58 to 71 of FSMR and Chapter 4 of the Markets Rules (\u201cMKT\u201d). When an Issuer wishes to make an Offer of Securities to the Public in or from ADGM, these requirements include, for example, the obligation to publish a Prospectus under Section 61 of FSMR.",
+   "origin": "",
+   "path": []
+  },
+  "target": {
+   "pid": "35fa228f-ac9c-4d5f-82af-61d001921310",
+   "document_id": 17,
+   "document": "FSMR",
+   "passage_id": "Part 6.Chapter 1.59.",
+   "quote": "General prohibitions and definitions. Definition of an Offer of Securities\nAn Offer of Securities means a communication to any person in any form or by any means, presenting information on the terms of the Offer and the Securities offered, so as to enable an investor to decide to buy or subscribe to those Securities but excluding\u2014\n(a)\tany communication in connection with the trading of Securities admitted to trading on a Recognised Investment Exchange;\n(b)\tany communication made for the purposes of complying with the on going reporting requirements of the Regulator or a Recognised Investment Exchange; or\n(c)\tany other communication prescribed in Rules as an exempt communication.",
+   "origin": "",
+   "path": []
+  }
+ },
+ {
+  "item_id": "3a5aa60bd89bfcc5",
+  "question": "At the Solvency Reference Date, what does an Insurer have to record as a liability for policies still in force, and how does it have to record the expected value of reinsurance and other recoveries for those claims?",
+  "source_pid": "e6345a04-a9de-4dbf-8085-91eee4cffec6",
+  "target_pid": "3c34e221-794b-4399-b4bd-b38a5f2a10c6",
+  "answer": "For policies still in force at the Solvency Reference Date, the Insurer must record two liabilities:\n\n1. **Future policy benefits:** the net present value of future Policy Benefits under those policies, covering all prospective liabilities set by each contract's policy conditions. The Insurer may take credit for premiums payable after the Solvency Reference Date [P1].\n2. **Premium liability:** the value of future claim payments and associated direct and indirect settlement costs arising from future insured events under those policies [P3].\n\nClaims from insured events that occurred before the Solvency Reference Date are a separate liability, measured as the value of future claim payments and associated direct and indirect settlement costs [P2].\n\nWhen measuring the liability in point 1, the Insurer must:\n- use actuarial principles, and the Regulator may specify the principles to be followed [P5(a)][P8];\n- make proper provision for all liabilities on prudent assumptions that include appropriate margins for adverse deviation [P5(b)];\n- assign a liability value of at least zero to each contract or each homogeneous group of contracts [P5(c)];\n- not allow for future lapse, surrender, making paid up, or revival where that allowance would reduce the liability [P5(d)];\n- specifically take into account: all guaranteed Policy Benefits, including guaranteed surrender values; vested, declared or allotted bonuses; reasonable policyholder expectations for bonuses not already vested or declared; all policyholder options; discretionary charges and deductions, to the extent they do not exceed reasonable policyholder expectations; expenses, including commissions; and rights under reinsurance contracts for Long Term Insurance Business [P5(e)];\n- apply a discount rate based on the expected risk-adjusted yield on the assets allocated to cover the liability and on investment of net receipts, with prudent allowance for the risk of adverse deviation in those yields [P5(f)].\n\nAn actuarial valuation of this liability is not required at a Solvency Reference Date other than the Insurer's annual reporting date [P4]. Where a liability reflects expected future payments, it must be measured as the net present value of those payments [P10].\n\nFor reinsurance and other recoveries: the expected value of recoveries on claims under the premium liability [P3] and on claims from insured events already occurred [P2] must be recorded as an asset, not a liability, measured in accordance with International Financial Reporting Standards [P6]. The passages do not say whether this asset may be netted against the liabilities. For long-term business, reinsurance rights must be taken into account in measuring the future policy benefits liability [P5(e)(vii)], but the passages do not give a separate asset treatment for recoveries on that liability. Rule P6 covers only the premium liability and outstanding claims.",
+  "usage": {
+   "input_tokens": 2412,
+   "output_tokens": 3301,
+   "cost_usd": 0.0018917,
+   "latency_ms": 15352.118999930099,
+   "calls": 1
+  },
+  "retrieval_ms": 23.356500081717968,
+  "passages": [
+   {
+    "pid": "d845f54b-c6ff-4ad4-a5a3-8bf2f5eea4c2",
+    "document_id": 12,
+    "document": "PIN",
+    "passage_id": "5.6.6",
+    "quote": "An Insurer must treat as a liability the net present value of future Policy Benefits under policies that are in force as at the Solvency Reference Date, taking into account all prospective liabilities as determined by the policy conditions for each existing contract, and taking credit for premiums payable after the Solvency Reference Date.",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "4232ff77-b15f-40cc-97ad-71bf51fe2853",
+    "document_id": 12,
+    "document": "PIN",
+    "passage_id": "5.4.8",
+    "quote": "An Insurer must treat as a liability the value of future claims payments and associated direct and indirect settlement costs, arising from insured events that have occurred as at the Solvency Reference Date.",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "3c34e221-794b-4399-b4bd-b38a5f2a10c6",
+    "document_id": 12,
+    "document": "PIN",
+    "passage_id": "5.4.7",
+    "quote": "An Insurer must treat as a liability, the premium liability, which is the value of future claim payments and associated direct and indirect settlement costs, arising from future events insured under policies that are in force as at the Solvency Reference Date.",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "a4020310-22df-4068-b9f1-d71a2af99764",
+    "document_id": 12,
+    "document": "PIN",
+    "passage_id": "5.6.9",
+    "quote": "Rule 5.6.6 does not require an Insurer to obtain a valuation by an Actuary of the liability referred to in that Rule, at a Solvency Reference Date other than the Insurer's annual reporting date.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "a4020310-22df-4068-b9f1-d71a2af99764",
+      "relation": "REFERS_TO",
+      "to_pid": "d845f54b-c6ff-4ad4-a5a3-8bf2f5eea4c2",
+      "evidence": "Rule 5.6.6 does not require an Insurer to obtain a valu",
+      "citation": "Rule 5.6.6"
+     }
+    ]
+   },
+   {
+    "pid": "3648cc2d-2812-4cd2-8b9d-b367d4e39ba5",
+    "document_id": 12,
+    "document": "PIN",
+    "passage_id": "5.6.7",
+    "quote": "In measuring the liability referred to in Rule 5.6.6, the Insurer must:\n(a)\tuse actuarial principles;\n(b)\tmake proper provision for all liabilities on prudent assumptions that include appropriate margins for adverse deviation of the relevant factors; and\n(c)\tassign a liability value greater than or equal to zero to each contract or to each homogeneous group of contracts;\n(d)\tnot make allowance for any future lapse, surrender, making paid up or revival of a contract where such an allowance would result in a decrease in the liability in respect of that contract;\n(e)\ttake specifically into account:\n(i)\tall guaranteed Policy Benefits, including guaranteed surrender values;\n(ii)\tvested, declared or allotted bonuses or other forms of participation to which policy holders are already either collectively or individually contractually entitled;\n(iii)\treasonable expectations of policyholders in re",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "3648cc2d-2812-4cd2-8b9d-b367d4e39ba5",
+      "relation": "REFERS_TO",
+      "to_pid": "d845f54b-c6ff-4ad4-a5a3-8bf2f5eea4c2",
+      "evidence": "In measuring the liability referred to in Rule 5.6.6, the Insurer must:\n(a)\tuse actuarial princip",
+      "citation": "Rule 5.6.6"
+     }
+    ]
+   },
+   {
+    "pid": "e6345a04-a9de-4dbf-8085-91eee4cffec6",
+    "document_id": 12,
+    "document": "PIN",
+    "passage_id": "5.4.9",
+    "quote": "An Insurer must treat as an asset the value of reinsurance and other recoveries expected to be received in respect of claims referred to in Rules 5.4.7 and 5.4.8 in accordance with International Financial Reporting Standards.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "e6345a04-a9de-4dbf-8085-91eee4cffec6",
+      "relation": "REFERS_TO",
+      "to_pid": "4232ff77-b15f-40cc-97ad-71bf51fe2853",
+      "evidence": "received in respect of claims referred to in Rules 5.4.7 and 5.4.8 in accordance with International Financial R",
+      "citation": "Rules 5.4.7 and 5.4.8"
+     }
+    ]
+   },
+   {
+    "pid": "0775e00d-f1f0-477e-8eb3-8e43f6071f9c",
+    "document_id": 12,
+    "document": "PIN",
+    "passage_id": "5.4.8.Guidance",
+    "quote": "The liability referred to in Rule 5.4.8 is commonly referred to as the liability for outstanding claims.  Some insurers represent this liability as three separate provisions: the liability in respect of reported claims; the liability in respect of claims incurred but not reported; and the liability in respect of settlement costs, also known as loss adjustment expenses.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "0775e00d-f1f0-477e-8eb3-8e43f6071f9c",
+      "relation": "REFERS_TO",
+      "to_pid": "4232ff77-b15f-40cc-97ad-71bf51fe2853",
+      "evidence": "The liability referred to in Rule 5.4.8 is commonly referred to as the liability for",
+      "citation": "Rule 5.4.8"
+     }
+    ]
+   },
+   {
+    "pid": "f52ca127-514d-4758-a7a1-9b49ef1f115b",
+    "document_id": 12,
+    "document": "PIN",
+    "passage_id": "5.6.8",
+    "quote": "The Regulator may specify actuarial principles to be followed by Insurers in measuring the liability referred to in Rule 5.6.6.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "f52ca127-514d-4758-a7a1-9b49ef1f115b",
+      "relation": "REFERS_TO",
+      "to_pid": "d845f54b-c6ff-4ad4-a5a3-8bf2f5eea4c2",
+      "evidence": "rs in measuring the liability referred to in Rule 5.6.6.",
+      "citation": "Rule 5.6.6"
+     }
+    ]
+   },
+   {
+    "pid": "74493edb-88bc-41e9-a1aa-05299b5ef65a",
+    "document_id": 12,
+    "document": "PIN",
+    "passage_id": "APP4.A4.10.4",
+    "quote": "Where the Insurer's estimated net retention as at the Solvency Reference Date in respect of a property catastrophe exceeds the sum of the amounts calculated in accordance with Rule A4.10.1 in respect of Class 5, before taking account of this Rule, the sum of those amounts must be replaced by the Insurer's estimated net retention in respect of a property catastrophe when calculating the underwriting risk component.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "2973fb5b-384c-4f86-aef4-77115c6a469d",
+      "relation": "REFERS_TO",
+      "to_pid": "74493edb-88bc-41e9-a1aa-05299b5ef65a",
+      "evidence": "For the purposes of Rule A4.10.4, the Insurer's net retention means the sum o",
+      "citation": "Rule A4.10.4"
+     }
+    ]
+   },
+   {
+    "pid": "282ac39f-7dd6-4e04-9744-dde6306851af",
+    "document_id": 12,
+    "document": "PIN",
+    "passage_id": "5.4.10",
+    "quote": "Where an Insurer is required to recognise a liability associated with the value of expected future payments, that liability must be measured as the net present value of those expected future payments.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "b982788c-3ffb-441a-8ba0-57b2942947a3",
+      "relation": "REFERS_TO",
+      "to_pid": "282ac39f-7dd6-4e04-9744-dde6306851af",
+      "evidence": "expected future payments in accordance with Rule 5.4.10, an Insurer must use as a discount rate the",
+      "citation": "Rule 5.4.10"
+     }
+    ]
+   }
+  ],
+  "bm25": {
+   "answer": "For policies still in force at the Solvency Reference Date, an Insurer must record two liabilities. The first is the net present value of all future Policy Benefits under those policies, taking into account all prospective liabilities set by the policy conditions of each contract, and taking credit for premiums payable after the Solvency Reference Date [P1]. The second is a premium liability, meaning the value of future claim payments and associated direct and indirect settlement costs from future insured events under those policies [P3]. Separately, the Insurer must record a liability for the value of future claim payments and associated direct and indirect settlement costs from insured events that have already occurred as at that date [P2]. A Captive Insurer must record the same claims liability for already-occurred insured events [P4]. An actuarial valuation of the policy-benefit liability is not required at a Solvency Reference Date other than the Insurer's annual reporting date [P7].\n\nOn recoveries, a Captive Insurer may, but is not required to, treat as an asset the value of reinsurance receivables and other recoveries expected to be received in respect of claims [P5][P6]. The passages do not say how expected recoveries are to be handled against the future-benefit or premium liabilities described above. Separately, for the technical provision risk component, a Class 1 to 4 Captive Insurer conducting General Insurance Business calculates a net claims reserve. This is the provisions for claims incurred but not yet paid (including claims incurred but not yet reported) and related direct and indirect settlement expenses, less the reinsurance and other recoveries expected to be received on those claims [P9]. The same calculation applies to a Captive Cell carrying out Contracts of Insurance [P10]. That netting is used for the risk-charge calculation, and the passages do not state it as the balance-sheet liability treatment.",
+   "found": [
+    "3c34e221-794b-4399-b4bd-b38a5f2a10c6"
+   ]
+  },
+  "source": {
+   "pid": "e6345a04-a9de-4dbf-8085-91eee4cffec6",
+   "document_id": 12,
+   "document": "PIN",
+   "passage_id": "5.4.9",
+   "quote": "An Insurer must treat as an asset the value of reinsurance and other recoveries expected to be received in respect of claims referred to in Rules 5.4.7 and 5.4.8 in accordance with International Financial Reporting Standards.",
+   "origin": "",
+   "path": []
+  },
+  "target": {
+   "pid": "3c34e221-794b-4399-b4bd-b38a5f2a10c6",
+   "document_id": 12,
+   "document": "PIN",
+   "passage_id": "5.4.7",
+   "quote": "An Insurer must treat as a liability, the premium liability, which is the value of future claim payments and associated direct and indirect settlement costs, arising from future events insured under policies that are in force as at the Solvency Reference Date.",
+   "origin": "",
+   "path": []
+  }
+ },
+ {
+  "item_id": "7a77039d38c2ab68",
+  "question": "If an Authorised Person wants to count the benefit of a Credit Derivative as CRM because the protection provider is an MDB, what risk weight must it use for CR Exposure to those MDBs, and which MDBs are on the qualifying list?",
+  "source_pid": "089417ca-c77d-4879-bc10-8d8138b1853b",
+  "target_pid": "aed2a764-3ad1-4646-bf24-f6416556ffb4",
+  "answer": "The Credit Derivative can be recognised as CRM because an MDB is an eligible protection provider under Rule 4.13.11(1)(b), which refers to the MDBs in Rules 4.12.7 to 4.12.9 [P7]. Rule 4.13.11(1)(c) also allows International Organisations referred to in Rule 4.12.9 [P7].\n\nFor CR Exposure to the qualifying MDBs, the Authorised Person must apply a 0% risk weight. The qualifying MDBs are:\n(a) the World Bank Group, comprised of the International Bank for Reconstruction and Development (IBRD), the Multilateral Investment Guarantee Agency (MIGA), and the International Finance Corporation (IFC);\n(b) the Asian Development Bank (ADB);\n(c) the African Development Bank (AfDB);\n(d) the European Bank for Reconstruction and Development (EBRD);\n(e) the Inter American Development Bank (IADB);\n(f) the European Investment Bank (EIB);\n(g) the European Investment Fund (EIF);\n(h) the Nordic Investment Bank (NIB);\n(i) the Caribbean Development Bank (CDB);\n(j) the Islamic Development Bank (IDB); and\n(k) the Council of Europe Development Bank (CEDB) [P4].\n\nExposure to the Bank for International Settlements, the International Monetary Fund, the European Central Bank and the European Commission also carries a 0% risk weight [P5].\n\nThe general MDB table applies only to MDBs not covered by the 0% rules, because it is subject to Rules 4.12.8 and 4.12.9 [P3]. Under that table, the risk weight is 0% for Credit Quality Grade 1, 50% for Grades 2 and 3, 100% for Grades 4 and 5, 150% for Grade 6, and 50% if unrated [P3]. The passages do not say whether an MDB outside the eleven-entity list is itself an eligible protection provider beyond the Rule 4.12.7 to 4.12.9 wording, so that should be confirmed before relying on it as CRM.",
+  "usage": {
+   "input_tokens": 3547,
+   "output_tokens": 1956,
+   "cost_usd": 0.0013327,
+   "latency_ms": 9995.706416899338,
+   "calls": 1
+  },
+  "retrieval_ms": 40.071999887004495,
+  "passages": [
+   {
+    "pid": "e3d0d785-dbac-4f5d-a3ff-92528a363c99",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.14.23",
+    "quote": "Operational requirements for use of external credit assessments. An Authorised Person must treat any securitisation Exposure as an unrated Exposure where:\n(a)\tthe external credit assessment incorporates the credit protection provided directly to the SPE by a protection provider which is not an eligible protection provider;\n(b)\tthe external credit assessment is at least partly based on unfunded support provided by the Authorised Person itself (e.g. if an Authorised Person buys ABCP) where it provides an unfunded securitisation Exposure extended to the ABCP Programme, such as a liquidity facility or Credit Enhancement, and that Exposure plays a role in determining the credit assessment on the ABCP, the Authorised Person must treat the ABCP as if it were not rated and continue to hold capital against the other securitisation Exposures it provides);\n(c)\tthe Credit Risk mitigant is not obtain",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "625159d5-aad6-46a3-9d68-934a46bd3644",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.11.9",
+    "quote": "An Authorised Person may use an external credit assessment to risk weight a CR Exposure only if the external credit assessment has taken into account and reflects the entire amount of Credit Risk Exposure the Authorised Person has with regard to all payments owed to it.",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "9ef96fbf-ed8f-40fb-bf4c-e2e1957a371c",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.12.7",
+    "quote": "Multilateral development bank (MDB) asset class. Subject to Rules 4.12.8 and 4.12.9, an Authorised Person must risk weight any CR Exposure in the MDB asset class in accordance with the following table:\nRisk Weights for the MDB asset class\n/Table Start\nCredit Quality Grade\t1\t2\t3\t4\t5\t6\tUnrated\nRisk Weight\t0%\t50%\t50%\t100%\t100%\t150%\t50%\n/Table End",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "aed2a764-3ad1-4646-bf24-f6416556ffb4",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.12.8",
+    "quote": "Multilateral development bank (MDB) asset class. An Authorised Person must apply a 0% risk weight to any CR Exposure to the qualifying MDBs set out below:\n(a)\tThe World Bank Group comprised of the International Bank for Reconstruction and Development (IBRD), the Multilateral Investment Guarantee Agency (MIGA), and the International Finance Corporation (IFC);\n(b)\tThe Asian Development Bank (ADB);\n(c)\tThe African Development Bank (AfDB);\n(d)\tThe European Bank for Reconstruction and Development (EBRD);\n(e)\tThe Inter American Development Bank (IADB);\n(f)\tThe European Investment Bank (EIB);\n(g)\tThe European Investment Fund (EIF);\n(h)\tThe Nordic Investment Bank (NIB);\n(i)\tThe Caribbean Development Bank (CDB);\n(j)\tThe Islamic Development Bank (IDB); and\n(k)\tThe Council of Europe Development Bank (CEDB).",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "9ef96fbf-ed8f-40fb-bf4c-e2e1957a371c",
+      "relation": "REFERS_TO",
+      "to_pid": "aed2a764-3ad1-4646-bf24-f6416556ffb4",
+      "evidence": "velopment bank (MDB) asset class. Subject to Rules 4.12.8 and 4.12.9, an Authorised Person must risk weight any C",
+      "citation": "Rules 4.12.8 and 4.12.9"
+     }
+    ]
+   },
+   {
+    "pid": "eee311ad-dd67-489b-99c2-e2d73f7efc16",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.12.9",
+    "quote": "Multilateral development bank (MDB) asset class. An Authorised Person must apply a 0% risk weight to any CR Exposure to the Bank for International Settlements, the International Monetary Fund, the European Central Bank or the European Commission.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "9ef96fbf-ed8f-40fb-bf4c-e2e1957a371c",
+      "relation": "REFERS_TO",
+      "to_pid": "eee311ad-dd67-489b-99c2-e2d73f7efc16",
+      "evidence": "velopment bank (MDB) asset class. Subject to Rules 4.12.8 and 4.12.9, an Authorised Person must risk weight any C",
+      "citation": "Rules 4.12.8 and 4.12.9"
+     }
+    ]
+   },
+   {
+    "pid": "0167a0b1-7218-4b63-8d3e-a6421271f761",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.12.1",
+    "quote": "An Authorised Person with a CR Exposure must:\n(a)\tfor a CR Exposure that is not past due for more than 90 days, determine the applicable risk weight in accordance with Rules 4.12.2 to 4.12.23;\n(b)\tfor a CR Exposure that is past due for more than 90 days, determine the applicable risk weight in accordance with Rules 4.12.24 to 4.12.26; and\n(c)\tfor a CR Exposure arising from an Unsettled Transaction, determine the Credit RWA in accordance with Rules A4.6.5 to A4.6.8.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "0167a0b1-7218-4b63-8d3e-a6421271f761",
+      "relation": "REFERS_TO",
+      "to_pid": "9ef96fbf-ed8f-40fb-bf4c-e2e1957a371c",
+      "evidence": "he applicable risk weight in accordance with Rules 4.12.2 to 4.12.23;\n(b)\tfor a CR Exposure that is past due for",
+      "citation": "Rules 4.12.2 to 4.12.23"
+     }
+    ]
+   },
+   {
+    "pid": "089417ca-c77d-4879-bc10-8d8138b1853b",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.13.11.(1)",
+    "quote": "An Authorised Person may recognise the effects of CRM of a Credit Derivative only if it is provided by any of the following entities:\n(a)\tcentral government or central bank;\n(b)\tMDB referred to in Rules 4.12.7 to 4.12.9;\n(c)\tInternational Organisations referred to in Rule 4.12.9;\n(d)\tPSE;\n(e)\tbanks and Securities firms which qualify for inclusion in bank asset class; or\n(f)\tany other entity that has an external credit assessment from a recognised credit rating agency that maps to a Credit Quality Grade 3 or better.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "089417ca-c77d-4879-bc10-8d8138b1853b",
+      "relation": "REFERS_TO",
+      "to_pid": "9ef96fbf-ed8f-40fb-bf4c-e2e1957a371c",
+      "evidence": "ment or central bank;\n(b)\tMDB referred to in Rules 4.12.7 to 4.12.9;\n(c)\tInternational Organisations referred to",
+      "citation": "Rules 4.12.7 to 4.12.9"
+     }
+    ]
+   },
+   {
+    "pid": "d96eec0b-cc5e-4fbe-9071-c58161012de1",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "APP4.A4.11.1",
+    "quote": "Exempt Exposures. An Authorised Person may treat the following Exposures as exempt from the Large Exposures limits in Chapter 4 if they are to Counterparties not Connected to the Authorised Person:\n(a)\tasset items or Exposures constituting claims on central governments and central banks which receive a Credit Quality Grade rating 1 or 2 in accordance with Rule 4.12.4;\n(b)\tasset items or Exposures constituting claims on international organisations and multi lateral development banks (MDBs) which receive a 0% (Credit Quality Grade rating of 1) risk weight as set out at Rule 4.12.7;\n(c)\tasset items or Exposures carrying the explicit guarantees of either (a) or (b) where the claims on the entity providing the guarantee would receive a 0% weighting (Credit Quality Grade rating of 1);\n(d)\tExposures for which the Authorised Person has Collateral in the form of cash Deposits or certificates of D",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "d96eec0b-cc5e-4fbe-9071-c58161012de1",
+      "relation": "REFERS_TO",
+      "to_pid": "9ef96fbf-ed8f-40fb-bf4c-e2e1957a371c",
+      "evidence": "Grade rating of 1) risk weight as set out at Rule 4.12.7;\n(c)\tasset items or Exposures carrying the e",
+      "citation": "Rule 4.12.7"
+     }
+    ]
+   },
+   {
+    "pid": "ee286214-80b1-480f-8be1-055c442795e4",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.12.13",
+    "quote": "Corporate asset class. Subject to Rules 4.12.14 and 4.12.15, an Authorised Person must risk weight any CR Exposure in the corporate asset class in accordance with the following table:\nRisk Weights for the corporate asset class\n/Table Start\n\nCredit Quality Grade\t1\t2\t3\t4\t5\t6\tUnrated\nRisk Weight\t20%\t50%\t100%\t100%\t150%\t150%\t100%\n\n/Table End",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "f80ad0a8-f280-43e0-a71b-74b00c8175ad",
+      "relation": "REFERS_TO",
+      "to_pid": "ee286214-80b1-480f-8be1-055c442795e4",
+      "evidence": "etermined in accordance with the table under Rule 4.12.13 or the risk weight that is applicable to an",
+      "citation": "Rule 4.12.13"
+     }
+    ]
+   },
+   {
+    "pid": "7a6eedef-0e15-43df-839c-3df3539f9fab",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.11.8",
+    "quote": "Where a CR Exposure is risk weighted in accordance with Rules 4.11.7(a) or (b), an Authorised Person may use a domestic currency external credit assessment only if the CR Exposure is denominated in that domestic currency.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "7a6eedef-0e15-43df-839c-3df3539f9fab",
+      "relation": "REFERS_TO",
+      "to_pid": "58774cfc-6b97-4abb-8911-269296426c14",
+      "evidence": "Exposure is risk weighted in accordance with Rules 4.11.7(a) or (b), an Authorised Person may use a domestic cur",
+      "citation": "Rules 4.11.7(a) or (b)"
+     }
+    ]
+   }
+  ],
+  "bm25": {
+   "answer": "INSUFFICIENT: The passages do not include the credit derivative CRM eligibility rule that says which protection providers, including MDBs, qualify, or any list of qualifying MDBs, so I cannot confirm whether this MDB protection is recognised or name the qualifying MDBs.\n\nWhat the passages do support:\n\n- **Risk weight for CR Exposure to MDBs:** Where an Authorised Person must risk weight a CR Exposure in the MDB asset class, the risk weights are: Credit Quality Grade 1 = 0%; Grades 2 and 3 = 50%; Grades 4 and 5 = 100%; Grade 6 = 150%; unrated = 50% [P3]. This is subject to Rules 4.12.8 and 4.12.9, which are not provided, so I cannot confirm any exceptions to this table [P3].\n- **Grade mapping:** The passages do not say how external ratings map to Credit Quality Grades. If there are two external credit assessments in different grades, the exposure goes to the grade with the higher risk weight. If there are three or more assessments spanning two or more grades, the exposure goes to the grade with the higher of the two lowest risk weights [P6]. The same agency must be used consistently for each type of exposure, for both risk weighting and risk management [P6].\n- **Issue-specific and obligor assessments:** If the CR Exposure has an issue-specific external credit assessment from a recognised ECAI, the Authorised Person must use it. If it does not, the rules for using another exposure's issue-specific assessment or the obligor's issuer assessment apply, and otherwise the risk weight is the higher of the unrated risk weight and the obligor's assessed risk weight [P4].\n- **Full credit exposure:** An external credit assessment may be used only if it reflects the entire Credit Risk Exposure, including all amounts owed (principal and interest) [P2][P10].\n- **Multiple protection or differing maturities:** Where several CRM apply to one exposure, or protection from a single provider has differing maturities, the exposure must be split into portions and each portion's risk-weighted amount calculated separately [P8].\n- **Counterparty exposure on the derivative:** For pre-settlement counterparty exposure from a Credit Derivative that may be recognised as eligible credit protection for a Non Trading Book or other CR Exposure, the Authorised Person may set E to zero [P9(c)].\n\nTo answer fully, the passages must include the credit derivative CRM eligibility rule (which should list eligible protection providers), the MDB list, and Rules 4.12.8 and 4.12.9.",
+   "found": []
+  },
+  "source": {
+   "pid": "089417ca-c77d-4879-bc10-8d8138b1853b",
+   "document_id": 13,
+   "document": "PRU",
+   "passage_id": "4.13.11.(1)",
+   "quote": "An Authorised Person may recognise the effects of CRM of a Credit Derivative only if it is provided by any of the following entities:\n(a)\tcentral government or central bank;\n(b)\tMDB referred to in Rules 4.12.7 to 4.12.9;\n(c)\tInternational Organisations referred to in Rule 4.12.9;\n(d)\tPSE;\n(e)\tbanks and Securities firms which qualify for inclusion in bank asset class; or\n(f)\tany other entity that has an external credit assessment from a recognised credit rating agency that maps to a Credit Quality Grade 3 or better.",
+   "origin": "",
+   "path": []
+  },
+  "target": {
+   "pid": "aed2a764-3ad1-4646-bf24-f6416556ffb4",
+   "document_id": 13,
+   "document": "PRU",
+   "passage_id": "4.12.8",
+   "quote": "Multilateral development bank (MDB) asset class. An Authorised Person must apply a 0% risk weight to any CR Exposure to the qualifying MDBs set out below:\n(a)\tThe World Bank Group comprised of the International Bank for Reconstruction and Development (IBRD), the Multilateral Investment Guarantee Agency (MIGA), and the International Finance Corporation (IFC);\n(b)\tThe Asian Development Bank (ADB);\n(c)\tThe African Development Bank (AfDB);\n(d)\tThe European Bank for Reconstruction and Development (EBRD);\n(e)\tThe Inter American Development Bank (IADB);\n(f)\tThe European Investment Bank (EIB);\n(g)\tThe European Investment Fund (EIF);\n(h)\tThe Nordic Investment Bank (NIB);\n(i)\tThe Caribbean Development Bank (CDB);\n(j)\tThe Islamic Development Bank (IDB); and\n(k)\tThe Council of Europe Development Bank (CEDB).",
+   "origin": "",
+   "path": []
+  }
+ },
+ {
+  "item_id": "d88f6314a0e75736",
+  "question": "If an Authorised Person is working out risk-weighted assets for Credit Risk Exposures, what steps must it follow to measure each Exposure using the prescribed methodology, and then turn that Exposure amount into a total RWA figure?",
+  "source_pid": "84ee9ffb-686e-47d9-b971-908e8cec77f1",
+  "target_pid": "5c99a9f9-b97d-4f45-834a-0562c13cf368",
+  "answer": "For each Credit Risk Exposure (CR Exposure), the Authorised Person must:\n\n1. Measure the Exposure value, written as E, for every on-balance sheet and every off-balance sheet asset. Use the Exposure measurement methodology in Section 4.9 and recognise the effects of any applicable credit risk mitigation (CRM) [P3][P5].\n2. If the Exposure has eligible financial Collateral and the Authorised Person uses the FCSA, it may split the Exposure into two parts. The collateralised portion has E equal to the latest fair value of the Collateral. The uncollateralised portion has E equal to the Exposure's E less that fair value [P6].\n3. Categorise the Exposure under the Rules in Section 4.10 [P3].\n4. Allocate the applicable Credit Quality Grade and risk weight (CRW) under the Rules in Sections 4.11 and 4.12 [P3]. Where the FCSA split is used, the collateralised portion takes the risk weight that applies to the eligible financial Collateral, as though the Authorised Person had a direct Exposure to that Collateral. The uncollateralised portion takes the risk weight that applies to the obligor [P6].\n5. Calculate the RWA for that Exposure using RWA(CR) = E x CRW [P3].\n6. Add the RWA amounts for all of its CR Exposures together [P3].\n\nTo get the total Credit RWA, the Authorised Person adds three amounts: its RWA for all CR Exposures, calculated under Rules 4.8.2 and 4.8.3; its RWA for all securitisation Exposures, calculated under Rule 4.8.4 and Section 4.14; and its RWA for Counterparty Risk Exposures, calculated under Sections A4.6 to A4.8 [P4]. The 12.5 multiplier in [P8] applies to the capital requirements under Rule 3.5.7(b) to (e). The passages do not say it applies to the Credit RWA figure, so this answer does not apply it.\n\nINSUFFICIENT: The passages give the sequence of steps but not the detailed rules they refer to. Missing are the measurement rules in Section 4.9, the categorisation rules in Section 4.10, the grade and risk weight rules in Sections 4.11 and 4.12, Rule 4.8.2, Section 4.14, and Sections A4.6 to A4.8.",
+  "usage": {
+   "input_tokens": 3642,
+   "output_tokens": 2950,
+   "cost_usd": 0.0018392,
+   "latency_ms": 13720.306415809318,
+   "calls": 1
+  },
+  "retrieval_ms": 33.20737509056926,
+  "passages": [
+   {
+    "pid": "c5c200a7-54bd-4b42-be55-48c29398129e",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.8.5",
+    "quote": "Calculation of RWA for securitisation Exposures (SE Exposures). To calculate its RWA for Early Amortisation Exposures, an Authorised Person must:\n(a)\tcalculate the value of the Exposure (EAE) for each of its Early Amortisation Exposures in accordance with Exposure measurement methodology specified in Section 4.9 and recognising the effects of any applicable CRM;\n(b)\tcalculate the risk weighted Exposure amount for each Early Amortisation Exposure using the following formula: RWA(EAE) = EAE x CRW\nwhere:\n(i)\t\"RWA(EAE)\" refers to the risk weighted Exposure amount for that Early Amortisation Exposure;\n(ii)\t\"EAE\" refers to the Exposure value or amount, for that Early Amortisation Exposure calculated in accordance with (a); and\n(iii)\t\"CRW\" refers to the applicable risk weight for the underlying Exposure type as if the Exposure had not been securitised; and\n(c)\tadd the RWA amounts calculated in ",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "fb2fbe0f-8a2e-409a-9ab8-53aff2c4c646",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.8.4",
+    "quote": "Calculation of RWA for securitisation Exposures (SE Exposures). To calculate its RWA for all its SE Exposures, an Authorised Person must:\n(a)\tcalculate the value of the Exposure for each of its SE Exposures in accordance with Exposure measurement methodology specified in Section 4.9 and recognising the effects of any applicable CRM;\n(b)\tallocate an applicable Credit Quality Grade for that SE Exposure in accordance with the Rules in Section 4.11;\n(c)\tcalculate the RWA amount for each SE Exposure, except for those SE Exposures which the Authorised Person is required to include as deductions from any component of Capital Resources, using the following formula: RWA(SE) = SE x CRW\nwhere:\n(i)\t\"RWA(SE)\" refers to the risk weighted Exposure amount for that securitisation Exposure;\n(ii)\t\"SE\" refers to the Exposure value or amount for that SE Exposure calculated in accordance with (a); and\n(iii)\t\"",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "5c99a9f9-b97d-4f45-834a-0562c13cf368",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.8.3",
+    "quote": "Calculation of RWA for Credit Risk Exposures (CR Exposures). To calculate its RWA for CR Exposures, an Authorised Person must:\n(a)\tcalculate the value of the Exposure (represented as \"E\") for every on-balance sheet and every off balance sheet asset in accordance with the Exposure measurement methodology specified in Section 4.9 and recognising the effects of any applicable CRM;\n(b)\tcategorise that Exposure in accordance with the Rules in Section 4.10;\n(c)\tallocate an applicable Credit Quality Grade and risk weight for that Exposure in accordance with the Rules in Section 4.11 and 4.12;\n(d)\tcalculate the RWA amount for that Exposure using the following formula: RWA(CR) = E x CRW\nwhere:\n(i)\t\"RWA(CR)\" refers to the risk weighted Exposure amount for that CR Exposure;\n(ii)\t\"E\" refers to the Exposure value or amount, for that CR Exposure; and\n(iii)\t\"CRW\" refers to the applicable risk weight fo",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "5e5b0814-b3c0-441d-b92e-c7fe290a8020",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.8.1.(2)",
+    "quote": "The Credit RWA of an Authorised Person is the sum of:\n(a)\tits risk weighted assets (RWA) for all its Credit Risk Exposures (referred to in these Rules as \"CR Exposures\") calculated in accordance with Rules 4.8.2 and 4.8.3;\n(b)\tits RWA for all its securitisation Exposures (referred to in these Rules as \"SE Exposures\") calculated in accordance with Rule 4.8.4 and Section 4.14; and\n(c)\tits RWA for its Counterparty Risk Exposures as calculated in accordance with Sections A4.6 to A4.8.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "5e5b0814-b3c0-441d-b92e-c7fe290a8020",
+      "relation": "REFERS_TO",
+      "to_pid": "fb2fbe0f-8a2e-409a-9ab8-53aff2c4c646",
+      "evidence": "SE Exposures\") calculated in accordance with Rule 4.8.4 and Section 4.14; and\n(c)\tits RWA for its Co",
+      "citation": "Rule 4.8.4"
+     }
+    ]
+   },
+   {
+    "pid": "84ee9ffb-686e-47d9-b971-908e8cec77f1",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.9.1.Guidance.1.",
+    "quote": "The measurement methodology in this Section prescribes the manner of calculation of Exposures for the purpose of determining the Credit RWA for Credit Risk (CR) Exposures as provided in Rule 4.8.3 and for securitisation (SE) Exposures as provided in Rule 4.8.4.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "84ee9ffb-686e-47d9-b971-908e8cec77f1",
+      "relation": "REFERS_TO",
+      "to_pid": "fb2fbe0f-8a2e-409a-9ab8-53aff2c4c646",
+      "evidence": "securitisation (SE) Exposures as provided in Rule 4.8.4.",
+      "citation": "Rule 4.8.4"
+     }
+    ]
+   },
+   {
+    "pid": "b8497e84-dc88-476d-8393-4486a082c9bb",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "APP4.A4.3.27",
+    "quote": "Recognition of eligible financial Collateral under FCSA. Subject to A4.3.28, an Authorised Person which has taken eligible financial Collateral for a CR Exposure and is using the FCSA may recognise the effects of CRM of the eligible financial Collateral as follows:\n(a) \tbreak down the Exposure into -\n(i) \ta collateralised portion with E equal to the latest fair value of the eligible financial Collateral; and\n(ii) \tan uncollateralised portion with E equal to the E of the CR Exposure less the latest fair value of the eligible financial Collateral;\nand\n(b) \tfor the purposes of calculating the Credit RWA amount pursuant to Rule 4.8.3, use:\n(i) \tfor the collateralised portion, the CRW that is applicable to the eligible financial Collateral as though the Authorised Person had a direct Exposure to that Collateral; and\n(ii) \tfor the uncollateralised portion, the CRW that is applicable to the obl",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "b8497e84-dc88-476d-8393-4486a082c9bb",
+      "relation": "REFERS_TO",
+      "to_pid": "5c99a9f9-b97d-4f45-834a-0562c13cf368",
+      "evidence": "alculating the Credit RWA amount pursuant to Rule 4.8.3, use:\n(i) \tfor the collateralised portion, t",
+      "citation": "Rule 4.8.3"
+     }
+    ]
+   },
+   {
+    "pid": "61013be0-a186-4ad3-9c9e-4fe2164b5b2c",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "3.18.4",
+    "quote": "An Authorised Person must calculate a Countercyclical Capital Buffer of CET1 Capital equal to its Total Risk Exposure Amount, calculated in accordance with Rule 3.5.7, multiplied by the weighted average of the Countercyclical Capital Buffer rates that apply to exposures in the jurisdictions where the Authorised Person's private sector credit exposures are located, calculated in accordance with Rules 3.18.5 to 3.18.8.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "61013be0-a186-4ad3-9c9e-4fe2164b5b2c",
+      "relation": "REFERS_TO",
+      "to_pid": "e71f9d6c-0033-443d-9ce0-aa873bdd8124",
+      "evidence": "s are located, calculated in accordance with Rules 3.18.5 to 3.18.8.",
+      "citation": "Rules 3.18.5 to 3.18.8"
+     }
+    ]
+   },
+   {
+    "pid": "c6eab1e6-6274-4d4d-b4b7-22ad0f9fe1c1",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "3.5.8",
+    "quote": "Total Risk Exposure Amount. An Authorised Person must multiply the individual capital requirements referred to under points 3.5.7(b) to 3.5.7(e) by a factor of 12.5 in order to determine the Risk Exposure Amounts associated with those elements of the Total Risk Exposure Amount.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "25b7dc85-4ef9-4582-864d-fcfc50e1578e",
+      "relation": "REFERS_TO",
+      "to_pid": "c6eab1e6-6274-4d4d-b4b7-22ad0f9fe1c1",
+      "evidence": "after taking into account the provisions of Rule 3.5.8, as the sum of:\n(a)\tthe Credit RWA as calcul",
+      "citation": "Rule 3.5.8"
+     }
+    ]
+   },
+   {
+    "pid": "6d16d23d-f469-4d7a-b44d-ba2de1c526dc",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "4.9",
+    "quote": "PART 3 - CRCOM. Methodology for measurement of Exposures",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "c5c200a7-54bd-4b42-be55-48c29398129e",
+      "relation": "REFERS_TO",
+      "to_pid": "6d16d23d-f469-4d7a-b44d-ba2de1c526dc",
+      "evidence": "xposure measurement methodology specified in Section 4.9 and recognising the effects of any applicabl",
+      "citation": "Section 4.9"
+     }
+    ]
+   },
+   {
+    "pid": "bfc8ec45-4651-4426-a8b6-c7675fe8533c",
+    "document_id": 13,
+    "document": "PRU",
+    "passage_id": "3.18.8.Guidance",
+    "quote": "An example of the calculation of the Countercyclical Capital Buffer follows, for an Authorised Person with private sector credit exposures in countries A, B and C of 60, 25 and 15 respectively, and where the applicable Countercyclical Capital Buffer rates are 2.0%, 1.0% and 1.5% respectively.\n\n/Table Start\n\nRule(s)\tA\tB\tC\tTotal\nCountercyclical Capital Buffer rate - applicable\t3.18.8\t2.0%\t1.0%\t1.5%\nPrivate sector credit exposures\t3.18.5 and 3.18.7\t60\t25\t15\t100\nCountercyclical Capital Buffer rate - weighted\t3.18.6\t1.20%\t0.25%\t0.225%\t1.675%\nTotal Risk Exposure Amount\t3.5.7(i)\t100\t60\t40\t200\nCountercyclical Capital Buffer\t3.18.4\t\t\t\t3.35\n\n/Table End",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "bfc8ec45-4651-4426-a8b6-c7675fe8533c",
+      "relation": "REFERS_TO",
+      "to_pid": "e71f9d6c-0033-443d-9ce0-aa873bdd8124",
+      "evidence": "untercyclical Capital Buffer rate - weighted\t3.18.6\t1.20%\t0.25%\t0.225%\t1.675%\nTotal Risk Exposur",
+      "citation": "3.18.6"
+     }
+    ]
+   }
+  ],
+  "bm25": {
+   "answer": "INSUFFICIENT: The passages do not contain the Section 4.9 exposure measurement rules, the Section 4.10 categorisation rules, the Section 4.11 and 4.12 grade and risk weight rules, Rule 3.5.8, the App4 E* rules, or the calculations for market, operational, CVA and displaced commercial risk, so a full answer cannot be given. The steps below are the ones the passages support.\n\nFor each Credit Risk Exposure:\n1. Calculate the exposure value E for every on-balance sheet and off-balance sheet asset, using the Section 4.9 exposure measurement methodology and recognising the effects of any applicable credit risk mitigation (CRM) [P3].\n2. If one exposure is covered by more than one CRM, divide it into the portion covered by each mitigation and calculate the risk-weighted amount of each portion separately. Apply the same approach to eligible credit protection from a single provider with differing maturities [P6].\n3. If the firm uses the FCCA and holds eligible financial collateral against an on-balance sheet or off-balance sheet item (other than a counterparty exposure), calculate the adjusted exposure E* under App4 Section A4.3 and substitute E* for E [P7].\n4. For pre-settlement counterparty exposures arising from SFTs that are not covered by a qualifying bilateral netting agreement, where the firm uses the FCCA and has taken eligible financial collateral, calculate E* under App4 Rules A4.3.2 to A4.3.6 and substitute E* for E [P10].\n5. Categorise the exposure under the Section 4.10 rules [P3].\n6. Allocate the exposure an applicable Credit Quality Grade and risk weight (CRW) under the Section 4.11 and 4.12 rules [P3].\n7. Calculate the exposure's RWA as E \u00d7 CRW [P3].\n8. Add the RWA amounts for all Credit Risk Exposures [P3].\n\nFrom Credit RWA to total RWA:\n9. Credit RWA is the sum of the RWA for Credit Risk Exposures, the RWA for securitisation exposures, and the RWA for counterparty risk exposures [P8].\n10. The Total Risk Exposure Amount is the sum of: (a) Credit RWA under Rule 4.8.1(2); (b) the risk exposure amount for market risk; (c) the risk exposure amount for operational risk; (d) the risk exposure amount for CVA risk; and (e) where applicable, the risk exposure amount for displaced commercial risk, calculated under IFR Rule 5.4.5. This is subject to Rule 3.5.8, which is not provided [P5].\n\nNot covered by the passages: how to determine E, the categories, grades and CRW values (step 1 and steps 5 to 6), the counterparty risk RWA calculation, and the market, operational, CVA and displaced commercial risk amounts needed to reach a total figure.",
+   "found": [
+    "5c99a9f9-b97d-4f45-834a-0562c13cf368"
+   ]
+  },
+  "source": {
+   "pid": "84ee9ffb-686e-47d9-b971-908e8cec77f1",
+   "document_id": 13,
+   "document": "PRU",
+   "passage_id": "4.9.1.Guidance.1.",
+   "quote": "The measurement methodology in this Section prescribes the manner of calculation of Exposures for the purpose of determining the Credit RWA for Credit Risk (CR) Exposures as provided in Rule 4.8.3 and for securitisation (SE) Exposures as provided in Rule 4.8.4.",
+   "origin": "",
+   "path": []
+  },
+  "target": {
+   "pid": "5c99a9f9-b97d-4f45-834a-0562c13cf368",
+   "document_id": 13,
+   "document": "PRU",
+   "passage_id": "4.8.3",
+   "quote": "Calculation of RWA for Credit Risk Exposures (CR Exposures). To calculate its RWA for CR Exposures, an Authorised Person must:\n(a)\tcalculate the value of the Exposure (represented as \"E\") for every on-balance sheet and every off balance sheet asset in accordance with the Exposure measurement methodology specified in Section 4.9 and recognising the effects of any applicable CRM;\n(b)\tcategorise that Exposure in accordance with the Rules in Section 4.10;\n(c)\tallocate an applicable Credit Quality Grade and risk weight for that Exposure in accordance with the Rules in Section 4.11 and 4.12;\n(d)\tcalculate the RWA amount for that Exposure using the following formula: RWA(CR) = E x CRW\nwhere:\n(i)\t\"RWA(CR)\" refers to the risk weighted Exposure amount for that CR Exposure;\n(ii)\t\"E\" refers to the Exposure value or amount, for that CR Exposure; and\n(iii)\t\"CRW\" refers to the applicable risk weight fo",
+   "origin": "",
+   "path": []
+  }
+ },
+ {
+  "item_id": "5054ad15da0df109",
+  "question": "If an Authorised Person is Providing Custody for Accepted Spot Commodities, how often does it need to reconcile Client Accounts held with Third Party Agents against the Third Party Agents\u2019 statements, compared with the normal timing?",
+  "source_pid": "c65d72d8-4d24-4a4c-88ad-808eb71de701",
+  "target_pid": "99a621ce-b3ab-4dbc-a9c7-eac1065776e6",
+  "answer": "For an Authorised Person Providing Custody in relation to Accepted Spot Commodities, reconciliations of Client Accounts held with Third Party Agents against the Third Party Agents' statements must be carried out at least every week. The normal rule is at least every calendar month [P1][P6]. The Spot Commodities modification also makes all other reconciliations under Rule 15.9.1 weekly. Under the normal rule, the physical count of Safe Custody Assets and the reconciliation of individual Client ledger balances are required every six months, but for Spot Commodities both must also be carried out at least every week [P1][P6]. The passages also say that the reconciliations of Client Accounts under COBS Rule 14.2.12(a) must be carried out weekly, and those under 14.2.12(d) must be carried out within 5 days of the date to which the reconciliation relates [P6]. The text of Rule 14.2.12 is not among the passages, so I cannot say more about it. Each reconciliation under Rule 15.9.1 must be reviewed by a member of the Authorised Person who has adequate seniority [P10], and must not be performed by an employee who operates Client Accounts or has authority over Safe Custody Assets [P8]. The weekly and monthly timings for Virtual Assets in [P7] and [P9] do not apply to Spot Commodities.",
+  "usage": {
+   "input_tokens": 3263,
+   "output_tokens": 2106,
+   "cost_usd": 0.0013793,
+   "latency_ms": 11574.692333117127,
+   "calls": 1
+  },
+  "retrieval_ms": 19.68525000847876,
+  "passages": [
+   {
+    "pid": "99a621ce-b3ab-4dbc-a9c7-eac1065776e6",
+    "document_id": 3,
+    "document": "COBS",
+    "passage_id": "15.9.1",
+    "quote": "An Authorised Person must:\n(a)\tat least every calendar month, reconcile its records of Client Accounts held with Third Party Agents with monthly statements received from those Third Party Agents;\n(b)\tat least every six months, count all Safe Custody Assets physically held by the Authorised Person, or its Nominee Company, and reconcile the result of that count to the records of the Authorised Person; and\n(c)\tat least every six months, reconcile individual Client ledger balances with the Authorised Person's records of Safe Custody Assets balances held in Client Accounts.",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "fe7bc195-b28a-416e-97c1-c3803a012592",
+    "document_id": 3,
+    "document": "COBS",
+    "passage_id": "15.6",
+    "quote": "Safe Custody Agreements with Third Party Agents",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "085c9974-c23a-40ff-b984-9e5e6bed91be",
+    "document_id": 3,
+    "document": "COBS",
+    "passage_id": "15.5",
+    "quote": "Holding or Arranging Custody with Third Party Agents",
+    "origin": "seed",
+    "path": []
+   },
+   {
+    "pid": "4e40d691-17ff-4ef9-a843-84ace05d889a",
+    "document_id": 3,
+    "document": "COBS",
+    "passage_id": "15.11.1",
+    "quote": "Before an Authorised Person holds Collateral on behalf of a Client it must disclose to that Client:\n(a)\tthe basis and any terms governing the way in which the Collateral will be held, including any rights which the Authorised Person may have to realise the Collateral;\n(b)\tif applicable, that the Collateral will not be registered in that Client's own name;\n(c)\tif applicable, that the Authorised Person proposes to return to the Client Collateral other than the original Collateral or original type of Collateral; and\n(d)\tthat in the event of the Authorised Person's Failure:\n(i)\tof an Abu Dhabi Global Market Firm, any excess Collateral will be sold and the resulting Client Money shall be distributed in accordance with the Client Money Distribution Rules; or\n(ii)\tof a Non-Abu Dhabi Global Market Firm, that Collateral will be subject to a regime which may differ from the regime applicable in th",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "4e40d691-17ff-4ef9-a843-84ace05d889a",
+      "relation": "REFERS_TO",
+      "to_pid": "99a621ce-b3ab-4dbc-a9c7-eac1065776e6",
+      "evidence": "e the Client's Collateral in accordance with Rule 15.9.1 in the case of Collateral which is not a Vir",
+      "citation": "Rule 15.9.1"
+     }
+    ]
+   },
+   {
+    "pid": "803ff2b9-9528-459a-b9d2-45066785e9f5",
+    "document_id": 3,
+    "document": "COBS",
+    "passage_id": "16.4.1",
+    "quote": "The following records must be included in the Resolution Pack of an Authorised Person conducting Investment Business:\n(a)\tRules 2.7.1 and 3.7.1(d) (records of Client classification and Client agreements);\n(b)\tRules 14.6.2 and 15.4.3 (master lists of all Client Accounts in relation to Client Money and Client investments);\n(c)\tRule 15.4.4 and Rule 15.4.5 (adequate records and Client's written permission re use of Client Investments);\n(d)\tRules 14.7.1 and 14.7.4 (assessment of appropriateness of Third-Party Agent and acknowledgement by Third-Party agent in respect of Client Money); and\n(e)\tRule 15.5.1 and 15.6.1 (assessment of appropriateness of Third Party Agent and acknowledgement by Third-Party Agent in respect of Client Investments); and\n(f)\tRule 14.11.1 and 15.9.1 (most recent reconciliations of Client Money and Client Investments).",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "803ff2b9-9528-459a-b9d2-45066785e9f5",
+      "relation": "REFERS_TO",
+      "to_pid": "99a621ce-b3ab-4dbc-a9c7-eac1065776e6",
+      "evidence": "t in respect of Client Investments); and\n(f)\tRule 14.11.1 and 15.9.1 (most recent reconciliations of Client Money",
+      "citation": "Rule 14.11.1 and 15.9.1"
+     }
+    ]
+   },
+   {
+    "pid": "c65d72d8-4d24-4a4c-88ad-808eb71de701",
+    "document_id": 3,
+    "document": "COBS",
+    "passage_id": "22.8.3",
+    "quote": "For the purposes of an Authorised Person that is Providing Custody in relation to Accepted Spot Commodities, the following requirements in COBS, Chapters 14 and 15 shall be read as follows \u2013\n(a)\tthe reconciliations of the Client Accounts required under COBS Rule -\n(i)\t14.2.12(a) shall be carried out at least every week; and\n(ii)\t14.2.12(d) shall be carried out within 5 days of the date to which the reconciliation relates;\n(b)\tall reconciliations required under COBS Rule 15.9.1 shall be conducted at least every week.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "c65d72d8-4d24-4a4c-88ad-808eb71de701",
+      "relation": "REFERS_TO",
+      "to_pid": "99a621ce-b3ab-4dbc-a9c7-eac1065776e6",
+      "evidence": "ates;\n(b)\tall reconciliations required under COBS Rule 15.9.1 shall be conducted at least every week.",
+      "citation": "COBS Rule 15.9.1"
+     }
+    ]
+   },
+   {
+    "pid": "0fb3a173-21f7-447a-9b86-6c07aede7c32",
+    "document_id": 19,
+    "document": "Doc 19",
+    "passage_id": "153)",
+    "quote": "AUTHORISED PERSONS PROVIDING CUSTODY OF VIRTUAL ASSETS\nSafe Custody of Clients\u2019 Virtual Assets\nAuthorised Persons operating as Virtual Asset Custodians are required, with respect to the Accepted Virtual Assets they hold under custody for Clients, to:\n\na)\tSend out statements of a Client\u2019s Accepted Virtual Assets holdings to Retail Clients at least monthly (as required under COBS Rule 15.8.1(a)); and\n\nb)\tCarry out all reconciliations of a Client\u2019s Accepted Virtual Asset holdings at least every week (as required under COBS Rule 15.9.1).",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "0fb3a173-21f7-447a-9b86-6c07aede7c32",
+      "relation": "REFERS_TO",
+      "to_pid": "99a621ce-b3ab-4dbc-a9c7-eac1065776e6",
+      "evidence": "dings at least every week (as required under COBS Rule 15.9.1).",
+      "citation": "COBS Rule 15.9.1"
+     }
+    ]
+   },
+   {
+    "pid": "2d465e1c-7fec-4338-a113-fb44c339c581",
+    "document_id": 3,
+    "document": "COBS",
+    "passage_id": "15.9.3",
+    "quote": "An Authorised Person must maintain a clear separation of duties to ensure that an employee with responsibility for operating Client Accounts, or an employee that has authority over Safe Custody Assets, must not perform the reconciliations under Rule 15.9.1.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "2d465e1c-7fec-4338-a113-fb44c339c581",
+      "relation": "REFERS_TO",
+      "to_pid": "99a621ce-b3ab-4dbc-a9c7-eac1065776e6",
+      "evidence": ", must not perform the reconciliations under Rule 15.9.1.",
+      "citation": "Rule 15.9.1"
+     }
+    ]
+   },
+   {
+    "pid": "5b7dc83f-010b-4f5e-8eb9-e928d151c11e",
+    "document_id": 3,
+    "document": "COBS",
+    "passage_id": "17.8.3",
+    "quote": "For the purposes of an Authorised Person that is Providing Custody in relation to Virtual Assets, the following requirements in COBS, Chapter 15 shall be read as follows -\n(a)\tthe statements required under COBS Rule 15.8.1(a) must be sent to a Retail Client at least monthly; and\n(b)\tall reconciliations required under COBS Rule 15.9.1 must be conducted at least every week.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "5b7dc83f-010b-4f5e-8eb9-e928d151c11e",
+      "relation": "REFERS_TO",
+      "to_pid": "99a621ce-b3ab-4dbc-a9c7-eac1065776e6",
+      "evidence": "; and\n(b)\tall reconciliations required under COBS Rule 15.9.1 must be conducted at least every week.",
+      "citation": "COBS Rule 15.9.1"
+     }
+    ]
+   },
+   {
+    "pid": "60712e89-ce53-445d-81a8-f2d744fc8851",
+    "document_id": 3,
+    "document": "COBS",
+    "passage_id": "15.9.4",
+    "quote": "A reconciliation performed in accordance with Rule 15.9.1 must be reviewed by a member of the Authorised Person who has adequate seniority.",
+    "origin": "REFERS_TO",
+    "path": [
+     {
+      "from_pid": "60712e89-ce53-445d-81a8-f2d744fc8851",
+      "relation": "REFERS_TO",
+      "to_pid": "99a621ce-b3ab-4dbc-a9c7-eac1065776e6",
+      "evidence": "reconciliation performed in accordance with Rule 15.9.1 must be reviewed by a member of the Authoris",
+      "citation": "Rule 15.9.1"
+     }
+    ]
+   }
+  ],
+  "bm25": {
+   "answer": "INSUFFICIENT: The passages do not give a reconciliation frequency for Client Accounts held with Third Party Agents that is specific to Accepted Spot Commodities, so I cannot say whether that timing differs from the normal timing.\n\nThe only frequency for reconciling Client Accounts held with Third Party Agents against agent statements is that an Authorised Person must do so at least every calendar month [P1]. The passages do not expressly say that this Safe Custody rule applies to spot commodity custody, so that link is an assumption. Nothing in the passages sets a shorter or longer period for spot commodities.\n\nThe spot commodities guidance says only that Authorised Persons should have independent third party verification or checks carried out \"at an appropriate amount of time\" to verify that due diligence on Accepted Spot Commodities is suitable and robust [P7]. That is a general timing standard, not a fixed frequency, and it concerns due diligence rather than reconciliation against Third Party Agent statements.\n\nThe annual third party verification requirement [P10] applies to Authorised Persons providing custody of Virtual Assets, not Accepted Spot Commodities, so it should not be used to answer this question.\n\nFor completeness, the same rule sets two other six-monthly obligations: counting Safe Custody Assets and reconciling them to the Authorised Person's records, and reconciling individual Client ledger balances with records of Safe Custody Assets held in Client Accounts [P1]. These are not specific to spot commodities either.",
+   "found": [
+    "99a621ce-b3ab-4dbc-a9c7-eac1065776e6"
+   ]
+  },
+  "source": {
+   "pid": "c65d72d8-4d24-4a4c-88ad-808eb71de701",
+   "document_id": 3,
+   "document": "COBS",
+   "passage_id": "22.8.3",
+   "quote": "For the purposes of an Authorised Person that is Providing Custody in relation to Accepted Spot Commodities, the following requirements in COBS, Chapters 14 and 15 shall be read as follows \u2013\n(a)\tthe reconciliations of the Client Accounts required under COBS Rule -\n(i)\t14.2.12(a) shall be carried out at least every week; and\n(ii)\t14.2.12(d) shall be carried out within 5 days of the date to which the reconciliation relates;\n(b)\tall reconciliations required under COBS Rule 15.9.1 shall be conducted at least every week.",
+   "origin": "",
+   "path": []
+  },
+  "target": {
+   "pid": "99a621ce-b3ab-4dbc-a9c7-eac1065776e6",
+   "document_id": 3,
+   "document": "COBS",
+   "passage_id": "15.9.1",
+   "quote": "An Authorised Person must:\n(a)\tat least every calendar month, reconcile its records of Client Accounts held with Third Party Agents with monthly statements received from those Third Party Agents;\n(b)\tat least every six months, count all Safe Custody Assets physically held by the Authorised Person, or its Nominee Company, and reconcile the result of that count to the records of the Authorised Person; and\n(c)\tat least every six months, reconcile individual Client ledger balances with the Authorised Person's records of Safe Custody Assets balances held in Client Accounts.",
+   "origin": "",
+   "path": []
+  }
+ }
+]
