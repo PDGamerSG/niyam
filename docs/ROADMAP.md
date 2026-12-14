@@ -14,7 +14,7 @@ These are known and measured. They set the order of the roadmap.
 
 | Gap | Evidence |
 |---|---|
-| The citation walk hurts on questions that do not depend on a citation | ObliQA-MP: BM25 23.3%, graph 16.6% (all gold passages in the top 10). ObliQA, first 700 test questions: 68.0% against 62.3% |
+| The plain citation walk hurts on questions that do not depend on a citation | ObliQA-MP: BM25 23.3%, graph 16.6% (all gold passages in the top 10). ObliQA: 68.4% against 63.0%. The adaptive walk removes this loss with keyword seeds (68.3% and 23.7%, with 95.4% on ObliQA-XRef); with hybrid seeds it is still 0.5 points below hybrid on ObliQA |
 | One regulator, one corpus | Only ADGM is ingested |
 | 9% of citation mentions are unresolved | 975 of 10,793. Largest classes: guidance references that belong to another rulebook (281), schedule-qualified paragraphs (151), references to whole parts, chapters and schedules that have no node (137), references to documents outside the corpus (81) |
 | `/ask` answers from the current corpus | Dated text is read through the history routes, not used in retrieval |
@@ -28,8 +28,8 @@ These are known and measured. They set the order of the roadmap.
 
 | # | Work | Why | Effort |
 |---|---|---|---|
-| 1 | Decide per question whether to walk the graph | The walk wins by 22 points where a citation matters and loses 6 to 7 points where it does not. A gate trained on the dev splits of ObliQA and ObliQA-XRef should keep the win and remove the loss | 4 to 6 days |
-| 2 | Report ObliQA and ObliQA-MP in `make eval` | Both use the same corpus. Their passages map onto ours (all 447 ObliQA-MP questions, 2,785 of 2,786 ObliQA questions). Guards against tuning for one benchmark. They have no reference answers, so retrieval only | 3 to 5 days |
+| 1 | Done for keyword seeds: the adaptive walk (`graph_adaptive`). Left to do: give the hybrid-seeded variant a vector-similarity input, and run the adaptive walk through the answer and judge evaluation | The hybrid-seeded variant is 0.5 points below hybrid on ObliQA | 2 to 3 days |
+| 2 | Done: ObliQA and ObliQA-MP run in `make eval` (`make eval-general`), retrieval only, all test questions mapped onto the corpus | Guards against tuning for one benchmark | |
 | 3 | User accounts and roles on write routes; separate caches per tenant | Needed before any private document enters the system | 4 to 6 days |
 | 4 | UK PRA Rulebook, the second corpus of ObliQA-XRef | 38,916 passages, 334 documents, 1,244 test questions. Its passages carry hyperlinks: all 862 distinct dev gold pairs are recoverable from links after normalising dated paths, against 57 from text patterns. Needs a link-based resolver, string document ids and per-corpus builds | 5 to 8 days |
 
