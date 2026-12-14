@@ -109,10 +109,22 @@ def test_cap_limits_walked_passages_and_says_so():
 def test_no_walk_returns_the_search_ranking():
     passages = make_passages()
     plain = BM25Retriever(passages).retrieve("redress", k=3)
+
+    def same_ranking(result):
+        # Passages "1" and "2" have equal keyword scores in this corpus, and the
+        # order of a tie is not fixed across platforms. Compare the top result and
+        # the set, and check the scores still run from high to low.
+        scores = [p.score for p in result.passages]
+        return (
+            result.pids[0] == plain.pids[0]
+            and sorted(result.pids) == sorted(plain.pids)
+            and scores == sorted(scores, reverse=True)
+        )
+
     result = make(edges=[]).retrieve("redress", k=3)
-    assert result.pids == plain.pids
+    assert same_ranking(result)
     assert result.meta["walk"] == []
-    assert make(max_walked=0).retrieve("redress", k=3).pids == plain.pids
+    assert same_ranking(make(max_walked=0).retrieve("redress", k=3))
 
 
 def test_free_places_and_empty_questions():
