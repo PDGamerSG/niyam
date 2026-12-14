@@ -505,3 +505,63 @@ def test_reports(client, tmp_path):
         "documents": [{"from_document_id": 3, "to_document_id": 7, "citations": 3}],
         "graph_bookmark": "sgk:1",
     }
+
+
+class FakeAdaptiveRetriever:
+    name = "graph_adaptive"
+
+    def retrieve(self, question: str, k: int = 10) -> Retrieval:
+        result = FakeGraphRetriever().retrieve(question, k)
+        result.retriever = self.name
+        result.meta = {
+            "method": "adaptive walk",
+            "walk": [
+                {
+                    "pid": "p-tgt",
+                    "admitted": True,
+                    "reason": "added: chance 0.900, a free place in the top 10",
+                    "chance": 0.9,
+                    "via": "p-src",
+                    "via_rank": 1,
+                    "direction": "cited by the seed",
+                    "citation": "Rules 19.17.2",
+                    "features": {"keyword": 0.5},
+                },
+                {
+                    "pid": "p-time",
+                    "admitted": False,
+                    "reason": "not added: chance 0.100 is below 0.900",
+                    "chance": 0.1,
+                    "via": "p-src",
+                    "via_rank": 1,
+                    "direction": "cited by the seed",
+                    "citation": "Rules 19.17.1",
+                    "features": {},
+                },
+            ],
+        }
+        return result
+
+
+def test_ask_returns_the_adaptive_walk_decisions(history, answerer):
+    client = make_client(
+        passages=CORPUS,
+        retrievers={"graph_adaptive": FakeAdaptiveRetriever(), "bm25": BM25Retriever(CORPUS)},
+        backend=MemoryBackend(EDGES),
+        answerer=answerer,
+        translator=EnglishOnly(),
+        history=history,
+    )
+    body = client.post(
+        "/ask", json={"question": QUESTION, "language": "en", "retriever": "graph_adaptive"}
+    ).json()
+    app.dependency_overrides.clear()
+    assert body["retriever_used"] == "graph_adaptive"
+    assert [(w["pid"], w["admitted"]) for w in body["walk"]] == [("p-tgt", True), ("p-time", False)]
+    assert body["walk"][1]["reason"].startswith("not added")
+    assert "features" not in body["walk"][0]
+
+
+def test_ask_has_no_walk_for_the_plain_graph(client):
+    body = client.post("/ask", json={"question": QUESTION, "language": "en"}).json()
+    assert body["walk"] == []

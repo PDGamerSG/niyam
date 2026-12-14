@@ -33,6 +33,18 @@ class CitedPassage(BaseModel):
     tag: int | None = None
 
 
+class WalkDecision(BaseModel):
+    """One passage the adaptive walk reached, and whether it took a place in the top k."""
+
+    pid: str
+    admitted: bool
+    reason: str
+    chance: float
+    via: str = ""  # the search result it was reached from
+    direction: str = ""  # "cited by the seed" or "cites the seed"
+    citation: str = ""  # the citing words on the edge
+
+
 class AskResponse(BaseModel):
     answer: str
     language: str
@@ -45,6 +57,9 @@ class AskResponse(BaseModel):
     # Result of checking the answer's citations and figures against the cited passages.
     citation_check: dict | None = None
     retriever_used: str
+    # Set only for the adaptive retrievers: every passage the walk reached and why it
+    # was or was not admitted. Empty for the other retrievers.
+    walk: list[WalkDecision] = Field(default_factory=list)
     degraded: bool = False
     degraded_reasons: list[str] = Field(default_factory=list)
     usage: Usage = Field(default_factory=Usage)
