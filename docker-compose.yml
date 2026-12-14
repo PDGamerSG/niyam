@@ -2,16 +2,18 @@ services:
   hydradb:
     image: ghcr.io/hydra-db/hydradb:0.5.0
     container_name: niyam-hydradb
+    mem_limit: 1536m
     ports:
       - "127.0.0.1:${NIYAM_HYDRADB_BOLT_PORT:-7687}:7687"
       - "127.0.0.1:${NIYAM_HYDRADB_HTTP_PORT:-8443}:8443"
       - "127.0.0.1:${NIYAM_HYDRADB_ADMIN_PORT:-9090}:9090"
     volumes:
-      - ./.hydradb/store:/data
+      - ${NIYAM_HYDRADB_STORE:-./.hydradb/store}:/data
       - ./.hydradb/auth-token:/run/secrets/auth-token:ro
     environment:
       CLOUD_PROVIDER: local
       LOCAL_PATH: /data
+      GRAPH_SLATE_DB_CACHE_BYTES: "134217728"
       GRAPH_NAMESPACE: default
       GRAPH_ID: default
       GRAPH_CELL_ID: cell-0
