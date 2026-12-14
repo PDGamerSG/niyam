@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import json
 import time
 from datetime import UTC, date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
-from trust_fixtures import CORPUS, make_graph
+from trust_fixtures import CORPUS, FakeLLM, make_graph
 
 from niyam.api.app import app
 from niyam.api.deps import Services, get_services
@@ -16,31 +15,6 @@ from niyam.config import Settings
 from niyam.temporal import RuleHistory
 from niyam.trust.review import citation_id
 from niyam.trust.service import TrustService, get_trust
-from niyam.types import Usage
-
-REFUND_REPLY = {
-    "obligations": [
-        {
-            "actor": "the Payment Service Provider",
-            "modality": "must",
-            "action": "refund the amount",
-            "condition": "where an executed Payment Transaction was not authorised",
-            "deadline": "",
-            "quote": "the Payment Service Provider must refund the amount",
-        }
-    ]
-}
-
-
-class FakeLLM:
-    def __init__(self):
-        self.calls = 0
-
-    def complete(self, system, user, model, max_tokens=1024, effort=None, use_cache=True):
-        self.calls += 1
-        if "must refund" in user:
-            return (json.dumps(REFUND_REPLY), Usage())
-        return ('{"obligations": []}', Usage())
 
 
 @pytest.fixture
