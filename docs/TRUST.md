@@ -234,9 +234,7 @@ place in the list. Response:
 }
 ```
 
-To wire it into `/ask`: after `answer = answerer.answer(question, retrieval)`,
-call `check_answer(answer.text, retrieval)` and return the result as a new
-optional field. Run it on the English answer, before translation.
+`/ask` runs this check on every answer and returns it as `citation_check`. An answer that cites nothing does not pass.
 
 ## Obligation register
 
@@ -422,8 +420,6 @@ Nothing in this work wrote to the live HydraDB node.
    upgrade took about as long as a full load on Kuzu, so expect about 3 to 6
    minutes. A second run should print "Stored facts match. No writes needed."
    and `lint unsupported_fact` should be 14,257.
-2. Wire the answer check into `/ask`: call
-   `niyam.trust.citation_check.check_answer(answer.text, retrieval)` and add the
-   result to `AskResponse` as an optional field.
+2. The answer check is wired into `/ask` (done).
 3. Dependencies: none new for the core. The optional `mcp` extra adds
    `selfgraph[mcp]`; `uv.lock` was updated for it.

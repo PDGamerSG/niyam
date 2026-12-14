@@ -12,7 +12,7 @@ Compliance officers, regulatory lawyers and risk teams at banks, fintechs and as
 
 ## Benchmark
 
-[ObliQA-XRef](https://huggingface.co/datasets/RegNLP/ObliQA-XRef) (RegNLP) is a public benchmark for citation-dependent regulatory question answering. Every question is anchored in a real source-to-target cross-reference between two passages of the Abu Dhabi Global Market (ADGM) financial regulations: the source passage alone cannot answer it, and the cited passage supplies the missing part.
+[ObliQA-XRef](https://huggingface.co/datasets/RegNLP/ObliQA-XRef) (RegNLP) is a public benchmark for citation-dependent regulatory question answering. Every question is anchored in a real source-to-target cross-reference between two passages of the Abu Dhabi Global Market (ADGM) financial regulations. The benchmark's judge marked the citing passage alone as insufficient for all 502 test questions, and the cited passage alone as insufficient for 480 of them.
 
 | | |
 |---|---|
@@ -25,7 +25,7 @@ Every pipeline reads the same 13,015 passages, returns the same number of passag
 
 ### Results on the official test split (502 questions)
 
-Both@10 is the share of questions where both the citing rule and the cited rule are in the top 10. A citation-dependent question cannot be answered completely without both.
+Both@10 is the share of questions where both the citing rule and the cited rule are in the top 10. For 480 of the 502 test questions the benchmark marks neither passage as sufficient on its own.
 
 | Pipeline | Both@10 | Recall@10 | Retrieval latency p50 |
 |---|---:|---:|---:|
@@ -44,7 +44,19 @@ Both@10 is the share of questions where both the citing rule and the cited rule 
 
 The graph is built from the corpus text only: 14,134 citation edges resolved from 10,793 citation mentions (91% resolved). The benchmark's gold pairs are never used to build it. Retrieval makes no paid API call for any pipeline.
 
-Full tables with confidence intervals, pair diagnostics and breakdowns: [docs/BENCHMARK.md](docs/BENCHMARK.md). The benchmark's reference answers are synthetic and validated by its authors' pipeline, not written by lawyers.
+Full tables with confidence intervals, pair diagnostics and breakdowns: [docs/BENCHMARK.md](docs/BENCHMARK.md). The benchmark's reference answers are synthetic, not written by lawyers. Its judge marks every test answer as supported by the two passages; its separate, optional answer-validation stage is not marked as passed for the test rows.
+
+### Where the graph walk does not help
+
+The citation walk is built for questions that depend on a cross-reference. On general obligation questions over the same corpus it does not help, and it costs some recall, because walked passages take places in the top 10 that better keyword matches would have had. Measured with the same retrievers on two other RegNLP test sets (retrieval only, all gold passages in the top 10):
+
+| Test set | Questions | BM25 | Graph |
+|---|---:|---:|---:|
+| ObliQA-XRef (citation-dependent) | 502 | 74.1% | **96.4%** |
+| ObliQA-MP (multi-passage, not citation-dependent) | 447 | **23.3%** | 16.6% |
+| ObliQA (general, first 700 of 2,786) | 700 | **68.0%** | 62.3% |
+
+So the walk should be applied when a question needs it, not always. Deciding that per question is the first item in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 **Answer accuracy, cost and latency per question.** `make eval` also answers every question with `claude-haiku-5-5` and grades it against the reference answer with `claude-sonnet-5-5`, recording tokens, cost and latency per question. That run is not complete yet for all five pipelines, so no answer-accuracy comparison is claimed here.
 
@@ -87,7 +99,7 @@ Details: [docs/API.md](docs/API.md), [docs/HYDRADB.md](docs/HYDRADB.md), [docs/T
 2. **Seed.** Keyword search finds passages that look like the question.
 3. **Walk.** From each seed, follow `REFERS_TO` edges in HydraDB to the rules it depends on.
 4. **Answer.** The model answers from the seed passages and the cited passages, and returns the path and the quoted sources.
-5. **Facts that change.** A new circular supersedes an older rule. The graph keeps both versions, answers as of any date and lists what changed.
+5. **Facts that change.** A new circular supersedes an older rule. The graph keeps both versions, returns the text of a rule as of any date and lists what changed. `/ask` itself answers from the current corpus; dated text is read through the history routes.
 
 ## Layout
 
