@@ -18,6 +18,9 @@ services:
     region: singapore
     autoDeploy: true
     healthCheckPath: /health
+    # Custom domain. Its CNAME record points at niyam-zkip.onrender.com.
+    domains:
+      - niyam.pallabdas.me
     disk:
       name: niyam-graph-store
       mountPath: /data
