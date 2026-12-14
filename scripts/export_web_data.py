@@ -189,14 +189,13 @@ def export_benchmark():
     pipelines = {name: entry(run, keep) for name, run in data["pipelines"].items()}
     # The adaptive walk ran later, in its own answer run. Its retrieval latency was
     # measured while other jobs loaded the same HydraDB node, so it is left out.
-    adaptive_path = RESULTS / "test-answers-adaptive.json"
-    adaptive = json.loads(adaptive_path.read_text()) if adaptive_path.exists() else None
-    if adaptive:
-        no_time = tuple(k for k in keep if not k.startswith("retrieval_ms"))
-        for name, run in adaptive["pipelines"].items():
+    adaptive_paths = sorted(RESULTS.glob("test-answers-adaptive*.json"))
+    no_time = tuple(k for k in keep if not k.startswith("retrieval_ms"))
+    for adaptive_path in adaptive_paths:
+        for name, run in json.loads(adaptive_path.read_text())["pipelines"].items():
             pipelines.setdefault(name, entry(run, no_time))
     # Answer accuracy from the answer and judge runs (same model, prompt and backend).
-    for path in (RESULTS / "test-answers.json", adaptive_path):
+    for path in (RESULTS / "test-answers.json", *adaptive_paths):
         if not path.exists():
             continue
         for name, run in json.loads(path.read_text())["pipelines"].items():
