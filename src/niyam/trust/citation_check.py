@@ -231,8 +231,11 @@ def check_answer(
                 )
             )
     unknown = [f"P{n}" for n in report.unknown]
+    # An answer that cites nothing at all cannot be traced, so it does not pass.
+    # A single uncited sentence inside a cited answer is reported but tolerated.
+    cites_something = bool(_ANY_TAG.search(answer))
     return CitationCheck(
-        ok=not (unsupported or unknown or unsupported_figures),
+        ok=cites_something and not (unsupported or unknown or unsupported_figures),
         selfgraph_ok=report.ok,
         unsupported_sentences=unsupported,
         unknown_citations=unknown,

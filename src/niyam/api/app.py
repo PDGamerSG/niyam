@@ -37,6 +37,8 @@ from niyam.api.schemas import (
     PassageOut,
     ReferencesResponse,
 )
+from niyam.api.security import AccessControl
+from niyam.api.security import describe as describe_access
 from niyam.graph.backend import capture_reads
 from niyam.temporal.history import UnknownRule, impact, to_utc
 from niyam.temporal.models import AmendmentResult, ChangeSet, ImpactedRule, RuleVersion
@@ -59,6 +61,9 @@ app = FastAPI(
 )
 
 ServicesDep = Annotated[Services, Depends(get_services)]
+
+
+app.add_middleware(AccessControl)
 
 
 @app.exception_handler(DependencyUnavailable)
@@ -389,6 +394,7 @@ def health(services: ServicesDep) -> HealthResponse:
         llm=llm,
         translator=translator,
         passages=count,
+        access=describe_access(),
     )
 
 

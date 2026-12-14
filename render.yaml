@@ -29,6 +29,14 @@ services:
         value: claude-haiku-5-5
       - key: NIYAM_LLM_BACKEND
         value: anthropic
+      # Needed for routes that change stored data: amendments, reviews, obligations.
+      - key: NIYAM_API_KEY
+        generateValue: true
+      # /ask calls the answer model. Cap it so a public URL cannot run up a bill.
+      - key: NIYAM_ASK_PER_MINUTE
+        value: "10"
+      - key: NIYAM_ASK_DAILY_LIMIT
+        value: "300"
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: SARVAM_API_KEY

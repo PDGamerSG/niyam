@@ -350,3 +350,15 @@ app.dependency_overrides[get_services] = lambda: services
 ### Answer check in `/ask`
 
 Every `/ask` response carries `citation_check`: the result of checking the English answer against the passages it cites. `ok` is false when a citation tag points at no passage, when a sentence is not supported by the passage it cites, or when the answer contains a figure, time period or rule number that no cited passage holds (`unsupported_figures`). The answer is still returned; the caller decides what to do with a failed check. See [TRUST.md](TRUST.md).
+
+## Access control and limits
+
+| Setting | Effect |
+|---|---|
+| `NIYAM_API_KEY` | When set, every route that changes stored data (amendments, citation reviews, obligation extraction) needs this key in `Authorization: Bearer <key>` or `X-API-Key`. Reads, `/ask` and `/answers/check` stay open. When unset, write routes are open: local development only. |
+| `NIYAM_ASK_PER_MINUTE` | Questions a minute for one client on `/ask`. Default 20. `0` turns the limit off. |
+| `NIYAM_ASK_DAILY_LIMIT` | Questions a day across all clients. Default `0`, no cap. The Render blueprint sets 300. |
+
+`GET /health` reports these under `access`. A refused write returns 401, a limited question 429.
+
+This is a shared key, not user accounts. Reviewer names on citation reviews are still whatever the caller sends.
