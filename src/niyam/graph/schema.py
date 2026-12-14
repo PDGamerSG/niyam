@@ -55,7 +55,9 @@ SCHEMA = Schema.model_validate(
                 "properties": _properties(
                     pid="string",
                     document_id="integer",
+                    passage_id="string",
                     actor="string",
+                    actor_entity="string",
                     modality="string",
                     action="string",
                     quote="string",
