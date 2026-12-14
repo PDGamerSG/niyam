@@ -1,0 +1,16 @@
+{
+  "nodes": {
+    "Document": 40,
+    "Passage": 13015,
+    "Term": 62
+  },
+  "edges": {
+    "PART_OF": 13015,
+    "REFERS_TO": 14134,
+    "USES_TERM": 1179,
+    "DEFINES": 63
+  },
+  "mentions": 10793,
+  "resolved": 9818,
+  "share_resolved": 0.9096636708978041
+}
