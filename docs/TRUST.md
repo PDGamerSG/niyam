@@ -182,29 +182,83 @@ Unknown edge: 404. Bad decision word: 422. Graph down: 503 with
 
 ## Answer checks
 
-`niyam.trust.citation_check.check_answer(answer, retrieval)` is a pure function
-with no model call. `retrieval` is the `Retrieval` the answer was written from
-(its passages are P1, P2, ... in order), a list of passages, or a mapping from the
-number to the passage.
+`niyam.trust.citation_check.check_answer(answer, retrieval, question=None)` is a
+pure function with no model call. `retrieval` is the `Retrieval` the answer was
+written from (its passages are P1, P2, ... in order), a list of passages, or a
+mapping from the number to the passage. `question` defaults to the question of a
+`Retrieval`.
 
-1. The [P1], [P1][P3] and [P1, P3] tags become [1] and [1, 3], and each passage
-   becomes a numbered record with its document and passage number as a header.
-   SelfGraph's `check_citations` then reports tags that point at no passage,
-   sentences with no tag, and cited sentences with a name or number that none of
-   their cited passages hold.
-2. SelfGraph checks every capitalized word, so words that only open a sentence
-   ("Under", "Where") and reference labels ("Rule", "Section") are taken out of
-   its list of missing terms. `selfgraph_ok` keeps its raw verdict.
-3. A strict figure check. SelfGraph 0.3.0 splits words at the decimal point, so it
+1. The answer is read the way a person reads it. Markdown bold, emphasis, code
+   marks, heading marks, bullets and list numbers ("3.", "(b)", "**2.**") are
+   taken off. Tags that point into a passage, such as [P4(b)], [P2a],
+   [P1(b), P2(c)] or [P4, Rule 19.2.8], become [P4], [P2], [P1, P2] and [P4].
+   List items with no tag take the tags of the line that introduces the list
+   when that line ends with a colon ("... the following [P4]:").
+2. The tags become [1] and [1, 3], and each passage becomes a numbered record
+   with its document and passage number as a header. SelfGraph's
+   `check_citations` then reports tags that point at no passage, sentences with
+   no tag, and cited sentences with a name or number that none of their cited
+   passages hold. `selfgraph_ok` keeps its raw verdict.
+3. SelfGraph checks every capitalized word. A word is not treated as a name when
+   it is capitalized only by its place: it opens the sentence, a clause after a
+   colon, semicolon, dash or bracket, or a short heading before the first colon
+   ("Timing and scope: ..."). Reference labels ("Rule", "Section", "Step"),
+   passage names ("P3"), the market and its regulator ("ADGM", "FSRA",
+   "Regulator") and rulebook short names ("COBS", "MKT", "APP") are not names
+   either. An acronym counts as held when capitalized words in the cited
+   passages spell it ("Recognised Investment Exchange" for RIE), or when the
+   answer defines it ("volume-weighted average price (VWAP)"). A number
+   SelfGraph split off ("3.8.1" is 3, 8 and 1) is read whole and checked against
+   the passages that sentence cites.
+4. A strict figure check. SelfGraph 0.3.0 splits words at the decimal point, so it
    accepts "1.25%" against a passage that says "25.1%". This check keeps whole
    numbers, percentages ("25.1%", "25.1 per cent"), time periods ("13 months",
-   "thirty (30) days", "13-month") and rule numbers ("Rule 19.17.1(a)",
-   "Section 3.2"), and reports each one that no cited passage holds as
-   `unsupported_figures`. A rule number also matches the passage number of a
-   cited passage.
+   "thirty (30) days", "13-month", "two-monthly") and rule numbers
+   ("Rule 19.17.1(a)", "Section 3.2"), and reports each one that no cited
+   passage holds as `unsupported_figures`. Details:
+   - A rule number also matches the passage number of a cited passage.
+     "19.17.1(a)" is backed by "19.17.1(a)", by a part of it, or by a plain
+     "19.17.1", but not by "19.17.1(b)" alone.
+   - "5 days" is backed by "5 business days" (less precise, not wrong).
+     "5 business days" is not backed by "5 days".
+   - "15%" is backed by "15" in a passage that has a "(%)" column heading.
+   - Numbers that order the answer itself ("Step 2", "items 1 and 2",
+     "(1) ... and (2) ...") are not figures.
+   - A passage named in the text ("P1 gives 13 months") counts as cited.
+   - A sentence about what the passages lack ("Rule 9.3.16 is not in the
+     passages") is read against every retrieved passage, not only the cited ones.
 
-`ok` is true when there are no unsupported sentences, unknown citations or
-unsupported figures. Sentences with no tag are listed but do not make `ok` false.
+### Verdict
+
+| `level` | When | `ok` |
+|---|---|---|
+| `fail` | an unsupported figure, an unsupported cited sentence, a tag that points at no passage, or an answer that cites nothing | false |
+| `review` | only warnings (below) | true |
+| `pass` | nothing found, or only `sources` warnings | true |
+
+`warnings` lists findings that are probably not errors:
+
+| `kind` | What |
+|---|---|
+| `uncited` | a sentence with no tag. Also listed in `uncited_sentences`, as before. |
+| `sources` | a sentence about what the passages say or lack, or one that names a passage ("P3 includes ...") |
+| `name` | a cited sentence whose passages hold at least 60% of its words, with capitalized terms (`terms`) that the cited passages lack but another retrieved passage or the question holds |
+| `example` | a plain number in a made-up example ("For example, on a balance of 1,000,000 ...") that no cited passage holds |
+
+These are not reported as claims at all: headings (a line starting with "#", a
+bold line, a bold lead-in, an untagged line ending with a colon), fragments of
+fewer than three words, and an untagged sentence whose words are at least 80%
+words of the question.
+
+What still fails, on purpose (see `tests/trust/test_trust_citation_check.py`):
+a changed figure, period, percentage or rule part; a name that no retrieved
+passage holds ("Acme"); a sentence that cites a passage holding less than 60% of
+its words; a tag that points at no passage.
+
+All existing fields stay with the same meaning. `level` and `warnings` are new.
+`/ask` returns them in `citation_check`. `POST /answers/check` is declared with
+`response_model=CitationCheck`, so it drops the two new fields until the route
+declares `AnswerCheck` (one line in `api/routes_trust.py`).
 
 `POST /answers/check`:
 
@@ -216,25 +270,89 @@ unsupported figures. Sentences with no tag are listed but do not make `ok` false
 ```
 
 `cited[i].n` is the number the answer uses for that passage. It defaults to the
-place in the list. Response:
+place in the list. `check_answer` returns:
 
 ```json
 {
   "ok": false,
   "selfgraph_ok": false,
   "unsupported_sentences": [
-    {"sentence": "The fee is 1.25% [P1].", "cited": ["P1"], "missing": ["25"]},
-    {"sentence": "See [P2].", "cited": ["P2"], "missing": ["See"]}
+    {"sentence": "The fee is 1.25% [P1].", "cited": ["P1"], "missing": ["25"]}
   ],
   "unknown_citations": ["P2"],
   "uncited_sentences": [],
   "unsupported_figures": [
     {"figure": "1.25%", "kind": "percentage", "sentence": "The fee is 1.25% [P1]."}
-  ]
+  ],
+  "level": "fail",
+  "warnings": []
 }
 ```
 
-`/ask` runs this check on every answer and returns it as `citation_check`. An answer that cites nothing does not pass.
+`/ask` runs this check on every answer and returns it as `citation_check`. An
+answer that cites nothing does not pass.
+
+### Measured on recorded answers
+
+`scripts/measure_citation_check.py` runs the check on every recorded test answer
+the judge marked correct (`results/runs/test-answers`, 1,990 answers over the
+five pipelines). It rebuilds the passages each answer saw from the recorded pids,
+in the recorded order, which is how `/ask` numbers them. It also builds two kinds
+of broken answer: one figure that a cited passage holds changed to a value no
+retrieved passage holds (13 to 14, 3.8.1 to 3.8.2, 15,000 to 16,000), and the
+same answer checked against the passages of another question. The dev split has
+no recorded answers.
+
+The fixes below came from reading the failures in these same answers, so the
+rates are measured in sample and are likely better than on answers the check has
+not seen. The check does not feed any retriever, prompt or benchmark number.
+
+```bash
+git show origin/main:src/niyam/trust/citation_check.py > /tmp/citation_check_main.py
+NIYAM_DATA_DIR=/path/to/data uv run python scripts/measure_citation_check.py \
+    --runs /path/to/results/runs/test-answers \
+    --retrievers graph hybrid graph_hybrid bm25 vector \
+    --baseline /tmp/citation_check_main.py
+```
+
+Correct answers the check fails (false negatives):
+
+| Pipeline | Correct answers | Fail on main | Fail now | Now pass / review |
+|---|---|---|---|---|
+| graph | 446 | 343 (76.9%) | 88 (19.7%) | 52 / 306 |
+| hybrid | 380 | 285 (75.0%) | 77 (20.3%) | 49 / 254 |
+| graph_hybrid | 445 | 333 (74.8%) | 98 (22.0%) | 52 / 295 |
+| bm25 | 368 | 266 (72.3%) | 72 (19.6%) | 45 / 251 |
+| vector | 351 | 271 (77.2%) | 77 (21.9%) | 41 / 233 |
+| all | 1,990 | 1,498 (75.3%) | 412 (20.7%) | 239 / 1,339 |
+
+Broken answers still caught (`ok` false):
+
+| Broken answers | On main | Now |
+|---|---|---|
+| one figure changed (1,641) | 1,641, of which 1,635 report the changed figure | 1,631 (99.4%), of which 1,623 report the changed figure |
+| passages of another question (1,990) | 1,988 | 1,984 (99.7%) |
+
+On main almost every broken answer fails, but so do three of four correct ones,
+so a failure says little. The 10 changed figures that now pass are a changed rule
+part in a line whose passages name the plain rule ("4.3.1(14)" where a passage
+says "Rule 4.3.1"), and figures in sentences with no tag that a passage of the
+answer still holds. Most `review` answers are there only because of a sentence
+with no tag.
+
+Why the check on main failed correct answers (number of the 1,498 failing answers
+with at least one such finding): a plain number no cited passage holds in 962,
+most of them list numbers ("3.", "**4.**") and digits inside tags such as
+[P4(2)]; sentence openers and heading labels read as names ("Because" 124,
+"Separately" 118, "Second" 52, "First" 49, "Timing" 41, "Note" 39); acronyms the
+passages spell out ("RIE" 88, "MTF" 55); the regulator's name ("Regulator" 48);
+and passage names in the text or in tags such as [P1(b)] ("P1" 43).
+
+What still fails a correct answer, by hand on a sample: sums the answer worked
+out itself ("$48,000 plus $1,000 for each Cell"), section numbers from outside the
+passages ("section 258 of the FSMR"), defined terms that no retrieved passage
+holds, and a figure taken from one passage but cited to another. These are claims
+the cited passages do not hold word for word, so the check reports them.
 
 ## Obligation register
 
@@ -382,7 +500,7 @@ tool, and `relation_evidence` returned the citation evidence of a fixture edge.
 | Evidence ids computed by the build match SelfGraph's | embedded Kuzu (tests) and read-only on the live node: relation ids match, and 512 of 512 sampled live edges are found to lack evidence, as expected before the rebuild |
 | Readiness report | embedded Kuzu |
 | Review, certification, decisions, queue | embedded Kuzu (tests) |
-| Answer checks | unit tests, no store |
+| Answer checks | unit tests, no store; the recorded test answers with `scripts/measure_citation_check.py` |
 | Obligation extraction | fake LLM in tests; three passages live on the Claude CLI backend, stored in embedded Kuzu |
 | Replay and timeline | embedded Kuzu (tests and demo) |
 | MCP read-only server | embedded Kuzu |
@@ -405,6 +523,11 @@ Nothing in this work wrote to the live HydraDB node.
 - `niyam graph stats` prints the live counts, which include obligation and
   reviewer types once some are stored.
 - The figure check is lexical. It catches a wrong number, not a wrong meaning.
+- The answer check cannot verify arithmetic. A total the answer worked out itself
+  fails unless it sits in a made-up example. A wrong amount inside a made-up
+  example is only a warning.
+- A word that only opens a sentence is never treated as a name, so an invented
+  one-word name at the start of a sentence ("Acme must ...") is not caught.
 - Obligation extraction quality was checked on three passages only.
 - Replay follows rule text versions. Citation edges are not versioned, so a
   replay does not show the citation graph as it stood on that date.
@@ -420,6 +543,14 @@ Nothing in this work wrote to the live HydraDB node.
    upgrade took about as long as a full load on Kuzu, so expect about 3 to 6
    minutes. A second run should print "Stored facts match. No writes needed."
    and `lint unsupported_fact` should be 14,257.
-2. The answer check is wired into `/ask` (done).
+2. The answer check is wired into `/ask` (done). `/ask` already returns the new
+   `level` and `warnings` in `citation_check`. Two small changes outside the
+   trust files are still open:
+   - `POST /answers/check` drops them until `api/routes_trust.py` declares
+     `response_model=AnswerCheck` (import it from `niyam.trust.citation_check`).
+   - The web app's answer check panel (`web/src/pages/workspace.tsx`) shows
+     "need checking" whenever any list is not empty. It should read `level`:
+     "pass" as checked, "review" as notes, "fail" as failed, and show
+     `warnings` as notes rather than problems.
 3. Dependencies: none new for the core. The optional `mcp` extra adds
    `selfgraph[mcp]`; `uv.lock` was updated for it.
