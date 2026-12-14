@@ -1,4 +1,4 @@
-.PHONY: setup data data-general hydradb graph index eval eval-general eval-smoke api mcp trust-demo web web-dev web-data test lint clean
+.PHONY: setup data data-general hydradb graph index eval eval-general eval-smoke api mcp mcp-http trust-demo web web-dev web-data test lint clean
 
 PY := uv run
 
@@ -51,6 +51,24 @@ mcp:              ## serve the regulation graph to MCP clients over stdio, read-
 	SELFGRAPH_NAMESPACE=niyam-regulations \
 	SELFGRAPH_READ_ONLY=1 \
 	uv run --extra mcp selfgraph mcp --read-only
+
+# The token goes to SelfGraph through SELFGRAPH_MCP_TOKEN, not --token, so it does not
+# show in the process list. NIYAM_MCP_HOST=0.0.0.0 serves other machines (put TLS in front).
+mcp-http:         ## serve the regulation graph to MCP clients over HTTP, read-only, token from NIYAM_MCP_TOKEN
+	@if [ $${#NIYAM_MCP_TOKEN} -lt 16 ]; then \
+		echo "mcp-http: set NIYAM_MCP_TOKEN to a token of at least 16 characters, for example:" >&2; \
+		echo "  export NIYAM_MCP_TOKEN=\$$(openssl rand -hex 32)" >&2; \
+		exit 1; \
+	fi
+	@echo "MCP over HTTP, read-only: http://$${NIYAM_MCP_HOST:-127.0.0.1}:$${NIYAM_MCP_PORT:-8765}/mcp"
+	@SELFGRAPH_STORE=hydradb \
+	SELFGRAPH_URI="$${NIYAM_HYDRADB_URI:-bolt://127.0.0.1:7687}" \
+	SELFGRAPH_AUTH="$${NIYAM_HYDRADB_USER:-neo4j}:$${NIYAM_HYDRADB_TOKEN:-local-development-token-32-bytes}" \
+	SELFGRAPH_NAMESPACE=niyam-regulations \
+	SELFGRAPH_READ_ONLY=1 \
+	SELFGRAPH_MCP_TOKEN="$$NIYAM_MCP_TOKEN" \
+	uv run --extra mcp selfgraph mcp --read-only --transport http \
+		--host "$${NIYAM_MCP_HOST:-127.0.0.1}" --port "$${NIYAM_MCP_PORT:-8765}"
 
 trust-demo:       ## rule history and audit replay on an embedded graph, no server or key
 	$(PY) python -m niyam.temporal.demo
