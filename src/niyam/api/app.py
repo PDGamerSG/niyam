@@ -141,6 +141,24 @@ def _links_between(services: Services, pids: list[str]) -> list[PathStep]:
     return [edge for edge in edges if edge.to_pid in wanted and edge.to_pid != edge.from_pid]
 
 
+def _check_answer(text: str, retrieval: Retrieval, notes: list[str]) -> dict | None:
+    """Check the English answer against the passages it cites.
+
+    The check runs on the text the model wrote, before translation, so figures and
+    rule numbers are compared with the English source. A failing check is reported,
+    not hidden: the answer is still returned and the caller decides what to do.
+    """
+    try:
+        from niyam.trust.citation_check import check_answer
+    except ModuleNotFoundError:
+        return None
+    try:
+        return check_answer(text, retrieval).model_dump()
+    except Exception as error:  # noqa: BLE001 - never lose an answer over its check
+        notes.append(f"answer check unavailable ({error})")
+        return None
+
+
 @app.post("/ask", response_model=AskResponse)
 def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
     from niyam.i18n.sarvam import TranslatorError, UnsupportedLanguage
@@ -200,6 +218,7 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
             stamp = extra
     paths = _unique_steps((answer.paths or [step for c in cited for step in c.path]) + links)
     return AskResponse(
+        citation_check=_check_answer(answer.text, retrieval, notes),
         answer=text,
         language=lang,
         answer_english=answer.text,

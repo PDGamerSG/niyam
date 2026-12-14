@@ -40,6 +40,8 @@ class AskResponse(BaseModel):
     connections: list[list[PathStep]] = Field(default_factory=list)
     graph_bookmark: str | None = None
     graph_consistency: str | None = None
+    # Result of checking the answer's citations and figures against the cited passages.
+    citation_check: dict | None = None
     retriever_used: str
     degraded: bool = False
     degraded_reasons: list[str] = Field(default_factory=list)

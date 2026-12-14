@@ -346,3 +346,7 @@ app.dependency_overrides[get_services] = lambda: services
 
 `uv run pytest tests/api tests/i18n tests/temporal` runs every route, the fallback to
 `bm25`, the translation round trip and rule history without a database, network or key.
+
+### Answer check in `/ask`
+
+Every `/ask` response carries `citation_check`: the result of checking the English answer against the passages it cites. `ok` is false when a citation tag points at no passage, when a sentence is not supported by the passage it cites, or when the answer contains a figure, time period or rule number that no cited passage holds (`unsupported_figures`). The answer is still returned; the caller decides what to do with a failed check. See [TRUST.md](TRUST.md).
