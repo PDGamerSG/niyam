@@ -263,10 +263,108 @@ Building the retriever adds about 0.2 seconds for the word statistics of the
 13,015 passages. Timing varies with host load; the machine was shared during
 these runs.
 
+## Hybrid walk with cosine similarity
+
+`graph_hybrid_adaptive_vec` adds one input to each scorer. For a seed or a
+walked passage, `vector` is its cosine similarity to the question divided by
+the highest cosine similarity in the corpus for that question. If the maximum
+is zero or negative, the input is zero. A passage outside the 100 dense hits
+used for rank fusion still gets its own score.
+
+The retriever embeds the question once with the same BGE prefix and cached
+passage matrix as `vector`. It uses the same hybrid rank fusion, two citation
+reads, three protected seeds and limit of five walked passages as
+`graph_hybrid_adaptive`. The new cosine coefficients are 6.716 for seeds and
+3.961 for walked passages. The other coefficients were refitted with them.
+
+The fit used the three dev splits and a read-only export of 14,134 citation
+edges. We kept the original settings and regularisation. The code and weights
+were committed in `ecaaf34` before the single test run on each dataset.
+Five-fold cross-validation on dev gave AllGold@10 / Recall@10 of
+95.37% / 97.69% on ObliQA-XRef, 70.34% / 77.39% on ObliQA and
+25.56% / 58.60% on ObliQA-MP.
+
+The tables show AllGold@10 / Recall@10. AllGold@10 is Both@10 on ObliQA-XRef.
+Hybrid is `hybrid`, Adaptive is `graph_hybrid_adaptive` and Adaptive with cosine
+is `graph_hybrid_adaptive_vec`. The dev tables use the final weights on the
+questions used to fit them. ObliQA-MP uses its validation split for dev.
+
+Each paired comparison counts questions where only the new walk or only the
+control found every gold passage. Changes are the new walk minus the control
+in percentage points, with 95% bootstrap intervals in brackets. The p-value
+comes from the exact two-sided McNemar test on AllGold@10.
+
+### Dev
+
+| Dataset | Questions | Hybrid | Adaptive | Adaptive with cosine |
+| --- | ---: | ---: | ---: | ---: |
+| ObliQA-XRef | 497 | 79.28% / 89.34% | 94.57% / 97.28% | 95.57% / 97.79% |
+| ObliQA | 2,788 | 70.41% / 77.53% | 70.34% / 77.40% | 70.37% / 77.44% |
+| ObliQA-MP | 446 | 26.46% / 59.11% | 25.78% / 58.68% | 25.56% / 58.60% |
+
+| Dataset | Control | Won / lost | AllGold change | p | Recall change |
+| --- | --- | ---: | ---: | ---: | ---: |
+| ObliQA-XRef | Hybrid | 81 / 0 | +16.30 [+13.27, +19.52] | 8.27e-25 | +8.45 [+6.84, +10.06] |
+| ObliQA-XRef | Adaptive | 8 / 3 | +1.01 [-0.20, +2.41] | 0.227 | +0.50 [-0.10, +1.21] |
+| ObliQA | Hybrid | 14 / 15 | -0.04 [-0.39, +0.32] | 1 | -0.08 [-0.41, +0.24] |
+| ObliQA | Adaptive | 5 / 4 | +0.04 [-0.18, +0.25] | 1 | +0.04 [-0.14, +0.23] |
+| ObliQA-MP | Hybrid | 3 / 7 | -0.90 [-2.24, +0.45] | 0.344 | -0.50 [-1.31, +0.22] |
+| ObliQA-MP | Adaptive | 2 / 3 | -0.22 [-1.35, +0.67] | 1 | -0.07 [-0.60, +0.37] |
+
+### Test
+
+| Dataset | Questions | Hybrid | Adaptive | Adaptive with cosine |
+| --- | ---: | ---: | ---: | ---: |
+| ObliQA-XRef | 502 | 79.68% / 89.64% | 96.22% / 98.01% | 96.61% / 98.21% |
+| ObliQA | 2,786 | 71.07% / 77.95% | 70.53% / 77.53% | 70.93% / 77.81% |
+| ObliQA-MP | 447 | 25.28% / 57.24% | 25.73% / 57.45% | 25.73% / 57.41% |
+
+| Dataset | Control | Won / lost | AllGold change | p | Recall change |
+| --- | --- | ---: | ---: | ---: | ---: |
+| ObliQA-XRef | Hybrid | 85 / 0 | +16.93 [+13.75, +20.32] | 5.17e-26 | +8.57 [+6.97, +10.26] |
+| ObliQA-XRef | Adaptive | 4 / 2 | +0.40 [-0.60, +1.39] | 0.688 | +0.20 [-0.30, +0.70] |
+| ObliQA | Hybrid | 9 / 13 | -0.14 [-0.47, +0.18] | 0.523 | -0.14 [-0.40, +0.13] |
+| ObliQA | Adaptive | 14 / 3 | +0.39 [+0.11, +0.68] | 0.0127 | +0.28 [+0.04, +0.53] |
+| ObliQA-MP | Hybrid | 7 / 5 | +0.45 [-0.89, +2.01] | 0.774 | +0.16 [-0.56, +0.97] |
+| ObliQA-MP | Adaptive | 2 / 2 | +0.00 [-0.89, +0.89] | 1 | -0.04 [-0.60, +0.52] |
+
+The new walk found all the gold passages on 11 more ObliQA test questions
+than the original hybrid adaptive walk. That reduced the gap to hybrid from
+15 questions to four (0.54 to 0.14 points). The interval against hybrid
+includes zero and still allows a small loss. It does not establish that the
+two retrievers are equivalent.
+
+On ObliQA-XRef the new walk found both passages on two more questions than
+the original hybrid adaptive walk. On ObliQA-MP they tied on AllGold@10,
+and the new one lost 0.04 points of recall.
+
+All seven existing retrievers reproduced the published ObliQA test results
+exactly for AllGold@10, Recall@10, MAP@10, nDCG@10 and mean walked passages.
+The comparison includes the groups by gold count and excludes latency.
+
+### Reproduce the cosine run
+
+Use the existing graph and dense index. To refit only the new scorers, run
+`PYTHONHASHSEED=0 uv run python scripts/train_adaptive.py --vector`. The
+weights are under `seeds.hybrid_vec` in `adaptive_weights.json`. The default
+training command still fits only `bm25` and `hybrid`.
+
+```sh
+export NIYAM_RESULTS_DIR="$(mktemp -d)"
+for split in dev test; do
+  for dataset in obliqa-xref obliqa obliqa-mp; do
+    names=hybrid,graph_hybrid_adaptive,graph_hybrid_adaptive_vec
+    if [ "$dataset" = obliqa ] && [ "$split" = test ]; then
+      names=bm25,vector,hybrid,graph,graph_hybrid,graph_adaptive,graph_hybrid_adaptive
+      names=$names,graph_hybrid_adaptive_vec
+    fi
+    uv run niyam eval general --dataset "$dataset" --split "$split" --retrievers "$names" --strict
+  done
+done
+```
+
 ## Not done
 
-- The hybrid-seeded variant has no vector-similarity input. Adding one is the
-  obvious next step for its small ObliQA loss; it must be tuned on dev first.
 - One hop only. Two-hop walks were not tried with the gate.
 - The scorers are fitted to three RegNLP datasets over one corpus. On another
   regulator's text the coefficients should be refitted on that corpus's dev data.
