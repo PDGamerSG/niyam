@@ -388,3 +388,98 @@ Every `/ask` response carries `citation_check`: the result of checking the Engli
 `GET /health` reports these under `access`. A refused write returns 401, a limited question 429.
 
 This is a shared key, not user accounts. Reviewer names on citation reviews are still whatever the caller sends.
+
+## Change impact report
+
+`GET /passages/{pid}/impact-report?hops=3&since=2025-01-01&format=json`
+
+What to re-check after a rule changes. Read-only.
+
+| Parameter | Meaning |
+|---|---|
+| `hops` | 1 to 3, default 3. How far to follow citations backwards. |
+| `since` | Optional ISO date. Only amendments whose effective date is on or after it are listed. Without it, every recorded amendment. |
+| `format` | `json` (default) or `markdown`. |
+
+The JSON has:
+
+| Field | What |
+|---|---|
+| `pid`, `rule` | The rule: `document`, `passage_id` and `quote` (its text, up to 1,200 characters). |
+| `generated_at`, `graph_bookmark` | When the report was made, and the HydraDB bookmark of the dependents read. |
+| `hops`, `since` | The parameters used. |
+| `dependents` | Every passage that cites the rule within `hops`, nearest first: `pid`, `document`, `passage_id`, `hops`, `citing_words` (its own citing phrase) and `path`. `path` is the edges from the dependent to the rule; each edge carries `review`, the latest review (`status` approved or rejected, `reviewer`, `at`), or null when no one has reviewed it. |
+| `obligations` | Obligations stored for the rule and its dependents, with every stored field (`pid`, `actor`, `modality`, `action`, `condition`, `deadline`, `quote`, ...). Nothing is extracted on request. |
+| `changes` | Amendments to the rule and its dependents: `date` (effective), `kind`, `summary`, `pid`, `passage_id`, `version`, `source`. |
+| `counts` | Number of dependents, obligations and changes. |
+| `markdown` | The memo below, as text. |
+
+`format=markdown` returns the memo as `text/markdown` with
+`Content-Disposition: attachment; filename="impact-<passage_id>.md"`. It has a
+title, the rule text, a table of dependents with hops, citing words, path and
+review of each edge, the obligations to re-check, the changes, the graph bookmark
+and the notice "Generated from the ADGM corpus by Niyam. Not reviewed by a
+qualified person."
+
+Unknown pid: 404. Bad `hops`, `since` or `format`: 422. A store that is down: 503
+with `dependency` set to `graph`, `trust graph` or `rule history`.
+
+From the local HydraDB node (document 4, rule 1.2.2, trimmed to two of six
+dependents):
+
+```json
+{
+  "pid": "b8f50488-8fd2-4f32-a6c6-d841b3c60c37",
+  "rule": {
+    "document": 4,
+    "passage_id": "1.2.2",
+    "quote": "In regard to fees payable on an annual basis pursuant to these Rules:\n(a)\tthe initial annual fee must be paid in full to the Regulator within twenty days ..."
+  },
+  "generated_at": "2026-12-14T21:08:51.538713Z",
+  "graph_bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:136",
+  "hops": 3,
+  "since": null,
+  "dependents": [
+    {
+      "pid": "47c0063b-14dc-43a0-8e44-7b5238750a0c",
+      "document": 4,
+      "passage_id": "7.1.2",
+      "hops": 1,
+      "citing_words": "Rule 1.2.2(a)",
+      "path": [
+        {"from_pid": "47c0063b-14dc-43a0-8e44-7b5238750a0c", "relation": "REFERS_TO",
+         "to_pid": "b8f50488-8fd2-4f32-a6c6-d841b3c60c37", "evidence": "Rule 1.2.2(a)",
+         "review": null}
+      ]
+    },
+    {
+      "pid": "a2ed572d-bcf6-4660-b11b-d8db3a7aad92",
+      "document": 4,
+      "passage_id": "7.1.2.Guidance",
+      "hops": 2,
+      "citing_words": "Rule 7.1.1 and 7.1.2",
+      "path": [
+        {"from_pid": "a2ed572d-bcf6-4660-b11b-d8db3a7aad92", "relation": "REFERS_TO",
+         "to_pid": "47c0063b-14dc-43a0-8e44-7b5238750a0c", "evidence": "Rule 7.1.1 and 7.1.2",
+         "review": null},
+        {"from_pid": "47c0063b-14dc-43a0-8e44-7b5238750a0c", "relation": "REFERS_TO",
+         "to_pid": "b8f50488-8fd2-4f32-a6c6-d841b3c60c37", "evidence": "Rule 1.2.2(a)",
+         "review": null}
+      ]
+    }
+  ],
+  "obligations": [],
+  "changes": [],
+  "counts": {"dependents": 6, "obligations": 0, "changes": 0},
+  "markdown": "# Change impact report: Document 4, passage 1.2.2\n..."
+}
+```
+
+A row of the memo's dependents table for the second one:
+
+```text
+| Document 4, passage 7.1.2.Guidance | 2 | Rule 7.1.1 and 7.1.2 | 7.1.2.Guidance -> 7.1.2 -> 1.2.2 | not reviewed; not reviewed |
+```
+
+The live node holds no stored obligations, reviews or amendments yet, so those
+lists are empty there. `tests/trust/test_impact.py` covers them on embedded Kuzu.
