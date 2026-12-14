@@ -1,0 +1,7 @@
+{
+  "bm25": {"DPEL": 0.601, "SCHEMA": 0.632},
+  "ft_e5": {"DPEL": 0.746, "SCHEMA": 0.711},
+  "rrf_bm25_e5": {"DPEL": 0.780, "SCHEMA": 0.784},
+  "bm25_xref_expand": {"DPEL": 0.844, "SCHEMA": 0.851},
+  "rrf_xref_expand": {"DPEL": 0.879, "SCHEMA": 0.894}
+}
