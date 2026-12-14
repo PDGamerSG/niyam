@@ -123,6 +123,37 @@ class SeedsOnlyRetriever:
         )
 
 
+def test_ask_reports_the_answer_check(client):
+    body = client.post("/ask", json={"question": QUESTION, "language": "en"}).json()
+    check = body["citation_check"]
+    assert set(check) >= {"ok", "unsupported_figures", "unknown_citations"}
+    assert check["unknown_citations"] == []
+
+
+class InventedFigureAnswerer:
+    def answer(self, question: str, retrieval: Retrieval) -> Answer:
+        return Answer(
+            text="The user has 99 months to notify the provider [P1].",
+            cited_pids=[retrieval.passages[0].passage.pid],
+        )
+
+
+def test_ask_flags_a_figure_no_cited_passage_holds(history):
+    client = make_client(
+        passages=CORPUS,
+        retrievers={"graph": SeedsOnlyRetriever(), "bm25": BM25Retriever(CORPUS)},
+        backend=MemoryBackend(EDGES),
+        answerer=InventedFigureAnswerer(),
+        translator=Translator("", backoff=0),
+        history=history,
+    )
+    body = client.post("/ask", json={"question": QUESTION, "language": "en"}).json()
+    app.dependency_overrides.clear()
+    check = body["citation_check"]
+    assert check["ok"] is False
+    assert any("99" in f["figure"] for f in check["unsupported_figures"])
+
+
 def test_ask_shows_citation_links_between_cited_passages(history, answerer):
     client = make_client(
         passages=CORPUS,
