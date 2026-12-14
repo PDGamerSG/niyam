@@ -210,8 +210,14 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
     except TranslatorError as error:
         raise _unavailable_error("translator", error) from error
 
+    name, notes_before = request.retriever, []
+    if lang != "en":  # translated questions may need seeds that do not rely on exact words
+        from niyam.i18n.retrieval import translated_retriever
+
+        name, notes_before = translated_retriever(services, request.retriever)
     with capture_reads() as stamp:
-        retrieval, used, notes = _retrieve(services, request.retriever, question, request.k)
+        retrieval, used, notes = _retrieve(services, name, question, request.k)
+    notes[:0] = notes_before
     graph_failed = used != request.retriever and request.retriever in ("graph", "graph_hybrid")
 
     answerer = services.answerer(request.show_paths)
