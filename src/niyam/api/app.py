@@ -21,6 +21,7 @@ from fastapi.responses import JSONResponse
 
 from niyam.api.deps import (
     FALLBACK_RETRIEVER,
+    VECTOR_RETRIEVERS,
     DependencyUnavailable,
     Services,
     get_services,
@@ -121,7 +122,18 @@ def _retrieve(
         if name == FALLBACK_RETRIEVER:
             raise _unavailable_error(f"retriever {name}", error) from error
         reason = error.reason if isinstance(error, DependencyUnavailable) else str(error)
-        note = f"retriever {name!r} failed ({reason or type(error).__name__}); used bm25"
+        reason = reason or type(error).__name__
+    # Without the dense index, use the same pipeline with keyword seeds.
+    keyword_seeded = VECTOR_RETRIEVERS.get(name)
+    if keyword_seeded and keyword_seeded != FALLBACK_RETRIEVER:
+        try:
+            result = services.retriever(keyword_seeded).retrieve(question, k)
+            return result, keyword_seeded, [
+                f"retriever {name!r} failed ({reason}); used {keyword_seeded!r}"
+            ]
+        except Exception as error:  # noqa: BLE001 - then BM25 as before
+            reason += f"; {keyword_seeded!r} also failed ({error})"
+    note = f"retriever {name!r} failed ({reason}); used bm25"
     return services.retriever(FALLBACK_RETRIEVER).retrieve(question, k), FALLBACK_RETRIEVER, [
         note
     ]
@@ -246,7 +258,7 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
         retrieval, used, notes = _retrieve(services, name, question, request.k)
     reads = list(stamp.reads)
     notes[:0] = notes_before
-    graph_failed = used != request.retriever and request.retriever in ("graph", "graph_hybrid")
+    graph_failed = used == FALLBACK_RETRIEVER and request.retriever in ("graph", "graph_hybrid")
 
     answerer = services.answerer(request.show_paths)
     try:
@@ -447,6 +459,19 @@ def health(services: ServicesDep) -> HealthResponse:
     except Exception as error:  # noqa: BLE001
         translator = CheckResult(ok=False, detail=str(error))
 
+    vector_index = None
+    if corpus.ok:
+        try:
+            from niyam.retrieve.vector import index_ready
+
+            ready = index_ready(list(services.passages().values()))
+            vector_index = CheckResult(
+                ok=ready,
+                detail="ready" if ready else "not built yet; vector-seeded retrievers fall back",
+            )
+        except Exception as error:  # noqa: BLE001
+            vector_index = CheckResult(ok=False, detail=str(error))
+
     checks = (corpus, graph, llm, translator)
     return HealthResponse(
         status="ok" if all(c.ok for c in checks) else "degraded",
@@ -455,6 +480,7 @@ def health(services: ServicesDep) -> HealthResponse:
         graph=graph,
         llm=llm,
         translator=translator,
+        vector_index=vector_index,
         passages=count,
         access=describe_access(),
     )

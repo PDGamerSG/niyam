@@ -24,6 +24,7 @@ ENV PYTHONUNBUFFERED=1 \
     PATH=/opt/venv/bin:$PATH \
     NIYAM_DATA_DIR=/var/niyam/data \
     NIYAM_CACHE_DIR=/var/niyam/cache \
+    NIYAM_VECTOR_ON_DEMAND=0 \
     NIYAM_HYDRADB_URI=bolt://127.0.0.1:7687 \
     CLOUD_PROVIDER=local \
     LOCAL_PATH=/data \

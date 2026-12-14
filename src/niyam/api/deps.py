@@ -10,6 +10,7 @@ and install it with `app.dependency_overrides[get_services]`.
 from __future__ import annotations
 
 import importlib
+import os
 import threading
 import time
 from collections.abc import Callable
@@ -20,6 +21,24 @@ from niyam.graph.backend import GraphBackend
 from niyam.types import Answerer, Passage, Retriever
 
 FALLBACK_RETRIEVER = "bm25"
+# Retrievers that need the dense index, and the keyword-seeded one to use instead
+# while it is not available.
+VECTOR_RETRIEVERS = {
+    "vector": "bm25",
+    "hybrid": "bm25",
+    "graph_hybrid": "graph",
+    "graph_hybrid_adaptive": "graph_adaptive",
+    "graph_hybrid_adaptive_vec": "graph_adaptive",
+}
+
+
+def _vector_on_demand() -> bool:
+    """Build the dense index inside a request when it is missing (the default).
+
+    A small hosted server sets NIYAM_VECTOR_ON_DEMAND=0 and builds the index in the
+    background instead, so no request waits minutes for it.
+    """
+    return os.getenv("NIYAM_VECTOR_ON_DEMAND", "1") != "0"
 # A failed build is not retried for this many seconds, so a down database does not
 # slow every request down.
 RETRY_AFTER_S = 30.0
@@ -175,7 +194,16 @@ class Services:
     def _build_retriever(self, name: str) -> Retriever:
         from niyam.retrieve.registry import build_retriever
 
-        return build_retriever(name, list(self.passages().values()))
+        passages = list(self.passages().values())
+        if name in VECTOR_RETRIEVERS and not _vector_on_demand():
+            from niyam.retrieve.vector import index_ready
+
+            if not index_ready(passages):
+                raise DependencyUnavailable(
+                    f"retriever {name}",
+                    "the vector index is still being built on this server; try again later",
+                )
+        return build_retriever(name, passages)
 
     def _open_backend(self) -> GraphBackend:
         hydra = importlib.import_module("niyam.graph.hydra")

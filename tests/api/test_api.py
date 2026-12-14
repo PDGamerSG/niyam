@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from niyam.api.app import app
 from niyam.api.deps import Services, get_services
-from niyam.config import Settings
+from niyam.config import Settings, get_settings
 from niyam.graph.backend import MemoryBackend
 from niyam.i18n.sarvam import BASE_URL, Translator
 from niyam.retrieve.bm25 import BM25Retriever
@@ -565,3 +565,67 @@ def test_ask_returns_the_adaptive_walk_decisions(history, answerer):
 def test_ask_has_no_walk_for_the_plain_graph(client):
     body = client.post("/ask", json={"question": QUESTION, "language": "en"}).json()
     assert body["walk"] == []
+
+
+# Vector-seeded retrievers fall back to their keyword-seeded versions, not to BM25.
+
+
+def _client(history, answerer, retrievers):
+    return make_client(
+        passages=CORPUS,
+        retrievers=retrievers,
+        backend=MemoryBackend(EDGES),
+        answerer=answerer,
+        translator=EnglishOnly(),
+        history=history,
+    )
+
+
+def test_hybrid_adaptive_uses_keyword_adaptive_while_the_index_is_missing(
+    monkeypatch, tmp_path, history, answerer
+):
+    monkeypatch.setenv("NIYAM_VECTOR_ON_DEMAND", "0")
+    monkeypatch.setenv("NIYAM_CACHE_DIR", str(tmp_path))
+    get_settings.cache_clear()
+    try:
+        client = _client(
+            history,
+            answerer,
+            {"graph_adaptive": FakeAdaptiveRetriever(), "bm25": BM25Retriever(CORPUS)},
+        )
+        body = client.post(
+            "/ask",
+            json={"question": QUESTION, "language": "en", "retriever": "graph_hybrid_adaptive"},
+        ).json()
+        health = client.get("/health").json()
+    finally:
+        app.dependency_overrides.clear()
+        get_settings.cache_clear()
+    assert body["retriever_used"] == "graph_adaptive"
+    assert body["degraded"] is True
+    assert "still being built" in body["degraded_reasons"][0]
+    assert "used 'graph_adaptive'" in body["degraded_reasons"][0]
+    assert body["walk"]
+    assert health["vector_index"]["ok"] is False
+
+
+def test_graph_hybrid_falls_back_to_graph_and_keeps_its_links(
+    monkeypatch, tmp_path, history, answerer
+):
+    monkeypatch.setenv("NIYAM_VECTOR_ON_DEMAND", "0")
+    monkeypatch.setenv("NIYAM_CACHE_DIR", str(tmp_path))
+    get_settings.cache_clear()
+    try:
+        client = _client(
+            history,
+            answerer,
+            {"graph": FakeGraphRetriever(), "bm25": BM25Retriever(CORPUS)},
+        )
+        body = client.post(
+            "/ask", json={"question": QUESTION, "language": "en", "retriever": "graph_hybrid"}
+        ).json()
+    finally:
+        app.dependency_overrides.clear()
+        get_settings.cache_clear()
+    assert body["retriever_used"] == "graph"
+    assert body["paths"], "links among cited passages are still read"

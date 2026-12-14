@@ -19,6 +19,13 @@ if [ "${NIYAM_BUILD_GRAPH_ON_START:-1}" = "1" ]; then
   (niyam graph wait && niyam graph build) > /var/niyam/graph-build.log 2>&1 &
 fi
 
+# Build the dense index in the background at low priority, so the vector-seeded
+# retrievers become available without any request waiting minutes for it. Until it
+# is ready, /ask serves them with keyword seeds and says so.
+if [ "${NIYAM_WARM_VECTOR_INDEX:-1}" = "1" ]; then
+  nice -n 15 niyam index build > /var/niyam/index-build.log 2>&1 &
+fi
+
 uvicorn niyam.api.app:app --host 0.0.0.0 --port "${PORT:-8080}" &
 api_pid=$!
 

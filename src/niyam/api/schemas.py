@@ -152,6 +152,9 @@ class HealthResponse(BaseModel):
     graph: CheckResult
     llm: CheckResult
     translator: CheckResult
+    # The dense index for the vector-seeded retrievers. Not part of `status`: while it
+    # is building, those retrievers fall back to their keyword-seeded versions.
+    vector_index: CheckResult | None = None
     passages: int = 0
     # Whether write routes need the API key, and the limits on /ask.
     access: dict = Field(default_factory=dict)
