@@ -13,6 +13,8 @@ from niyam.api.app import app
 from niyam.api.deps import Services, get_services
 from niyam.config import Settings
 from niyam.temporal import RuleHistory
+from niyam.trust import review
+from niyam.trust.models import QueueItem
 from niyam.trust.review import citation_id
 from niyam.trust.service import TrustService, get_trust
 
@@ -72,11 +74,20 @@ def test_citation_errors(setup):
     assert missing.status_code == 404
 
 
-def test_review_queue(setup):
+def test_review_queue(setup, monkeypatch):
     client, trust, *_ = setup
-    trust.graph().relations.update(
-        citation_id("p-src", "p-time"), set_properties={"confidence": 0.7}
+    # The queue's candidates come from the citation resolver run over the corpus
+    # text. Stand in for one edge the resolver was not sure about.
+    uncertain = QueueItem(
+        from_pid="p-src",
+        to_pid="p-time",
+        relation_id=citation_id("p-src", "p-time"),
+        citation="Rules 19.17.1",
+        context="Subject to Rules 19.17.1 and 19.17.2",
+        resolver="rule",
+        confidence=0.7,
     )
+    monkeypatch.setattr(review, "uncertain_edges_from_text", lambda passages: [uncertain])
     queue = client.get("/citations/review-queue", params={"limit": 5}).json()
     assert queue["pending"] == 1
     assert queue["items"][0]["from_pid"] == "p-src" and queue["items"][0]["confidence"] == 0.7
