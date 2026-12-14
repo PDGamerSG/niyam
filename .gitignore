@@ -4,7 +4,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
-data/
+/data/
 .hydradb/
 .cache/
 .pytest_cache/
