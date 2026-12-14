@@ -1,4 +1,4 @@
-.PHONY: setup data data-general hydradb graph index eval eval-general eval-smoke api mcp trust-demo test lint clean
+.PHONY: setup data data-general hydradb graph index eval eval-general eval-smoke api mcp trust-demo web web-dev web-data test lint clean
 
 PY := uv run
 
@@ -54,6 +54,15 @@ mcp:              ## serve the regulation graph to MCP clients over stdio, read-
 
 trust-demo:       ## rule history and audit replay on an embedded graph, no server or key
 	$(PY) python -m niyam.temporal.demo
+
+web-data:         ## rebuild the web app's graph, benchmark and example files from data/ and results/
+	$(PY) python scripts/export_web_data.py
+
+web:              ## build the web app; `make api` then serves it at http://localhost:8080
+	cd web && pnpm install --frozen-lockfile && pnpm build
+
+web-dev:          ## web app with hot reload on http://localhost:5180 (run `make api` too)
+	cd web && pnpm install && pnpm dev
 
 test:
 	$(PY) pytest

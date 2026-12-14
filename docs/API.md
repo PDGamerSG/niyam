@@ -11,6 +11,11 @@ uv run uvicorn niyam.api.app:app --port 8080 # the same, without reload
 
 Interactive docs are at `http://localhost:8080/docs` once it runs.
 
+Every route also answers under `/api` (`/api/ask`, `/api/health`, ...). The web app
+uses that prefix, so its own pages (`/`, `/q`, `/rule/{pid}`) never collide with API
+routes. When `web/dist` exists, or `NIYAM_WEB_DIR` names a build, any other GET returns
+the web app.
+
 The API starts even when parts of the system are missing. The corpus, the
 retrievers, the graph backend, the answer model, the translator and the rule history
 store are each built the first time a request needs them. A route whose part cannot
@@ -73,7 +78,8 @@ curl -s localhost:8080/ask -H 'content-type: application/json' \
       "pid": "p-tgt", "document_id": 3, "passage_id": "19.17.2",
       "quote": "Where the Payment Service Provider has failed to provide information, ...",
       "origin": "REFERS_TO",
-      "path": [{"from_pid": "p-src", "relation": "REFERS_TO", "to_pid": "p-tgt", "evidence": "Rules 19.17.2"}]
+      "path": [{"from_pid": "p-src", "relation": "REFERS_TO", "to_pid": "p-tgt", "evidence": "Rules 19.17.2"}],
+      "tag": 2
     }
   ],
   "paths": [{"from_pid": "p-src", "relation": "REFERS_TO", "to_pid": "p-tgt", "evidence": "Rules 19.17.2"}],
@@ -103,7 +109,20 @@ The normal consistency is `causal`. A retrieval timeout falls back to
 `bm25` and records the reason in `degraded_reasons`. If only the later
 citation lookup fails, the API keeps the answer and reports the missing links.
 
+Each cited passage has a `tag`: the answer cites it as `[P<tag>]`, its rank in the
+retrieval.
+
 ## Passages and citations
+
+### `GET /search?q=COBS 19.17.2&k=8`
+
+Finds passages for the web app's search. A rule number, with or without its rulebook
+(`COBS 19.17.2`, `19.17.2`, `PRU 4.13.11(1)`), matches passage ids first; the rest are
+BM25 hits on the words. `match` says which.
+
+```json
+[{"pid": "p-tgt", "document_id": 3, "document": "COBS", "passage_id": "19.17.2", "snippet": "Where the Payment Service Provider ...", "match": "number"}]
+```
 
 ### `GET /passages/{pid}`
 

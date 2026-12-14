@@ -3,6 +3,16 @@
 # For a small hosted deployment: one service, one disk. HydraDB listens on the
 # loopback address only, so nothing outside the container can reach the graph.
 # For anything larger, run HydraDB as its own service (see deploy/hydradb.Dockerfile).
+
+# The web app, built to static files that the API serves.
+FROM node:22-slim AS web
+WORKDIR /web
+RUN corepack enable && corepack prepare pnpm@10.18.0 --activate
+COPY web/package.json web/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY web/ ./
+RUN pnpm build
+
 FROM ghcr.io/hydra-db/hydradb:0.5.0
 
 USER root
@@ -37,6 +47,8 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 RUN uv pip install --python /opt/venv/bin/python . \
     && mkdir -p /var/niyam/data /var/niyam/cache /run/hydradb /data
+COPY --from=web /web/dist /app/web/dist
+ENV NIYAM_WEB_DIR=/app/web/dist
 
 COPY deploy/single-entrypoint.sh /usr/local/bin/niyam-single
 RUN chmod +x /usr/local/bin/niyam-single

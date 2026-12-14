@@ -29,6 +29,8 @@ class CitedPassage(BaseModel):
     # "seed" when search found it, otherwise the relation walked to reach it.
     origin: str = ""
     path: list[PathStep] = Field(default_factory=list)
+    # The answer cites this passage as [P<tag>]: its rank in the retrieval, from 1.
+    tag: int | None = None
 
 
 class AskResponse(BaseModel):
