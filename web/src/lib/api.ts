@@ -48,6 +48,19 @@ export type CitationCheck = {
   warnings?: { kind: "uncited" | "sources" | "name" | "example"; sentence: string; terms: string[] }[]
 }
 
+/** One rule the adaptive walk reached from a seed, and whether it earned a place. */
+export type WalkDecision = {
+  pid: string
+  admitted: boolean
+  reason: string
+  chance: number
+  /** The seed rule it was reached from. */
+  via: string
+  direction: "cited by the seed" | "cites the seed" | string
+  /** The citing words on the edge. */
+  citation: string
+}
+
 export type AskResponse = {
   answer: string
   language: string
@@ -59,6 +72,8 @@ export type AskResponse = {
   citation_check?: CitationCheck | null
   graph_bookmark?: string | null
   graph_consistency?: string | null
+  /** Adaptive walk decisions; empty unless the retriever is an adaptive one. */
+  walk?: WalkDecision[]
   retriever_used: string
   degraded: boolean
   degraded_reasons: string[]
