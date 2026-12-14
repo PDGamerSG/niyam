@@ -145,6 +145,7 @@ Added by hand from [`test-answers-adaptive`](../results/test-answers-adaptive.js
 | graph_hybrid | 0.886 [0.857, 0.912] | 0.974 [0.960, 0.988] | 0.986 [0.978, 0.993] |
 | graph_adaptive | 0.871 [0.841, 0.898] | 0.954 [0.934, 0.972] | 0.976 [0.966, 0.985] |
 | graph_hybrid_adaptive | 0.876 [0.847, 0.906] | 0.962 [0.944, 0.978] | 0.980 [0.970, 0.988] |
+| graph_hybrid_adaptive_vec | 0.900 [0.874, 0.926] | 0.966 [0.950, 0.980] | 0.982 [0.972, 0.990] |
 
 Paired on the same questions, exact two-sided McNemar test:
 
@@ -158,9 +159,17 @@ Paired on the same questions, exact two-sided McNemar test:
 | graph | graph_adaptive | accuracy | 502 | 19 | 28 | -0.018 [-0.044, +0.010] | 0.243 |
 | graph_hybrid | graph_hybrid_adaptive | Both@10 | 502 | 4 | 10 | -0.012 [-0.028, +0.002] | 0.18 |
 | graph_hybrid | graph_hybrid_adaptive | accuracy | 502 | 23 | 28 | -0.010 [-0.036, +0.018] | 0.576 |
+| hybrid | graph_hybrid_adaptive_vec | Both@10 | 502 | 85 | 0 | +0.169 [+0.137, +0.203] | 5.17e-26 |
+| hybrid | graph_hybrid_adaptive_vec | accuracy | 502 | 85 | 13 | +0.143 [+0.108, +0.179] | 3.98e-14 |
+| graph_hybrid | graph_hybrid_adaptive_vec | accuracy | 502 | 30 | 23 | +0.014 [-0.016, +0.044] | 0.41 |
+| graph_hybrid_adaptive | graph_hybrid_adaptive_vec | accuracy | 502 | 26 | 14 | +0.024 [+0.000, +0.050] | 0.0807 |
+| graph | graph_hybrid_adaptive_vec | accuracy | 502 | 28 | 22 | +0.012 [-0.016, +0.042] | 0.48 |
+
+`graph_hybrid_adaptive_vec` (the hybrid-seeded adaptive walk whose scorer also reads vector similarity, fitted on dev) ran afterwards in its own run, [`test-answers-adaptive-vec`](../results/test-answers-adaptive-vec.json), with the same model, prompts, judge and backend. It has the highest accuracy of all pipelines, 90.0%, but its difference from the plain walk (+1.2 points, p = 0.48) is not significant. Its retrieval differs from `graph_hybrid_adaptive` on only 6 questions for Both@10, yet accuracy differs by 2.4 points; part of that gap is answer and judge variation between runs, which is not measured here.
 
 On these citation-dependent questions the adaptive walk is 1 to 2 points below the plain walk, and the difference is not significant. It keeps most of the walk's gain over its own seeds. Its purpose is the general question sets, where the plain walk loses to keyword search ([BENCHMARK-GENERAL.md](BENCHMARK-GENERAL.md)). Each pipeline was answered and judged once, so run-to-run variation of the model is not measured.
 
 ```bash
 uv run niyam eval run --split test --retrievers graph_adaptive,graph_hybrid_adaptive --tag test-answers-adaptive
+uv run niyam eval run --split test --retrievers graph_hybrid_adaptive_vec --tag test-answers-adaptive-vec
 ```

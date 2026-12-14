@@ -84,8 +84,9 @@ Every question was then answered by `claude-haiku-5-5` from the 10 retrieved pas
 | **Graph with hybrid seeds** | **88.6%** | 85.7 to 91.2 |
 | Graph, adaptive walk | 87.1% | 84.1 to 89.8 |
 | Graph with hybrid seeds, adaptive walk | 87.6% | 84.7 to 90.6 |
+| **Graph with hybrid seeds, adaptive walk with vector input** | **90.0%** | 87.4 to 92.6 |
 
-The adaptive walk ran later with the same model, prompt, judge and backend. On these citation-dependent questions it is 1.8 and 1.0 points below the plain walk, which is not significant (McNemar p = 0.24 and 0.58); it is built for the general question sets above.
+The adaptive walk ran later with the same model, prompt, judge and backend. On these citation-dependent questions it is 1.8 and 1.0 points below the plain walk, which is not significant (McNemar p = 0.24 and 0.58); it is built for the general question sets above. The variant that also reads vector similarity reached 90.0%, the highest of all pipelines, but its lead over the plain walk (1.2 points, p = 0.48) is within the run-to-run variation of the model and judge, which is not measured.
 
 Against vector RAG, the graph pipeline answers 114 questions correctly that vector RAG gets wrong, and loses 19. With the same seeds, the walk adds 15.5 points over BM25 (98 won, 20 lost) and 12.9 points over hybrid (88 won, 23 lost).
 

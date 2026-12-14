@@ -15,6 +15,7 @@ const PIPELINES: { id: PipelineId; label: string; detail: string; graph: boolean
   { id: "graph_hybrid", label: "Graph, hybrid seeds", detail: "Hybrid seeds, citation walk in HydraDB", graph: true },
   { id: "graph_adaptive", label: "Graph, adaptive walk", detail: "Keyword seeds, walked rules admitted by a scorer", graph: true },
   { id: "graph_hybrid_adaptive", label: "Graph, hybrid seeds, adaptive walk", detail: "Hybrid seeds, walked rules admitted by a scorer", graph: true },
+  { id: "graph_hybrid_adaptive_vec", label: "Graph, hybrid seeds, adaptive walk with vector input", detail: "The scorer also reads vector similarity to the question", graph: true },
 ]
 
 const METRICS: { key: string; label: string; help: string; time?: boolean }[] = [
