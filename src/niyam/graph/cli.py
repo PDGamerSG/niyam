@@ -224,3 +224,140 @@ def export(out: Annotated[Path, typer.Option(help="Destination JSON Lines file."
         if temp:
             temp.unlink(missing_ok=True)
     typer.echo(f"Exported {count} citations to {out}")
+
+
+@app.command()
+def centrality(
+    scratch_uri: Annotated[str, typer.Option(help="Bolt URI of a scratch HydraDB node.")],
+    out: Annotated[Path, typer.Option(help="Snapshot JSON file.")] = Path(
+        "results/centrality.json"
+    ),
+    scratch_token: Annotated[
+        str, typer.Option(envvar="NIYAM_SCRATCH_TOKEN", help="Token of the scratch node.")
+    ] = "local-development-token-32-bytes",
+    sampling_size: Annotated[
+        int | None, typer.Option(help="Betweenness source sample. Default: every passage (exact).")
+    ] = None,
+    expect: Annotated[int | None, typer.Option(help="Expected number of CITES edges.")] = 14134,
+    wait: Annotated[float, typer.Option(help="Seconds to wait for the CITES index.")] = 180,
+    check_only: Annotated[
+        bool, typer.Option(help="Only rerun the algo.degree check for an existing snapshot.")
+    ] = False,
+):
+    """Keystone (PageRank) and bridge (betweenness) rules on a scratch HydraDB node.
+
+    Reads current citations from the main node and writes them only to the scratch node.
+    """
+    from neo4j import GraphDatabase
+
+    from niyam.graph import centrality
+
+    settings = get_settings()
+    if scratch_uri.rstrip("/") == settings.hydradb_uri.rstrip("/"):
+        raise typer.BadParameter("The scratch URI is the main node. Use a separate node.")
+    steps = centrality.Steps()
+    passages = load_corpus(settings.corpus_dir)
+    driver = GraphDatabase.driver(scratch_uri, auth=("neo4j", scratch_token))
+    try:
+        scratch = centrality.Scratch(driver)
+        if check_only:
+            snapshot = json.loads(out.read_text(encoding="utf-8"))
+            ranking = _source_ranking(steps, settings)
+            check = steps.run(
+                "algo_degree_check",
+                lambda: centrality.check_degree(scratch, passages, ranking["rules"]),
+            )
+            if check is not None:
+                snapshot["degree_check"] = {**check, "ranking": _describe(ranking)}
+            if snapshot.get("source_bookmark") is None and ranking["bookmark"]:
+                snapshot["source_bookmark"] = snapshot["source"]["bookmark"] = ranking["bookmark"]
+                snapshot["source"]["bookmark_from"] = (
+                    _describe(ranking)["source"] + " most-cited read"
+                )
+            snapshot["checks_ms"] = steps.timings_ms
+            snapshot["check_errors"] = steps.errors
+        else:
+            snapshot = _centrality_run(
+                steps, settings, passages, scratch, sampling_size, wait, driver
+            )
+            snapshot["scratch"]["expected_edges"] = expect
+    finally:
+        driver.close()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
+    scratch_info = snapshot["scratch"]
+    typer.echo(
+        f"CITES edges {scratch_info['edges_after']} (before {scratch_info['edges_before']}, "
+        f"new {scratch_info['new_edges']}, expected {expect})"
+    )
+    if check := snapshot.get("degree_check"):
+        typer.echo(
+            f"algo.degree equals the most-cited aggregate for {check['equal']}/{check['compared']}"
+            f" ({check['ranking']['source']})"
+        )
+    for name, ms in snapshot["timings_ms"].items():
+        typer.echo(f"{name:<24}{ms:>10.1f} ms  {snapshot['errors'].get(name, 'ok')}")
+    for name, ms in snapshot.get("checks_ms", {}).items():
+        typer.echo(f"check {name:<18}{ms:>10.1f} ms  {snapshot['check_errors'].get(name, 'ok')}")
+    typer.echo(f"Saved {out}")
+    if steps.errors or (expect is not None and scratch_info["edges_after"] != expect):
+        raise typer.Exit(1)
+
+
+def _source_ranking(steps, settings) -> dict:
+    """The most-cited ranking from the main node, or analytics.py's cache if it is down."""
+    from niyam.graph import analytics, centrality
+    from niyam.graph.backend import capture_reads
+    from niyam.graph.hydra import BATCH_TIMEOUT, open_backend
+
+    def live():
+        with closing(open_backend()) as backend, capture_reads() as stamp:
+            rows = backend.query(analytics.RANKING, timeout=BATCH_TIMEOUT)
+        rules = [{"pid": r["sid"].removeprefix("passage:"), "citations": r["n"]} for r in rows]
+        return {"bookmark": stamp.bookmark, "rules": rules, "from": "live"}
+
+    ranking = steps.run("read_source_ranking", live)
+    if ranking is None:
+        ranking = centrality.cached_ranking(settings) or {"bookmark": None, "rules": []}
+    return ranking
+
+
+def _describe(ranking: dict) -> dict:
+    source = "live" if ranking.get("from") == "live" else "analytics cache"
+    return {"source": source, "bookmark": ranking.get("bookmark"), "file": ranking.get("from")}
+
+
+def _centrality_run(steps, settings, passages, scratch, sampling_size, wait, driver):
+    from niyam.graph import centrality
+    from niyam.graph.hydra import stream_citations
+
+    pairs = steps.run(
+        "read_source_citations",
+        lambda: [(e.from_pid, e.to_pid) for e in stream_citations(settings)],
+    )
+    if pairs is None:
+        typer.echo(f"Reading citations failed: {steps.errors['read_source_citations']}", err=True)
+        raise typer.Exit(1)
+    ranking = _source_ranking(steps, settings)
+    source = {
+        "uri": settings.hydradb_uri,
+        "relation": "REFERS_TO",
+        "citations_read": len(pairs),
+        "distinct_pairs": len(set(pairs)),
+        "bookmark": ranking["bookmark"],
+        "bookmark_from": _describe(ranking)["source"] + " most-cited read",
+    }
+    snapshot = centrality.compute(
+        scratch,
+        passages,
+        pairs,
+        source=source,
+        ranking=ranking["rules"],
+        sampling_size=sampling_size,
+        wait=wait,
+        steps=steps,
+        hydradb_version=driver.get_server_info().agent,
+    )
+    if snapshot["degree_check"] is not None:
+        snapshot["degree_check"]["ranking"] = _describe(ranking)
+    return snapshot
