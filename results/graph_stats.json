@@ -12,5 +12,44 @@
   },
   "mentions": 10793,
   "resolved": 9818,
-  "share_resolved": 0.9096636708978041
+  "share_resolved": 0.9096636708978041,
+  "readiness": {
+    "checked_at": "2026-12-14T18:41:51+00:00",
+    "ready": true,
+    "reachable": true,
+    "error": null,
+    "store": "HydraDBStore",
+    "namespace": "niyam-regulations",
+    "has_schema": true,
+    "counts": {
+      "entities": 13117,
+      "relations": 28391,
+      "preferences": 0,
+      "decisions": 0,
+      "sources": 0,
+      "entity_types": {
+        "Document": 40,
+        "Passage": 13015,
+        "Term": 62
+      },
+      "relation_types": {
+        "DEFINES": 63,
+        "PART_OF": 13015,
+        "REFERS_TO": 14134,
+        "USES_TERM": 1179
+      }
+    },
+    "lint": {
+      "unsupported_fact": 14257
+    },
+    "lint_samples": {
+      "unsupported_fact": [
+        "relation:0002be42cc93ab13dbb795b5",
+        "relation:00052fb97c90ee1b150523a6",
+        "relation:0007ad63f4fb192f2b088663",
+        "relation:000b9889b68a2e552729da9f",
+        "relation:000e9a8311eecd467472df5f"
+      ]
+    }
+  }
 }

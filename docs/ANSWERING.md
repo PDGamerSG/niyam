@@ -52,7 +52,7 @@ Wording, order and length do not matter, and extra statements are not penalised 
 
 The whole judge prompt is the constant `JUDGE_PROMPT`. `JUDGE_PROMPT_HASH` (12 hex characters) identifies it in reports. Judge model `claude-sonnet-5-5` (`NIYAM_JUDGE_MODEL`), at most 400 output tokens, effort `medium`, thinking off.
 
-The reference answers are synthetic and were validated by the benchmark authors' pipeline, not written by lawyers.
+The reference answers are synthetic, not written by lawyers. The benchmark's judge marks each test answer as supported by its two passages.
 
 ## Backends
 

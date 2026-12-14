@@ -58,7 +58,27 @@ The citation walk is built for questions that depend on a cross-reference. On ge
 
 So the walk should be applied when a question needs it, not always. Deciding that per question is the first item in [docs/ROADMAP.md](docs/ROADMAP.md).
 
-**Answer accuracy, cost and latency per question.** `make eval` also answers every question with `claude-haiku-5-5` and grades it against the reference answer with `claude-sonnet-5-5`, recording tokens, cost and latency per question. That run is not complete yet for all five pipelines, so no answer-accuracy comparison is claimed here.
+### Answer accuracy, cost and latency
+
+Every question was then answered by `claude-haiku-5-5` from the 10 retrieved passages, with one prompt for all pipelines, and graded against the benchmark's reference answer by `claude-sonnet-5-5`. The judge sees neither the pipeline nor the passages.
+
+| Pipeline | Answer accuracy | 95% interval |
+|---|---:|---|
+| Vector RAG | 69.9% | 65.7 to 73.9 |
+| BM25 | 73.3% | 69.3 to 76.9 |
+| Hybrid | 75.7% | 71.9 to 79.3 |
+| **Graph** | **88.8%** | 86.1 to 91.4 |
+| **Graph with hybrid seeds** | **88.6%** | 85.7 to 91.2 |
+
+Against vector RAG, the graph pipeline answers 114 questions correctly that vector RAG gets wrong, and loses 19. With the same seeds, the walk adds 15.5 points over BM25 (98 won, 20 lost) and 12.9 points over hybrid (88 won, 23 lost).
+
+| Per question, measured through the Anthropic API (hybrid pipeline, 502 questions) | |
+|---|---:|
+| Answer cost | $0.00067 |
+| Total latency, median | 4.0 s |
+| Total latency, 95th percentile | 6.6 s |
+
+Every pipeline sends the same number of passages in the same prompt, so cost per question is the same to within a few percent. The graph walk adds 25 ms of retrieval at the median and no model call. The accuracy run itself went through a command-line model backend whose per-call overhead makes its cost and latency columns unrepresentative; [docs/BENCHMARK.md](docs/BENCHMARK.md) explains which number came from where.
 
 ## Run it
 
