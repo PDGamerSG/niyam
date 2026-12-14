@@ -102,3 +102,23 @@ Reproduced on SelfGraph 0.3.0 and HydraDB 0.5.0. Candidates for reports or patch
 | SelfGraph | `check_citations` reports a sentence opener such as "Under" or "However" as unsupported. Reported as [selfgraph#1608](https://github.com/hydra-db/selfgraph/issues/1608) |
 | HydraDB | A relationship property map on a variable-length pattern returns no rows, without an error. Reported as [hydradb#449](https://github.com/hydra-db/hydradb/issues/449) |
 | HydraDB | `EXPLAIN` over Bolt runs the query and returns its rows. Already reported upstream as [hydradb#348](https://github.com/hydra-db/hydradb/issues/348) |
+
+## What HydraDB 0.5.0 does not have
+
+Checked on the local node with read-only probes or in the HydraDB source, 15 Dec 2026, so that nothing here is claimed for it.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| Vector index (`db.index.vector.*`) | Not available | probe: "cannot authorize an unsupported Cypher clause". Niyam's vector search runs in the API process |
+| Full-text index (`db.index.fulltext.*`) | Not available | probe: same error. Niyam's keyword search runs in the API process |
+| `SHOW INDEXES`, `db.labels()`, `dbms.procedures()` | Not available | probe: parse errors or unsupported clause |
+| `CONTAINS`, `ENDS WITH` in `WHERE` | Not available | probe; `STARTS WITH` works |
+| `min`, `max`, arithmetic in `RETURN` | Not available | probe: "RETURN currently supports <binding>.<property> or count(*)" |
+| Community detection, similarity, personalised PageRank | Not available | source: only PageRank and betweenness; `sourceNodes` refused |
+| Reading at an old sequence (time travel) | Not available | source: `read_epoch` is refused; bookmarks give causal reads only |
+| Change feed | Not found | no route or procedure in the source |
+| Explicit transactions | Not available | probe: "explicit transactions are not supported; use auto-commit RUN queries" |
+
+Dated reads in Niyam ("the rule as of a date", "as the firm knew it") come from SelfGraph's effective time and knowledge time, not from HydraDB.
+
+SelfGraph 0.3.0's `check_answerable` did not finish within 120 seconds for one question on the HydraDB namespace (it reads every entity and relation), so `/ask` uses a deterministic corpus coverage note instead. SelfGraph `search` took 11.7 seconds on the same namespace.
