@@ -62,9 +62,10 @@ All gold passages in the top 10, on three RegNLP test sets over the same 13,015 
 | Graph with hybrid seeds | **97.4%** | 65.2% | 18.1% |
 | **Graph, adaptive walk** | **95.4%** | **68.3%** | **23.7%** |
 | **Graph with hybrid seeds, adaptive walk** | **96.2%** | 70.5% | **25.7%** |
+| **Graph with hybrid seeds, adaptive walk with vector input** | **96.6%** | 70.9% | **25.7%** |
 
 - With keyword seeds, the adaptive walk keeps the citation win within one point and matches BM25 on the general sets.
-- With hybrid seeds, it keeps the citation win but is 0.5 points below hybrid on ObliQA (p = 0.017). It reads keyword scores only, so it undervalues results that the vector side found. Not fixed yet.
+- With hybrid seeds, it keeps the citation win but is 0.5 points below hybrid on ObliQA (p = 0.017), because it reads keyword scores only. A variant that also reads the question's vector similarity (`graph_hybrid_adaptive_vec`, fitted on dev) closes most of that gap: 0.14 points below hybrid, not significant (p = 0.52), and 14 questions won to 3 lost against the keyword-only version (p = 0.013).
 - The settings were fitted on the development splits. The test sets were run once, afterwards.
 - It makes the same two HydraDB reads as the plain walk and adds about one millisecond.
 
@@ -122,8 +123,14 @@ make eval       # downloads the data, starts HydraDB, builds the graph, reruns e
 | The rule as the firm knew it on a past date | `GET /passages/{pid}/replay` | SelfGraph effective time and knowledge time |
 | A check on every answer: unsupported sentences and invented figures | `citation_check` in `/ask` | SelfGraph `check_citations` plus a strict figure check |
 | Which graph state produced this answer | `graph_bookmark` in `/ask` | HydraDB bookmarks and consistency modes |
+| Every HydraDB read behind an answer, with its time, rows and bookmark | `graph_reads` and `request_id` in `/ask` | Bolt transaction metadata `hydradb.correlation_id` and `hydradb.caller.step` |
+| A warning when the question names something the corpus does not contain | `coverage` in `/ask` | the corpus vocabulary, no threshold |
+| Which citations the adaptive walk kept or dropped, and why | `walk` in `/ask` | the walk's scorer over HydraDB citation reads |
+| A change impact report: dependents, obligations to re-check, changes, as JSON or a Markdown memo | `GET /passages/{pid}/impact-report` | HydraDB `algo.SSpaths`, SelfGraph obligations, reviews and `diff` |
+| An audit memo of an answer, with each citation's review status | "Export audit memo" in the web app | `/ask` plus `GET /citations/{from}/{to}` |
 | Ask and read in Hindi, Tamil, Bengali and other Indian languages | `language` in `/ask` | Sarvam |
 | The regulation graph as a tool for an agent | `make mcp` | SelfGraph MCP server, read-only |
+| The same tools over HTTP, with a bearer token | `make mcp-http` | SelfGraph MCP streamable HTTP transport |
 | The citation graph as a file | `niyam graph export` | HydraDB HTTP NDJSON streaming |
 | Health of the graph and the database | `GET /health`, `niyam trust readiness` | HydraDB `/readyz` and `/metrics`, SelfGraph readiness lint |
 
@@ -136,7 +143,7 @@ make web        # build web/ once; `make api` then serves it at http://localhost
 make web-dev    # or: hot reload on http://localhost:5180, next to `make api`
 ```
 
-The web app asks questions and shows the answer beside the rules it cites, with the citation that joins them. It also opens any rule with what it cites and what cites it, lists amendments, and shows the benchmark. The home page draws the whole corpus: 13,015 passages and 14,134 citations. The app calls the API under `/api`. With the API stopped, the recorded test-set answers still open. `make web-data` rebuilds its data files (graph, benchmark, examples) from `data/` and `results/`.
+The web app asks questions and shows the answer beside the rules it cites, with the citation that joins them. Each answer shows the HydraDB reads behind it, the walk's decisions, the answer check and an audit memo export; each rule page offers a change impact report. It also opens any rule with what it cites and what cites it, lists amendments, and shows the benchmark. The home page draws the whole corpus: 13,015 passages and 14,134 citations. The app calls the API under `/api`. With the API stopped, the recorded test-set answers still open. `make web-data` rebuilds its data files (graph, benchmark, examples) from `data/` and `results/`.
 
 ## How it works
 
