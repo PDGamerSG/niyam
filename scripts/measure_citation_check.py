@@ -140,6 +140,16 @@ def _level(check) -> str:
     return getattr(check, "level", "pass" if check.ok else "fail")
 
 
+def _other_question(records: list[tuple[str, dict, Retrieval]], index: int) -> Retrieval:
+    """The retrieval of a record half the list away that answers a different question."""
+    item = records[index][1]["item_id"]
+    for step in range(len(records)):
+        _, record, retrieval = records[(index + len(records) // 2 + step) % len(records)]
+        if record["item_id"] != item:
+            return retrieval
+    return Retrieval(question="", retriever="none", passages=[])
+
+
 def measure(check, records: list[tuple[str, dict, Retrieval]], examples: int = 0) -> dict:
     """Counts for one version of the check over (retriever, record, retrieval) rows."""
     by_retriever: dict[str, Counter] = {}
@@ -159,7 +169,7 @@ def measure(check, records: list[tuple[str, dict, Retrieval]], examples: int = 0
                 shown.append((name, answer, found))
         # The same answer against the passages of another question: every tag now
         # points at a passage that does not back it.
-        other = records[(index + len(records) // 2) % len(records)][2]
+        other = _other_question(records, index)
         row["unrelated"] += 1
         row["unrelated_caught"] += not check(answer, other).ok
         change = break_one_figure(answer, retrieval)
