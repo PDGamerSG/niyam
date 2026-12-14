@@ -27,8 +27,10 @@ def pending(backend: HydraBackend, facts: Facts) -> Facts:
     """Skip matching facts, including batches committed before an interruption."""
     nodes = {e["id"]: e for e in facts.entities}
     edges = {(e["from_entity"], e["type"], e["to_entity"]): e for e in facts.relations}
-    for row in backend.query(
-        "MATCH (n:Entity) WHERE NOT n.ns <> $ns RETURN n.sid AS sid, n.doc AS doc"
+    entities = backend.entity_index()
+    for row in backend.scan(
+        entities,
+        "MATCH (n:Entity) WHERE n.id IN $ids AND NOT n.ns <> $ns RETURN n.sid AS sid, n.doc AS doc",
     ):
         expected = nodes.get(row["sid"])
         if not expected:
@@ -38,9 +40,11 @@ def pending(backend: HydraBackend, facts: Facts) -> Facts:
             stored["properties_json"]
         ) == expected.get("properties", {}):
             del nodes[row["sid"]]
-    for row in backend.query(
-        "MATCH (a:Entity)-[r:RELATES]->() WHERE NOT r.ns <> $ns AND NOT r.is_current <> true "
-        "RETURN r.fa AS src, r.etype AS kind, r.tb AS dst, r.doc AS doc"
+    for row in backend.scan(
+        entities,
+        "MATCH (a:Entity)-[r:RELATES]->() WHERE a.id IN $ids "
+        "AND NOT r.ns <> $ns AND NOT r.is_current <> true "
+        "RETURN r.fa AS src, r.etype AS kind, r.tb AS dst, r.doc AS doc",
     ):
         key = row["src"], row["kind"], row["dst"]
         if key not in edges:

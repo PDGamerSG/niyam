@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from collections.abc import Sequence
 
 from neo4j import Driver, GraphDatabase
@@ -31,17 +32,27 @@ class HydraBackend:
                 f"HydraDB query failed. Check 'make hydradb' and NIYAM_HYDRADB_URI/token. {exc}"
             ) from exc
 
-    def counts(self):
-        nodes = self.query(
-            "MATCH (a:Entity) WHERE NOT a.ns <> $ns RETURN a.type AS kind, count(*) AS n"
+    def entity_index(self):
+        return self.query(
+            "MATCH (a:Entity) WHERE NOT a.ns <> $ns RETURN a.id AS iid, a.type AS kind"
         )
-        edges = self.query(
-            "MATCH (a:Entity)-[r:RELATES]->() WHERE NOT r.ns <> $ns AND NOT r.is_current <> true "
-            "RETURN r.etype AS kind, count(*) AS n"
+
+    def scan(self, entities, query):
+        """Bound server memory while reading properties or counting outgoing edges."""
+        for start in range(0, len(entities), 256):
+            ids = [row["iid"] for row in entities[start : start + 256]]
+            yield from self.query(query, ids=ids)
+
+    def counts(self):
+        nodes = self.entity_index()
+        edges = self.scan(
+            nodes,
+            "MATCH (a:Entity)-[r:RELATES]->() WHERE a.id IN $ids "
+            "AND NOT r.ns <> $ns AND NOT r.is_current <> true RETURN r.etype AS kind",
         )
         return {
-            "nodes": {row["kind"]: row["n"] for row in nodes},
-            "edges": {row["kind"]: row["n"] for row in edges},
+            "nodes": dict(Counter(row["kind"] for row in nodes)),
+            "edges": dict(Counter(row["kind"] for row in edges)),
         }
 
     def _edges(self, pids: Sequence[str], relations: Sequence[str], incoming: bool):

@@ -114,7 +114,7 @@ def test_repeat_build_skips_matching_rows_and_resumes_incomplete_batches():
         }
     ]
     backend = MagicMock()
-    backend.query.side_effect = [nodes, edges, nodes, [], nodes[:1], []]
+    backend.scan.side_effect = [nodes, edges, nodes, [], nodes[:1], []]
     matched = pending(backend, facts)
     assert not matched.entities and not matched.relations
     interrupted = pending(backend, facts)
