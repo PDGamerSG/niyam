@@ -91,7 +91,10 @@ curl -s localhost:8080/ask -H 'content-type: application/json' \
   "degraded": false,
   "degraded_reasons": [],
   "usage": {"input_tokens": 100, "output_tokens": 20, "cost_usd": 0.001, "latency_ms": 0.0, "calls": 1},
-  "latency_ms": 0.1
+  "latency_ms": 0.1,
+  "request_id": "0be77509837a4e25b7fb09732d1749a5",
+  "graph_reads": [],
+  "coverage": {"missing_terms": [], "note": ""}
 }
 ```
 
@@ -118,6 +121,49 @@ from), `direction` and `citation` (the citing words on the edge).
 
 Each cited passage has a `tag`: the answer cites it as `[P<tag>]`, its rank in the
 retrieval.
+
+`request_id` is one id per request (32 hex characters). Every Bolt read made for
+the request carries it as `hydradb.correlation_id` in its transaction metadata.
+
+`graph_reads` lists every HydraDB read made for the answer, in the order it ran:
+
+| Field | Meaning |
+|---|---|
+| `label` | what the read was for, in plain words |
+| `kind` | `cypher`, `algo.MSpaths`, `algo.SPpaths` or `algo.SSpaths` |
+| `ms` | time to run the read and fetch its rows, in milliseconds |
+| `rows` | rows or paths the node returned, before Niyam drops non-citation steps |
+| `consistency` | `causal` or `strong` |
+| `bookmark` | the read's bookmark |
+| `correlation_id` | the same value as `request_id` |
+
+A live `graph_adaptive` question against the local node made these four reads
+(bookmark `sgk:1:...:136`, shortened):
+
+```json
+[
+  {"label": "citation edges from the search results, outgoing", "kind": "cypher", "ms": 16.368, "rows": 35, "consistency": "causal", "bookmark": "sgk:1:...:136", "correlation_id": "0be77509837a4e25b7fb09732d1749a5"},
+  {"label": "citation edges into the search results, incoming", "kind": "cypher", "ms": 11.036, "rows": 40, "consistency": "causal", "bookmark": "sgk:1:...:136", "correlation_id": "0be77509837a4e25b7fb09732d1749a5"},
+  {"label": "links among cited rules", "kind": "cypher", "ms": 7.986, "rows": 10, "consistency": "causal", "bookmark": "sgk:1:...:136", "correlation_id": "0be77509837a4e25b7fb09732d1749a5"},
+  {"label": "multi-hop connections among cited rules (algo.MSpaths)", "kind": "algo.MSpaths", "ms": 16.11, "rows": 4, "consistency": "causal", "bookmark": "sgk:1:...:136", "correlation_id": "0be77509837a4e25b7fb09732d1749a5"}
+]
+```
+
+The first two come from the citation walk of the graph retrievers. The last two
+run after the answer, whenever it cites two or more passages, so `bm25`,
+`vector` and `hybrid` answers can list them too. The list is empty when no read
+ran or every read failed: a failed read is not listed. The readiness probe made
+when a backend is first opened is not listed.
+
+`coverage` names the question's words that occur in no passage of the corpus.
+Words come from the BM25 tokenizer, and common words are dropped with the answer
+check's stopword list. A word is in the corpus or it is not, so there is no
+threshold. A translated question is checked in English. `note` is empty when
+nothing is missing, else for example:
+
+```json
+{"missing_terms": ["GST", "Mumbai"], "note": "Not found anywhere in the ADGM corpus: GST, Mumbai. The answer cannot rely on the corpus for these."}
+```
 
 ## Passages and citations
 
