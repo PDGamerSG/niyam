@@ -102,4 +102,3 @@ Reproduced on SelfGraph 0.3.0 and HydraDB 0.5.0. Candidates for reports or patch
 | SelfGraph | `check_citations` reports a capitalised sentence opener such as "Under" as unsupported |
 | HydraDB | A relationship property map on a variable-length pattern returns no rows, without an error |
 | HydraDB | `EXPLAIN` over Bolt runs the query and returns its rows |
-| HydraDB | An inbound variable-length pattern returns outbound reach |
