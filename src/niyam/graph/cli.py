@@ -9,7 +9,6 @@ import time
 from contextlib import closing, contextmanager
 
 import typer
-from click import ClickException
 
 from niyam.config import get_settings
 from niyam.data import load_corpus, load_items
@@ -25,7 +24,8 @@ def _backend():
         with closing(open_backend()) as backend:
             yield backend
     except RuntimeError as exc:
-        raise ClickException(str(exc)) from exc
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
 
 
 @app.command()
@@ -42,7 +42,8 @@ def wait(timeout: float = 60):
             return
         except RuntimeError as exc:
             if time.monotonic() >= end:
-                raise ClickException(str(exc)) from exc
+                typer.echo(str(exc), err=True)
+                raise typer.Exit(1) from exc
             time.sleep(min(0.5, max(0, end - time.monotonic())))
 
 
@@ -59,7 +60,8 @@ def build(rebuild: bool = False, limit: int | None = None):
     try:
         asyncio.run(load(settings, load_corpus(settings.corpus_dir)[:limit], rebuild))
     except (StoreError, RuntimeError) as exc:
-        raise ClickException(f"Graph build failed. Check 'make hydradb'. {exc}") from exc
+        typer.echo(f"Graph build failed. Check 'make hydradb'. {exc}", err=True)
+        raise typer.Exit(1) from exc
 
 
 @app.command()
