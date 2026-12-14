@@ -1,11 +1,12 @@
 import * as React from "react"
 import { Link } from "react-router"
-import { ShieldCheckIcon } from "lucide-react"
+import { DownloadIcon, ShieldCheckIcon } from "lucide-react"
 
 import { api, passageRef, type CitationRecord, type Obligation, type QueueItem } from "@/lib/api"
-import { DOCUMENTS, evidenceQuote, ruleLabel } from "@/lib/rules"
+import { DOCUMENTS, evidenceQuote, ruleLabel, ruleNumber } from "@/lib/rules"
 import { useResource } from "@/lib/use-resource"
 import { cn } from "@/lib/utils"
+import { StaleBadge, VERDICT_LABEL, VerdictBadge } from "@/components/applicability"
 import { CitationLinkDialog, StatusBadge, type LinkEnd } from "@/components/citation-link"
 import { Marked } from "@/components/rule-text"
 import { SiteFooter, SiteHeader } from "@/components/site-chrome"
@@ -20,6 +21,9 @@ import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export function ReviewPage() {
+  // The applicability tab appears once the API has the register route.
+  const probe = useResource("appl-probe", () => api.applicabilityRegister({}))
+  const hasRegister = Boolean(probe.data) || (probe.error ? probe.error.status !== 404 || Boolean(probe.error.dependency) : false)
   return (
     <>
       <SiteHeader />
@@ -35,6 +39,7 @@ export function ReviewPage() {
           <TabsList>
             <TabsTrigger value="links">Uncertain links</TabsTrigger>
             <TabsTrigger value="duties">Obligations register</TabsTrigger>
+            {hasRegister && <TabsTrigger value="applies">Applicability</TabsTrigger>}
           </TabsList>
           <TabsContent value="links" className="pt-6">
             <LinkQueue />
@@ -42,6 +47,11 @@ export function ReviewPage() {
           <TabsContent value="duties" className="pt-6">
             <Register />
           </TabsContent>
+          {hasRegister && (
+            <TabsContent value="applies" className="pt-6">
+              <ApplicabilityRegisterView />
+            </TabsContent>
+          )}
         </Tabs>
       </main>
       <SiteFooter />
@@ -278,6 +288,161 @@ function Register() {
               </div>
             </li>
           ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+
+const VERDICTS = [
+  { id: "any", label: "Every verdict" },
+  { id: "applies", label: VERDICT_LABEL.applies },
+  { id: "partly", label: VERDICT_LABEL.partly },
+  { id: "does_not_apply", label: VERDICT_LABEL.does_not_apply },
+]
+
+function ApplicabilityRegisterView() {
+  const [verdict, setVerdict] = React.useState("any")
+  const [reviewerInput, setReviewerInput] = React.useState("")
+  const [reviewer, setReviewer] = React.useState("")
+  const [document, setDocument] = React.useState("any")
+  const reg = useResource(
+    `appl-reg:${verdict}:${reviewer}:${document}`,
+    () =>
+      api.applicabilityRegister({
+        verdict: verdict === "any" ? undefined : verdict,
+        reviewer: reviewer || undefined,
+        document: document === "any" ? undefined : document,
+      }),
+    { keepPrevious: true }
+  )
+  const counts = reg.data?.counts
+  const stats: { label: string; value: number | undefined; tone?: string }[] = [
+    { label: VERDICT_LABEL.applies, value: counts?.applies },
+    { label: VERDICT_LABEL.partly, value: counts?.partly },
+    { label: VERDICT_LABEL.does_not_apply, value: counts?.does_not_apply },
+    { label: "Rule changed since", value: counts?.stale, tone: "text-thread-ink dark:text-thread" },
+  ]
+  return (
+    <div className="flex flex-col gap-5">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="rounded-[12px] border border-border bg-card px-4 py-3">
+            <dt className="text-[0.8rem] text-muted-foreground">{s.label}</dt>
+            <dd className={cn("figure text-[1.6rem] font-semibold tracking-[-0.02em]", s.tone)}>
+              {s.value == null ? "–" : s.value.toLocaleString("en")}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-col gap-1.5 text-[0.84rem]">
+          <span className="text-muted-foreground">Verdict</span>
+          <Select value={verdict} onValueChange={(v) => v && setVerdict(v)}>
+            <SelectTrigger className="h-9 w-44" aria-label="Verdict">
+              <SelectValue>{(v: string) => VERDICTS.find((x) => x.id === v)?.label ?? v}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {VERDICTS.map((v) => (
+                  <SelectItem key={v.id} value={v.id}>
+                    {v.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+        <form
+          className="flex flex-col gap-1.5 text-[0.84rem]"
+          onSubmit={(e) => {
+            e.preventDefault()
+            setReviewer(reviewerInput.trim())
+          }}
+        >
+          <label htmlFor="reg-reviewer" className="text-muted-foreground">
+            Reviewer
+          </label>
+          <Input
+            id="reg-reviewer"
+            value={reviewerInput}
+            onChange={(e) => setReviewerInput(e.target.value)}
+            onBlur={() => setReviewer(reviewerInput.trim())}
+            placeholder="Any reviewer"
+            className="h-9 w-44"
+          />
+        </form>
+        <div className="flex flex-col gap-1.5 text-[0.84rem]">
+          <span className="text-muted-foreground">Rulebook</span>
+          <Select value={document} onValueChange={(v) => v && setDocument(v)}>
+            <SelectTrigger className="h-9 w-56" aria-label="Rulebook">
+              <SelectValue>
+                {(v: string) => (v === "any" ? "Every rulebook" : DOCUMENTS.find((d) => d.short === v || String(d.id) === v)?.name ?? v)}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="any">Every rulebook</SelectItem>
+                {DOCUMENTS.filter((d) => d.short && !d.short.startsWith("Doc ")).map((d) => (
+                  <SelectItem key={d.id} value={d.short}>
+                    {d.name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="ml-auto flex gap-2">
+          <Button variant="outline" size="sm" nativeButton={false} render={<a href={api.applicabilityExportUrl("csv")} download />}>
+            <DownloadIcon data-icon="inline-start" />
+            CSV
+          </Button>
+          <Button variant="outline" size="sm" nativeButton={false} render={<a href={api.applicabilityExportUrl("markdown")} download />}>
+            <DownloadIcon data-icon="inline-start" />
+            Markdown
+          </Button>
+        </div>
+      </div>
+
+      {reg.error && !reg.data ? (
+        <Unavailable error={reg.error} what="the applicability register" />
+      ) : !reg.data ? (
+        <Skeleton className="h-32 w-full rounded-[14px]" />
+      ) : reg.data.items.length === 0 ? (
+        <Empty className="border border-dashed py-14">
+          <EmptyHeader>
+            <EmptyTitle>No assessment matches</EmptyTitle>
+            <EmptyDescription>
+              Open a rule and answer "Applies to us?" to start the register. Each call keeps who made
+              it, why, and whether the rule changed afterwards.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <ul className={cn("flex flex-col divide-y divide-border rounded-[14px] border border-border bg-card", reg.loading && "opacity-60")}>
+          {reg.data.items.map((a) => {
+            const doc = DOCUMENTS.find((d) => d.short === a.document || d.name === a.document)
+            return (
+              <li key={a.id} className="grid gap-2 p-5 md:grid-cols-[13rem_minmax(0,1fr)_auto]">
+                <Link to={`/rule/${a.pid}`} className="font-semibold hover:underline">
+                  {(doc?.short || a.document) + " " + ruleNumber(a.passage_id)}
+                </Link>
+                <div className="flex min-w-0 flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <VerdictBadge verdict={a.verdict} />
+                    {a.stale && <StaleBadge />}
+                  </div>
+                  <p className="line-clamp-2 text-[0.88rem] text-muted-foreground">{a.rationale}</p>
+                </div>
+                <span className="text-[0.8rem] text-muted-foreground md:text-right">
+                  {a.reviewer}
+                  <br />
+                  {a.made_at.slice(0, 10)}
+                </span>
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>

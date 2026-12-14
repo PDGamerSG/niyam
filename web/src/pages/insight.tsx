@@ -34,7 +34,7 @@ const MEASURES: { id: CentralityMeasure; label: string; title: string; body: str
 ]
 
 function documentId(document: string): number | null {
-  const n = Number(document)
+  const n = Number(/^(?:Document\s+)?(\d+)$/i.exec(document.trim())?.[1])
   if (Number.isInteger(n) && n > 0) return n
   const d = DOCUMENTS.find((x) => x.short === document || x.name === document)
   return d?.id ?? null
@@ -183,8 +183,12 @@ function Ranking({ data, measure, loading }: { data: Centrality; measure: Centra
   )
 }
 
+const ALGO_TIMINGS = ["gds_pagerank", "gds_betweenness", "algo_degree", "gds_project"]
+
 function Provenance({ data }: { data: Centrality }) {
   const timings = Object.entries(data.timings_ms ?? {})
+  const algo = timings.filter(([k]) => ALGO_TIMINGS.includes(k))
+  const shown = algo.length ? algo : timings.slice(0, 3)
   const versions = [data.hydradb_version && `HydraDB ${data.hydradb_version}`, data.gds_version && `GDS ${data.gds_version}`]
     .filter(Boolean)
     .join(", ")
@@ -192,25 +196,36 @@ function Provenance({ data }: { data: Centrality }) {
     <div className="flex flex-col gap-1.5 rounded-[14px] border border-border bg-card p-4 text-[0.84rem] text-muted-foreground">
       <p>
         Computed by HydraDB <code className="font-mono text-foreground">gds.pageRank</code> and{" "}
-        <code className="font-mono text-foreground">gds.betweenness</code> on the citation edges only
-        {versions && <> ({versions})</>}
-        {data.method && <>, {data.method}</>}.
+        <code className="font-mono text-foreground">gds.betweenness</code> over the citation edges only, on{" "}
+        {data.computed_at.replace("T", " ").slice(0, 16)} UTC.
       </p>
-      {timings.length > 0 && (
-        <p className="figure">
-          {timings.map(([k, v]) => `${k.replace(/_/g, " ")} ${formatMs(v)}`).join(", ")}.
-        </p>
+      {shown.length > 0 && (
+        <p className="figure">{shown.map(([k, v]) => `${k.replace(/_/g, " ")} ${formatMs(v)}`).join(", ")}.</p>
       )}
-      <p>
-        Computed {data.computed_at.replace("T", " ").slice(0, 16)}
-        {data.source_bookmark && (
-          <>
-            {" "}
-            from graph state <code className="font-mono break-all text-foreground">{data.source_bookmark}</code>
-          </>
-        )}
-        .
-      </p>
+      {(versions || data.method || data.source_bookmark || timings.length > shown.length) && (
+        <details className="group">
+          <summary className="cursor-pointer text-[0.82rem] font-medium text-primary hover:underline">How it was computed</summary>
+          <div className="mt-2 flex flex-col gap-2">
+            {versions && <p>{versions}</p>}
+            {data.method && <p className="leading-relaxed">{data.method}</p>}
+            {data.source_bookmark && (
+              <p>
+                Source graph state <code className="font-mono break-all text-foreground">{data.source_bookmark}</code>
+              </p>
+            )}
+            {timings.length > 0 && (
+              <dl className="figure grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5">
+                {timings.map(([k, v]) => (
+                  <React.Fragment key={k}>
+                    <dt>{k.replace(/_/g, " ")}</dt>
+                    <dd className="text-right">{formatMs(v)}</dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+            )}
+          </div>
+        </details>
+      )}
     </div>
   )
 }
