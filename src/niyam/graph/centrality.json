@@ -1,6 +1,6 @@
 {
   "method": "Current REFERS_TO pairs between passages, read from the main HydraDB node, written to a scratch HydraDB node as (:Passage)-[:CITES]->(:Passage). In-degree from algo.degree; PageRank (damping 0.85, up to 100 iterations) and betweenness from gds.pageRank.stream and gds.betweenness.stream on a gds.graph.project of Passage/CITES, with 13015 of 13015 passages as betweenness sources. Structure only: no weights.",
-  "computed_at": "2026-12-14T21:15:58+00:00",
+  "computed_at": "2026-12-14T21:23:41+00:00",
   "hydradb_version": "Neo4j/5.26.0 compatible - SlateDBGraph/0.5.0",
   "gds_version": "2.13.0",
   "source": {
@@ -9,24 +9,24 @@
     "citations_read": 14134,
     "distinct_pairs": 14134,
     "bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:136",
-    "bookmark_from": "analytics cache most-cited read"
+    "bookmark_from": "live most-cited read"
   },
   "source_bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:136",
-  "scratch_bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:55",
+  "scratch_bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:31",
   "scratch": {
     "citation_pairs": 14134,
     "passages": 13015,
-    "edges_before": 14134,
+    "edges_before": 0,
     "edges_after": 14134,
-    "new_edges": 0,
+    "new_edges": 14134,
     "passage_nodes": 13015,
-    "write_bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:53",
+    "write_bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:29",
     "projection": {
       "graphName": "niyam_cites",
       "nodeCount": 13015,
       "relationshipCount": 14134,
-      "projectMillis": 62,
-      "attempts": 1
+      "projectMillis": 48,
+      "attempts": 17
     },
     "betweenness_sampling_size": 13015,
     "betweenness_sampling_seed": 0,
@@ -37,28 +37,26 @@
     "equal": 100,
     "mismatches": [],
     "ranking": {
-      "source": "analytics cache",
+      "source": "live",
       "bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:136",
-      "file": "citations-9105fb12adb14cc3.json"
+      "file": "live"
     }
   },
   "timings_ms": {
-    "read_source_citations": 3286.5,
-    "read_source_ranking": 3162.0,
-    "gds_version": 1.6,
-    "count_before": 2456.0,
-    "write": 846.0,
-    "count_after": 3243.2,
-    "count_nodes": 1876.6,
-    "algo_degree": 532.8,
-    "gds_project": 65.9,
-    "gds_pagerank": 265.7,
-    "gds_betweenness": 507.7,
-    "gds_drop": 9.0
+    "read_source_citations": 3365.5,
+    "read_source_ranking": 7394.9,
+    "gds_version": 12.3,
+    "count_before": 2.5,
+    "write": 1622.3,
+    "count_after": 2960.5,
+    "count_nodes": 1600.2,
+    "algo_degree": 627.1,
+    "gds_project": 32232.1,
+    "gds_pagerank": 200.9,
+    "gds_betweenness": 505.4,
+    "gds_drop": 15.0
   },
-  "errors": {
-    "read_source_ranking": "Exit: 1"
-  },
+  "errors": {},
   "top": {
     "in_degree": [
       {
@@ -1566,12 +1564,5 @@
         "in_degree": 1
       }
     ]
-  },
-  "checks_ms": {
-    "read_source_ranking": 1.2,
-    "algo_degree_check": 95.6
-  },
-  "check_errors": {
-    "read_source_ranking": "RuntimeError: HydraDB query failed. Check 'make hydradb' and NIYAM_HYDRADB_URI/token. Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):\nFailed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 61] Connection refused)"
   }
 }

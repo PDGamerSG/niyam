@@ -99,27 +99,26 @@ Run on 15 Dec 2026 against a scratch HydraDB 0.5.0 node (Bolt agent
 `Neo4j/5.26.0 compatible - SlateDBGraph/0.5.0`, `gds.version()` 2.13.0) in Docker
 Desktop on an Apple silicon Mac. The source was the local main node.
 
-| Step | First run (empty scratch node) | Committed run (second write) |
+| Step | First run (empty scratch node) | Committed run (fresh scratch node, rerun) |
 |---|---:|---:|
-| Read 14,134 citations from the main node (HTTP NDJSON) | 3,498 ms | 3,287 ms |
-| Read the most-cited ranking from the main node (Bolt) | 3,091 ms | failed, see below |
-| Write 13,015 passage nodes and 14,134 edges | 1,532 ms | 846 ms |
-| Count `CITES` edges | 2,371 ms | 3,243 ms |
-| `algo.degree`, incoming, every cited passage | 443 ms | 533 ms |
-| `gds.graph.project` | 34,292 ms, mostly waiting for the first index generation | 66 ms |
-| `gds.pageRank.stream` | refused, see below | 266 ms |
-| `gds.betweenness.stream` | 210 ms (512 sampled sources) | 508 ms (all 13,015 sources) |
+| Read 14,134 citations from the main node (HTTP NDJSON) | 3,498 ms | 3,366 ms |
+| Read the most-cited ranking from the main node (Bolt) | 3,091 ms | 7,395 ms |
+| Write 13,015 passage nodes and 14,134 edges | 1,532 ms | 1,622 ms |
+| Count `CITES` edges | 2,371 ms | 2,961 ms |
+| `algo.degree`, incoming, every cited passage | 443 ms | 627 ms |
+| `gds.graph.project` | 34,292 ms, mostly waiting for the first index generation | 32,232 ms, mostly waiting for the first index generation |
+| `gds.pageRank.stream` | refused, see below | 201 ms |
+| `gds.betweenness.stream` | 210 ms (512 sampled sources) | 505 ms (all 13,015 sources) |
 
-- Edge count: 14,134 `CITES` edges after the first write, equal to the 14,134 distinct
-  `REFERS_TO` pairs read. The second write found 14,134 before and 14,134 after: no new
-  edges.
+- Edge count: 14,134 `CITES` edges after the write, equal to the 14,134 distinct
+  `REFERS_TO` pairs read. A second write on the same scratch node found 14,134 before
+  and 14,134 after: no new edges.
 - `algo.degree` check: for the top 100 rules of the most-cited ranking, the in-degree
-  from `algo.degree` on `CITES` equalled the Cypher aggregate count for 100 of 100. This
-  held for the live ranking in the first run, and in the committed snapshot against the
-  ranking cached by `analytics.py` at main node bookmark
-  `sgk:1:64656661756c74:64656661756c74:63656c6c2d30:136`.
+  from `algo.degree` on `CITES` equalled the live Cypher aggregate count for 100 of 100,
+  at main node bookmark `sgk:1:64656661756c74:64656661756c74:63656c6c2d30:136`.
 - The projection held 13,015 nodes and 14,134 relationships.
-- Scratch bookmark of the committed snapshot: `...:55`.
+- The committed snapshot comes from a rerun on a fresh scratch node. Its top 20 for each
+  measure is identical, in the same order, to the run before it.
 
 What HydraDB refused, with the exact messages:
 
@@ -131,11 +130,9 @@ What HydraDB refused, with the exact messages:
   or tolerance`. The command now asks for up to 100 iterations, which converged.
 - A per-query timeout above 30 seconds: `client_query_runtime_ms rejected by admission
   control: actual 600000 exceeds limit 30000`. The command uses 30 seconds.
-- In the committed run the live most-cited read failed because the main node stopped
-  responding (`Failed to read from defunct connection`). The snapshot records this
-  under `errors.read_source_ranking` (as `Exit: 1`, from an earlier version of the
-  command), and the `algo.degree` check was rerun with `--check-only` against the
-  cached ranking.
+- The main node, limited to 1.5 GiB, was stopped by the kernel for running out of memory
+  during one run, while other jobs were also reading it. The run was repeated after a
+  restart; nothing had been written to the main node.
 
 HydraDB PageRank scores sum to 1 over all nodes. Betweenness counts directed shortest
 paths through a rule and is not normalised.
