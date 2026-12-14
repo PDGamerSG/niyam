@@ -1,0 +1,42 @@
+.PHONY: setup data hydradb graph index eval eval-smoke api test lint clean
+
+PY := uv run
+
+setup:            ## create the virtualenv and install
+	uv venv --python 3.12
+	uv pip install -e ".[dev]"
+
+data:             ## download the pinned ObliQA-XRef splits and the ADGM passage corpus
+	$(PY) niyam data download
+
+hydradb:          ## start a local HydraDB node
+	mkdir -p .hydradb/store
+	test -f .hydradb/auth-token || (printf '%s\n' 'local-development-token-32-bytes' > .hydradb/auth-token && chmod 600 .hydradb/auth-token)
+	docker compose up -d hydradb
+	$(PY) niyam graph wait
+
+graph: data hydradb ## turn the corpus into the regulation graph in HydraDB
+	$(PY) niyam graph build
+
+index: data       ## build the vector index used by the vector RAG baseline
+	$(PY) niyam index build
+
+eval: graph index ## rerun every number in results/ on the official test split
+	$(PY) niyam eval run --split test
+	$(PY) niyam eval report
+
+eval-smoke: graph index ## 25-question run to check the pipeline end to end
+	$(PY) niyam eval run --split test --limit 25 --tag smoke
+
+api:              ## serve the HTTP API
+	$(PY) uvicorn niyam.api.app:app --reload --port 8080
+
+test:
+	$(PY) pytest
+
+lint:
+	$(PY) ruff check src tests
+
+clean:
+	docker compose down
+	rm -rf .hydradb .cache
