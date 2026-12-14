@@ -21,7 +21,7 @@ ALIASES = {
     17: ("FSMR", "Financial Services and Markets Regulations"),
     22: ("CMC", "Code of Market Conduct"),  # Name and acronym in 1.(1).
     23: ("Confidentiality Policy",),  # Name in 1.1.1.
+    27: ("GPM", "Guidance and Policies Manual"),  # Name and acronym in 1.1.1.
     28: ("Guidance on Continuous Disclosure",),  # Listing and disclosure duties in 2) to 4).
     30: ("Guidance on Mining",),  # Mining reporting framework in 3).
-    27: ("GPM", "Guidance and Policies Manual"),  # Name and acronym in 1.1.1.
 }

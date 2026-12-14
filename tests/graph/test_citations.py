@@ -66,3 +66,15 @@ def test_headings_and_guidance():
         [passage(key, 17, key) for key in ["Part 9.Chapter 4", "Part 9", "5", "19.5"]]
     )
     assert resolver.resolve(p)[2] == 4
+
+
+def test_missing_subclause_does_not_cite_its_siblings():
+    source = passage("s", 17, "Part 6.68.(4)", "See subsection (a) and subsection (9).")
+    resolver = Resolver([source, passage("wrong", 17, "Part 6.68.(5)")])
+    assert resolver.resolve(source)[0] == []
+
+
+def test_named_book_with_a_rule_uses_the_rule():
+    source = passage("s", 7, "2.1", "See the AML Rulebook Rule 1.1.1.")
+    resolver = Resolver([source, passage("title", 1, "1."), passage("rule", 1, "1.1.1")])
+    assert [e.to_pid for e in resolver.resolve(source)[0]] == ["rule"]

@@ -16,7 +16,7 @@ _KIND = r"rule|section|subsection|chapter|part|paragraph|article|schedule|append
 _CLAUSE = r"\((?:\d+[a-z]?|[a-z]|[ivx]{2,5})\)"
 _NUMBER = rf"(?:A?\d+[a-z]?(?:\.\d+[a-z]?)*(?:\.?{_CLAUSE})*|(?:{_CLAUSE})+)"
 _START = re.compile(
-    rf"\b(?:(?P<pre>{_ALIAS})\b\)?(?:\s+Rulebook)?\s+)?"
+    rf"\b(?:(?:the\s+)?(?P<pre>{_ALIAS})\b\)?(?:\s+Rulebook)?\s+)?"
     rf"(?:(?P<kind>{_KIND})s?\s+|(?=A?\d+\.\d+\.\d+))"
     rf"(?P<num>{_NUMBER})(?!\w)",
     re.I,
@@ -89,7 +89,7 @@ def mentions(text: str) -> Iterator[Mention]:
 def address(raw: str) -> str:
     """Strip enclosing part/chapter labels but keep schedule and appendix scope."""
     raw = re.sub(r"\s+", "", raw.lower()).strip(".")
-    raw = re.sub(r"\)$", "", raw) if re.fullmatch(r"\d+\)", raw) else raw
+    raw = re.sub(r"^(\d+)\)$", r"\1", raw)
     raw = re.sub(r"\.(?=\()", "", raw)
     raw = re.sub(r"^app\d+\.(?=a\d)", "", raw)
     return re.sub(r"^(schedule\d+\.)?(?:part\d+\.)?(?:chapter\d+\.)?", r"\1", raw)
@@ -114,7 +114,11 @@ class Resolver:
         num = m.number.replace(".(", "(")
         local = address(p.passage_id).split(".guidance")[0]
         if num.startswith("("):
-            num = local.split("(")[0] + num
+            # A letter inside a numbered paragraph often has no passage of its own.
+            if num[1].isalpha() and re.search(r"\(\d+\)$", local):
+                num = local + num
+            else:
+                num = local.split("(")[0] + num
         elif m.kind in ("part", "schedule"):
             num = m.kind + num
         elif m.kind == "appendix":
@@ -153,6 +157,9 @@ class Resolver:
             if "(" not in num:
                 return [], 0.0
             num = num.rsplit("(", 1)[0]
+            if (doc, num) in self.children:
+                # An absent clause is not a reference to all of its siblings.
+                return [], 0.0
             confidence = min(confidence, 0.9)
 
     def resolve(self, p: Passage) -> tuple[list[Edge], int, int]:
