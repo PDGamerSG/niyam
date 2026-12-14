@@ -27,3 +27,7 @@ HydraDB listens on `127.0.0.1` inside the container. Only the API port is publis
 ## Two services instead of one
 
 For a larger deployment, run HydraDB as its own private service with `deploy/hydradb.Dockerfile` (it takes `HYDRADB_AUTH_TOKEN` and `HYDRADB_ADVERTISED_HOST`) and the API with the root `Dockerfile`, pointing `NIYAM_HYDRADB_URI` at `bolt://<private-service-name>:7687`.
+
+## The vector index on a small server
+
+The vector-seeded retrievers (`vector`, `hybrid`, `graph_hybrid`, `graph_hybrid_adaptive`, `graph_hybrid_adaptive_vec`) need the embedding model and the embedded corpus. Built inside a request, that takes minutes on a one-CPU server and slows every other request. The single-container image therefore sets `NIYAM_VECTOR_ON_DEMAND=0`, and its entrypoint runs `niyam index build` in the background at low priority (log in `/var/niyam/index-build.log`; set `NIYAM_WARM_VECTOR_INDEX=0` to skip it). Until the index is on disk, `/ask` serves those retrievers with their keyword-seeded versions (`graph_hybrid` with `graph`, the hybrid adaptive walks with `graph_adaptive`, `vector` and `hybrid` with `bm25`) and says so in `degraded_reasons`. `/health` reports `vector_index`. The cache is not on the persistent disk, so the index is rebuilt after each deploy.

@@ -21,12 +21,29 @@ def _normalize(vectors: np.ndarray) -> np.ndarray:
     return vectors / np.maximum(lengths, 1e-12)
 
 
-def _matrix(passages: list[Passage], encoder: TextEmbedding, model: str, cache: Path) -> np.ndarray:
+def matrix_path(passages: list[Passage], model: str, cache: Path) -> Path:
+    """Where the passage matrix for this corpus and model is cached."""
     digest = hashlib.sha256(model.encode())
     for passage in passages:
         digest.update(b"\n")
         digest.update(passage.model_dump_json().encode())
-    path = cache / f"passages-{digest.hexdigest()}.npy"
+    return cache / f"passages-{digest.hexdigest()}.npy"
+
+
+def index_ready(passages: list[Passage]) -> bool:
+    """True when the passage matrix and the embedding model are already on disk.
+
+    Building the vector retriever without them downloads the model and embeds the
+    whole corpus, which takes minutes on a small server.
+    """
+    settings = get_settings()
+    models = settings.cache_dir / "fastembed"
+    has_model = models.is_dir() and any(models.iterdir())
+    return has_model and matrix_path(passages, settings.embed_model, settings.cache_dir).exists()
+
+
+def _matrix(passages: list[Passage], encoder: TextEmbedding, model: str, cache: Path) -> np.ndarray:
+    path = matrix_path(passages, model, cache)
     if path.exists():
         return np.load(path, mmap_mode="r", allow_pickle=False)
 
