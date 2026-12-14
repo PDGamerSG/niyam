@@ -223,14 +223,14 @@ export function WalkDecisions({ walk }: { walk: WalkDecision[] }) {
                   {labels[w.pid] || "A rule"}
                 </Link>{" "}
                 <span className="text-muted-foreground">
-                  {w.direction} {labels[w.via] || "a search result"}
+                  {w.direction === "cites the seed" ? "cites" : "cited by"} search result {labels[w.via] || ""}
                   {w.citation && <> as “{w.citation}”</>}
                 </span>
               </span>
               <span className="text-[0.78rem] text-muted-foreground">{w.reason}</span>
             </div>
             <span className="figure text-[0.82rem] text-muted-foreground" title="Estimated chance that the rule helps answer">
-              {Math.round(w.chance * 100)}%
+              {w.chance < 0.1 ? (w.chance * 100).toFixed(1) : Math.round(w.chance * 100)}%
             </span>
           </li>
         ))}
