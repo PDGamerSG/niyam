@@ -14,13 +14,14 @@ _GROUPS = {
     "graph": "niyam.graph.cli",
     "index": "niyam.retrieve.cli",
     "eval": "niyam.eval.cli",
+    "trust": "niyam.trust.cli",
 }
 
 for _name, _module in _GROUPS.items():
     try:
         app.add_typer(importlib.import_module(_module).app, name=_name)
     except ModuleNotFoundError as error:  # a group that is not built yet
-        if error.name != _module:
+        if not _module.startswith(error.name or "\0"):
             raise
 
 

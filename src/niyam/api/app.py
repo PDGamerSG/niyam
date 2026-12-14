@@ -8,6 +8,7 @@ the synchronous retrievers, the LLM client and SelfGraph's `SyncSelfGraph`.
 
 from __future__ import annotations
 
+import importlib
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -355,3 +356,12 @@ def health(services: ServicesDep) -> HealthResponse:
         translator=translator,
         passages=count,
     )
+
+
+# Optional route groups. Each module exposes an APIRouter named `router`.
+for _module in ("niyam.api.routes_graph", "niyam.api.routes_trust"):
+    try:
+        app.include_router(importlib.import_module(_module).router)
+    except ModuleNotFoundError as error:
+        if error.name != _module:
+            raise
