@@ -70,3 +70,9 @@ def test_rule_numbers_match_the_cited_passage_id_and_uncited_lines_are_only_repo
     assert result.ok
     assert result.uncited_sentences == ["Summary."]
     assert not check_answer("Rule 19.18.1 sets 13 months [P1].", CORPUS[2:3]).ok
+
+
+def test_an_answer_that_cites_nothing_does_not_pass():
+    result = check_answer("The firm must refund the amount within 13 months.", CORPUS)
+    assert result.ok is False
+    assert result.uncited_sentences

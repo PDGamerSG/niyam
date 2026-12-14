@@ -51,6 +51,9 @@ def hermetic_environment(monkeypatch):
     monkeypatch.setenv("NIYAM_HYDRADB_URI", "bolt://127.0.0.1:9")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
     monkeypatch.setenv("SARVAM_API_KEY", "")
+    monkeypatch.delenv("NIYAM_API_KEY", raising=False)
+    monkeypatch.setenv("NIYAM_ASK_PER_MINUTE", "0")
+    monkeypatch.delenv("NIYAM_ASK_DAILY_LIMIT", raising=False)
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

@@ -73,11 +73,11 @@ class ReferencesResponse(BaseModel):
 
 
 class AmendmentRequest(BaseModel):
-    pid: str = Field(min_length=1)
-    text: str = Field(min_length=1)
+    pid: str = Field(min_length=1, max_length=200)
+    text: str = Field(min_length=1, max_length=200_000)
     effective_date: date
     # Where the change comes from, for example a circular number.
-    source: str = Field(min_length=1)
+    source: str = Field(min_length=1, max_length=500)
 
 
 class HistoryResponse(BaseModel):
@@ -111,3 +111,5 @@ class HealthResponse(BaseModel):
     llm: CheckResult
     translator: CheckResult
     passages: int = 0
+    # Whether write routes need the API key, and the limits on /ask.
+    access: dict = Field(default_factory=dict)
