@@ -31,7 +31,9 @@ from niyam.temporal.models import (
     Change,
     ChangeSet,
     ImpactedRule,
+    Replay,
     RuleVersion,
+    TimelineEntry,
 )
 from niyam.temporal.stores import hydradb_store, local_store
 from niyam.types import Passage, PathStep
@@ -39,6 +41,7 @@ from niyam.types import Passage, PathStep
 NAMESPACE = "niyam-rules"
 # The effective date given to the corpus text of a rule when it is first written.
 BASELINE = date(1970, 1, 1)
+BASELINE_TIME = datetime(1970, 1, 1, tzinfo=UTC)
 ORIGINAL_SOURCE = "original text"
 
 HAS_TEXT = "HAS_TEXT"
@@ -387,6 +390,88 @@ class RuleHistory:
         changes = [self._change(rel) for rel in added]
         changes.sort(key=lambda c: (c.effective_date, c.recorded_at, c.pid, c.version))
         return ChangeSet(since=start, until=end, by=by, changes=changes, retired=retired)
+
+    def replay(self, pid: str, effective: TimeLike, known_at: TimeLike) -> Replay:
+        """The text of a rule in force on `effective`, as the graph knew it at `known_at`.
+
+        SelfGraph keeps two times. `as_of` picks the version in force on a date, and
+        `known_at` ignores everything written after that moment, so an amendment or a
+        correction recorded later does not change what an audit of that day reads.
+        """
+        at, known = to_utc(effective), to_utc(known_at)
+        now = self.version_as_of(pid, at)
+        version: RuleVersion | None = None
+        basis: Literal["graph", "corpus", "none"] = "none"
+        if self.is_recorded(pid):
+            walk = self._graph.neighbors(
+                rule_id(pid), direction="out", types=[HAS_TEXT], depth=1, as_of=at, known_at=known
+            )
+            texts = {n.entity.id: n.entity for n in walk.neighbors}
+            for rel in walk.relations:
+                if rel.type == HAS_TEXT and rel.to_entity in texts:
+                    version = self._version(pid, rel, texts[rel.to_entity].properties)
+                    retired_later = rel.invalidated_known_at and rel.invalidated_known_at > known
+                    if retired_later:
+                        version.effective_until = None
+                        version.superseded_by = None
+                    version.status = "in_force"
+                    basis = "graph"
+                    break
+            if version is None and self._recorded_after(pid, known):
+                version, basis = self._baseline(pid), "corpus"
+        else:
+            version, basis = self._baseline(pid), "corpus"
+        if version is not None and at < version.effective_from:
+            version, basis = None, "none"
+        changed = (version.text if version else None) != (now.text if now else None)
+        return Replay(
+            pid=pid,
+            effective=at,
+            known_at=known,
+            basis=basis,
+            version=version,
+            now=now,
+            changed_since=changed,
+        )
+
+    def _recorded_after(self, pid: str, known: datetime) -> bool:
+        """True when the rule's first version was written after `known`."""
+        first = min((r.created_at for r in self._text_relations(pid)), default=None)
+        return first is not None and first > known
+
+    def timeline(self, pid: str) -> list[TimelineEntry]:
+        """Everything the graph recorded about a rule, oldest first, from `graph.diff`."""
+        if not self.is_recorded(pid):
+            if pid not in self._passages:
+                raise UnknownRule(pid)
+            return []
+        entries: list[TimelineEntry] = []
+        cursor = None
+        while True:
+            diff = self._graph.diff(BASELINE_TIME, entity=rule_id(pid), cursor=cursor)
+            for event in diff.timeline():
+                entries.append(self._timeline_entry(event))
+            cursor = diff.next_cursor
+            if not cursor:
+                return entries
+
+    def _timeline_entry(self, event: Any) -> TimelineEntry:
+        record = event.record
+        props = dict(getattr(record, "properties", {}) or {})
+        text = ""
+        if getattr(record, "type", "") == HAS_TEXT:
+            entity = self._graph.entities.get(record.to_entity)
+            text = str(entity.properties.get("text", "")) if entity else ""
+        version = props.get("version")
+        return TimelineEntry(
+            at=event.at,
+            change=event.change,
+            record_id=record.id,
+            version=int(version) if version is not None else None,
+            effective_date=getattr(record, "event_time", None),
+            source=str(props.get("source", "")),
+            text=text,
+        )
 
     def impact(
         self,

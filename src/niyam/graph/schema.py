@@ -14,9 +14,19 @@ from niyam.types import Passage
 
 NAMESPACE = "niyam-regulations"
 
+# Types written by the trust layer (niyam.trust), not by the graph build. Obligations
+# are extracted on demand and reviewers record citation reviews. Every trust relation
+# starts at an Obligation, so the citation walk from passages never meets one.
+TRUST_ENTITY_TYPES = ("Obligation", "Actor", "Reviewer")
+TRUST_RELATION_TYPES = ("FROM_PASSAGE", "BINDS")
+
 
 def _properties(**fields):
     return [{"name": k, "type": v, "required": True} for k, v in fields.items()]
+
+
+def _optional(**fields):
+    return [{"name": k, "type": v, "required": False} for k, v in fields.items()]
 
 
 def _relation(name, *targets, **fields):
@@ -39,6 +49,23 @@ SCHEMA = Schema.model_validate(
                 ),
             },
             {"name": "Term"},
+            {
+                "name": "Obligation",
+                "description": "A duty, ban or permission stated in one passage.",
+                "properties": _properties(
+                    pid="string",
+                    document_id="integer",
+                    passage_id="string",
+                    actor="string",
+                    actor_entity="string",
+                    modality="string",
+                    action="string",
+                    quote="string",
+                )
+                + _optional(condition="string", deadline="string", model="string"),
+            },
+            {"name": "Actor", "description": "Who an obligation applies to, when not a Term."},
+            {"name": "Reviewer", "description": "A person who reviewed a citation link."},
         ],
         "relations": [
             _relation("PART_OF", "Document", "Passage"),
@@ -52,6 +79,16 @@ SCHEMA = Schema.model_validate(
             ),
             _relation("DEFINES", "Term"),
             _relation("USES_TERM", "Term"),
+            {
+                "type": "FROM_PASSAGE",
+                "from": {"types": ["Obligation"]},
+                "to": {"types": ["Passage"]},
+            },
+            {
+                "type": "BINDS",
+                "from": {"types": ["Obligation"]},
+                "to": {"types": ["Actor", "Term"]},
+            },
         ],
     }
 )
@@ -82,6 +119,22 @@ class Facts:
 def _hierarchy(key):
     key = re.sub(r"(?<!\.)\(", ".(", key.strip(".").lower())
     return tuple(part.strip() for part in key.split(".") if part.strip())
+
+
+def citation_evidence(passage: Passage, edge) -> dict:
+    """SelfGraph evidence for one citation edge: the citing passage and the citing phrase.
+
+    The offsets mark the first place the phrase appears in the passage text.
+    """
+    record = {
+        "source_id": passage.pid,
+        "quote": edge.citation,
+        "confidence": float(edge.confidence),
+    }
+    start = passage.text.find(edge.citation) if edge.citation else -1
+    if start >= 0:
+        record |= {"start_offset": start, "end_offset": start + len(edge.citation)}
+    return record
 
 
 def extract(passages: list[Passage]) -> Facts:
@@ -135,6 +188,7 @@ def extract(passages: list[Passage]) -> Facts:
                     "type": edge.relation,
                     "to_entity": "passage:" + edge.to_pid,
                     "properties": edge.model_dump(exclude={"from_pid", "to_pid", "relation"}),
+                    "evidence": [citation_evidence(p, edge)],
                 }
             )
         if terms:

@@ -82,3 +82,30 @@ class ImpactedRule(BaseModel):
     hops: int
     # Edges from this passage to the changed rule, in walking order.
     path: list[PathStep] = Field(default_factory=list)
+
+
+class Replay(BaseModel):
+    """The text of a rule on a past effective date, as the graph knew it at `known_at`."""
+
+    pid: str
+    effective: datetime
+    known_at: datetime
+    # "graph": a version the graph held by `known_at`. "corpus": nothing was recorded
+    # by then, so the corpus text applied. "none": no text was in force on that date.
+    basis: Literal["graph", "corpus", "none"]
+    version: RuleVersion | None = None
+    # The same date read with everything known now, to show what was learned since.
+    now: RuleVersion | None = None
+    changed_since: bool = False
+
+
+class TimelineEntry(BaseModel):
+    """One change the graph recorded about a rule, from `graph.diff(...).timeline()`."""
+
+    at: datetime  # when the graph recorded it
+    change: str  # entity_created, relation_added, relation_retired, relation_revised, ...
+    record_id: str
+    version: int | None = None
+    effective_date: datetime | None = None
+    source: str = ""
+    text: str = ""

@@ -3,7 +3,8 @@
     python -m niyam.temporal.demo
 
 Loads three rules, amends one by a circular, reads the rule before and after the
-effective date, lists what changed, and lists the rules that cite the changed one.
+effective date, lists what changed, lists the rules that cite the changed one, and
+replays the rule as the graph knew it before the circular was recorded.
 """
 
 from __future__ import annotations
@@ -111,6 +112,17 @@ def main() -> None:
         for hit in history.impact("rule-notice", MemoryBackend(CITATIONS), hops=2):
             step = hit.path[0]
             print(f"   Rule {hit.passage_id} (hops {hit.hops}) cites it as \"{step.evidence}\"")
+
+        print("\n7. Audit replay: the text in force on 2025-06-01, as known at two moments")
+        day = date(2025, 6, 1)
+        for label, known in (("before the circular was recorded", mark), ("now", None)):
+            replay = history.replay("rule-notice", day, known or datetime.now(UTC))
+            version = replay.version
+            print(f"   known {label}: v{version.version} ({replay.basis}): {version.text}")
+        print("   Timeline of Rule 19.17.1 (graph.diff(...).timeline()):")
+        for entry in history.timeline("rule-notice"):
+            what = f"v{entry.version} {entry.source}" if entry.version else entry.record_id
+            print(f"     {entry.at:%H:%M:%S.%f} {entry.change}: {what}")
 
 
 if __name__ == "__main__":
