@@ -1,0 +1,290 @@
+# HTTP API
+
+Niyam serves questions, citations and rule history over HTTP with FastAPI.
+
+## Run it
+
+```bash
+make api                                     # uvicorn on port 8080, with reload
+uv run uvicorn niyam.api.app:app --port 8080 # the same, without reload
+```
+
+Interactive docs are at `http://localhost:8080/docs` once it runs.
+
+The API starts even when parts of the system are missing. The corpus, the
+retrievers, the graph backend, the answer model, the translator and the rule history
+store are each built the first time a request needs them. A route whose part cannot
+be built answers `503` with the reason, and `GET /health` reports every part.
+
+| Part | Needs | Without it |
+|---|---|---|
+| Corpus | `NIYAM_DATA_DIR` holding `adgm/passage_corpus.jsonl` (`make data`) | every route that reads passages is `503` |
+| Graph | `niyam.graph.hydra.open_backend` and a running HydraDB (`make hydradb`) | `/references` and `/impact` are `503`; `/ask` falls back to `bm25` |
+| LLM | `niyam.answer.build_answerer` and `ANTHROPIC_API_KEY` | `/ask` is `503` |
+| Translator | `SARVAM_API_KEY` | English works; other languages are `503` naming the variable |
+| Rule history | HydraDB at `NIYAM_HYDRADB_URI` (namespace `niyam-rules`) | history routes are `503` |
+
+## Errors
+
+| Status | When |
+|---|---|
+| `404` | unknown `pid`, or no text of a rule was in force on the date asked |
+| `422` | a body or query value fails validation (bad date, `k` out of range, unknown retriever, unsupported language, `until` before `since`) |
+| `503` | a part the request needs is missing or unreachable. The body names it: `{"detail": "graph unavailable: ...", "dependency": "graph"}` |
+
+## Questions
+
+### `POST /ask`
+
+| Field | Default | Meaning |
+|---|---|---|
+| `question` | required | the question, in English or an Indian language |
+| `language` | `auto` | `auto` detects it with Sarvam. Or a code: `en`, `hi`, `ta`, `bn`, `hi-IN`, ... |
+| `retriever` | `graph` | any name in `retrieve/registry.py`: `graph`, `graph_hybrid`, `bm25`, `vector`, `hybrid` |
+| `k` | `10` | passages to retrieve, 1 to 50 |
+| `show_paths` | `true` | passed to the answer model: show graph paths as labels on the passages it reads. Paths are always returned in the response. |
+
+A question in another language is translated to English, answered, and the answer
+is translated back. Rule numbers, passage tags such as `[P1]` and quoted English
+source text are kept unchanged. `answer_english` always holds the English answer,
+and `quote` holds the English source text.
+
+If the requested retriever cannot be built or fails (for example HydraDB is down),
+the API answers with `bm25` instead and sets `degraded` with the reason. A failed
+translation of the answer also sets `degraded` and returns the English answer.
+
+```bash
+curl -s localhost:8080/ask -H 'content-type: application/json' \
+  -d '{"question": "May the user still pursue redress after the time limit?"}'
+```
+
+```json
+{
+  "answer": "Yes [P1]. Under Rule 19.17.2 the user \"is entitled to redress\".",
+  "language": "en",
+  "answer_english": "Yes [P1]. Under Rule 19.17.2 the user \"is entitled to redress\".",
+  "cited": [
+    {
+      "pid": "p-src", "document_id": 3, "passage_id": "19.19.1.(1)",
+      "quote": "Subject to Rules 19.17.1 and 19.17.2, where an executed Payment Transaction ...",
+      "origin": "seed", "path": []
+    },
+    {
+      "pid": "p-tgt", "document_id": 3, "passage_id": "19.17.2",
+      "quote": "Where the Payment Service Provider has failed to provide information, ...",
+      "origin": "REFERS_TO",
+      "path": [{"from_pid": "p-src", "relation": "REFERS_TO", "to_pid": "p-tgt", "evidence": "Rules 19.17.2"}]
+    }
+  ],
+  "paths": [{"from_pid": "p-src", "relation": "REFERS_TO", "to_pid": "p-tgt", "evidence": "Rules 19.17.2"}],
+  "retriever_used": "graph",
+  "degraded": false,
+  "degraded_reasons": [],
+  "usage": {"input_tokens": 100, "output_tokens": 20, "cost_usd": 0.001, "latency_ms": 0.0, "calls": 1},
+  "latency_ms": 0.1
+}
+```
+
+The examples on this page come from the test fixtures (four passages, fake answer
+model), so ids are short.
+
+## Passages and citations
+
+### `GET /passages/{pid}`
+
+```json
+{"pid": "p-tgt", "document_id": 3, "passage_id": "19.17.2", "text": "Where the Payment Service Provider ..."}
+```
+
+### `GET /passages/{pid}/references`
+
+What the passage cites.
+
+```json
+{
+  "pid": "p-src",
+  "references": [
+    {"pid": "p-tgt", "document_id": 3, "passage_id": "19.17.2", "text": "Where the ...", "relation": "REFERS_TO", "evidence": "Rules 19.17.2"},
+    {"pid": "p-time", "document_id": 3, "passage_id": "19.17.1", "text": "A Payment Service User must notify ...", "relation": "REFERS_TO", "evidence": "Rules 19.17.1"}
+  ]
+}
+```
+
+### `GET /passages/{pid}/impact?hops=1`
+
+What cites the passage: the rules to review when it changes. `hops=1` lists direct
+citers, `hops=2` adds the passages that cite those. Each comes with its path to
+the passage asked about.
+
+```json
+[
+  {
+    "pid": "p-src", "document_id": 3, "passage_id": "19.19.1.(1)", "text": "Subject to Rules ...", "hops": 1,
+    "path": [{"from_pid": "p-src", "relation": "REFERS_TO", "to_pid": "p-time", "evidence": "Rules 19.17.1"}]
+  },
+  {
+    "pid": "p-tgt", "document_id": 3, "passage_id": "19.17.2", "text": "Where the ...", "hops": 1,
+    "path": [{"from_pid": "p-tgt", "relation": "REFERS_TO", "to_pid": "p-time", "evidence": "Rule 19.17.1"}]
+  }
+]
+```
+
+## Rule history
+
+A rule's text is versioned in SelfGraph (`niyam.temporal.RuleHistory`). An
+amendment writes a new version with an effective date and a source. SelfGraph
+retires the older version (`contradiction="supersede"` on a relation with
+`max_count: 1`), keeps it, and links it to the version that replaced it. A rule that
+was never amended reads as version 1 from the corpus with `"recorded": false`.
+
+### `POST /amendments`
+
+```bash
+curl -s localhost:8080/amendments -H 'content-type: application/json' -d '{
+  "pid": "p-time",
+  "text": "A Payment Service User must notify the provider within 18 months.",
+  "effective_date": "2025-04-01",
+  "source": "Circular 7/2025"
+}'
+```
+
+`201`:
+
+```json
+{
+  "pid": "p-time", "document_id": 3, "passage_id": "19.17.1",
+  "version": 2, "previous_version": 1,
+  "effective_date": "2025-04-01", "source": "Circular 7/2025",
+  "recorded_at": "2026-12-14T16:23:25.892473Z",
+  "superseded": true, "warnings": ["relation_superseded"]
+}
+```
+
+`warnings` are SelfGraph's write warnings. A backdated amendment that lands before
+a later version gives `contradiction_out_of_order`; it still answers for its own
+period.
+
+### `GET /passages/{pid}/history`
+
+Every version, oldest effective date first. `status` is `in_force`, `superseded`
+or `scheduled` (effective date still to come).
+
+```json
+{
+  "pid": "p-time",
+  "versions": [
+    {
+      "version": 1, "text": "A Payment Service User must notify the provider within 13 months.",
+      "source": "original text",
+      "effective_from": "1970-01-01T00:00:00Z", "effective_until": "2025-04-01T00:00:00Z",
+      "superseded_by": 2, "previous_version": null, "status": "superseded",
+      "recorded": true, "recorded_at": "2026-12-14T16:23:25.771271Z",
+      "pid": "p-time", "document_id": 3, "passage_id": "19.17.1"
+    },
+    {
+      "version": 2, "text": "A Payment Service User must notify the provider within 18 months.",
+      "source": "Circular 7/2025",
+      "effective_from": "2025-04-01T00:00:00Z", "effective_until": null,
+      "superseded_by": null, "previous_version": 1, "status": "in_force",
+      "recorded": true, "recorded_at": "2026-12-14T16:23:25.892473Z",
+      "pid": "p-time", "document_id": 3, "passage_id": "19.17.1"
+    }
+  ]
+}
+```
+
+The first text of an amended rule is given the effective date 1970-01-01, because
+the corpus does not say when it took effect.
+
+### `GET /passages/{pid}/as-of?date=2025-03-31`
+
+The version in force on that date, read with SelfGraph `as_of`. Same shape as one
+history entry. `404` when no text was in force then.
+
+### `GET /changes?since=2025-01-01&until=2025-06-30&by=effective`
+
+| `by` | Window | How |
+|---|---|---|
+| `effective` (default) | effective date in `[since, until]` | the stored versions, filtered by their effective date |
+| `recorded` | stored in `(since, until]` | SelfGraph `graph.diff(since, until)` |
+
+`since` and `until` are ISO dates or times; `until` defaults to now. With
+`by=recorded`, `retired` lists the versions retired in the window as `[pid, version]`.
+
+```json
+{
+  "since": "2025-01-01T00:00:00Z", "until": "2025-06-30T00:00:00Z", "by": "effective",
+  "changes": [
+    {
+      "pid": "p-time", "document_id": 3, "passage_id": "19.17.1", "kind": "amended",
+      "version": 2, "previous_version": 1,
+      "effective_date": "2025-04-01T00:00:00Z", "recorded_at": "2026-12-14T16:23:25.892473Z",
+      "source": "Circular 7/2025",
+      "old_text": "A Payment Service User must notify the provider within 13 months.",
+      "new_text": "A Payment Service User must notify the provider within 18 months."
+    }
+  ],
+  "retired": []
+}
+```
+
+The same story runs offline, with no server and no key:
+
+```bash
+uv run python -m niyam.temporal.demo
+```
+
+## Health
+
+### `GET /health`
+
+Always `200`. `status` is `ok` when every check passes, otherwise `degraded`.
+Output with the corpus present and nothing else running:
+
+```json
+{
+  "status": "degraded",
+  "corpus": {"ok": true, "detail": "13015 passages"},
+  "graph": {"ok": false, "detail": "graph unavailable: module niyam.graph.hydra is not installed"},
+  "llm": {"ok": false, "detail": "LLM unavailable: AttributeError: module 'niyam.answer' has no attribute 'build_answerer'"},
+  "translator": {"ok": false, "detail": "SARVAM_API_KEY not set; English only"},
+  "passages": 13015
+}
+```
+
+## Indian languages (Sarvam)
+
+`niyam.i18n.Translator` calls Sarvam's REST API with the key in the
+`api-subscription-key` header:
+
+- `POST https://api.sarvam.ai/text-lid` detects the language (input up to 1000 characters).
+- `POST https://api.sarvam.ai/translate` translates with model `sarvam-translate:v1`,
+  `mode: formal` and `numerals_format: international`. Input is limited to 2000
+  characters per call for this model (1000 for `mayura:v1`), so longer text is split
+  at sentence ends.
+
+It supports the 22 languages of `sarvam-translate:v1` (`bn`, `gu`, `hi`, `kn`, `ml`,
+`mr`, `od`, `pa`, `ta`, `te`, `as`, `brx`, `doi`, `kok`, `ks`, `mai`, `mni`, `ne`,
+`sa`, `sat`, `sd`, `ur`) plus English. It retries twice on `429` and `5xx` and on
+timeouts, with a 20 second timeout per call.
+
+No Sarvam key was available while this was built. The translator was checked only
+against mocks of the documented API (`tests/i18n`, `tests/api`), not against the live
+service.
+
+## Testing and overrides
+
+Heavy objects live in `niyam.api.deps.Services`. Tests pass fakes and install them
+through the FastAPI dependency:
+
+```python
+from niyam.api.app import app
+from niyam.api.deps import Services, get_services
+
+services = Services(passages=..., retrievers={"graph": ...}, backend=..., answerer=...,
+                    translator=..., history=...)
+app.dependency_overrides[get_services] = lambda: services
+```
+
+`uv run pytest tests/api tests/i18n tests/temporal` runs every route, the fallback to
+`bm25`, the translation round trip and rule history without a database, network or key.
