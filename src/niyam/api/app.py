@@ -1,0 +1,337 @@
+"""The Niyam HTTP API.
+
+    uv run uvicorn niyam.api.app:app --port 8080
+
+Routes are plain `def` functions: FastAPI runs them in its thread pool, which suits
+the synchronous retrievers, the LLM client and SelfGraph's `SyncSelfGraph`.
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import date
+from typing import Annotated, Literal
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
+
+from niyam.api.deps import (
+    FALLBACK_RETRIEVER,
+    DependencyUnavailable,
+    Services,
+    get_services,
+    reset_services,
+)
+from niyam.api.schemas import (
+    AmendmentRequest,
+    AskRequest,
+    AskResponse,
+    CheckResult,
+    CitedPassage,
+    HealthResponse,
+    HistoryResponse,
+    LinkedPassage,
+    PassageOut,
+    ReferencesResponse,
+)
+from niyam.temporal.history import UnknownRule, impact, to_utc
+from niyam.temporal.models import AmendmentResult, ChangeSet, ImpactedRule, RuleVersion
+from niyam.types import Passage, PathStep, Retrieval
+
+QUOTE_CHARS = 1200
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    reset_services()
+
+
+app = FastAPI(
+    title="Niyam",
+    description="Compliance answers that follow the cross-references.",
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+ServicesDep = Annotated[Services, Depends(get_services)]
+
+
+@app.exception_handler(DependencyUnavailable)
+def _unavailable(_: Request, error: DependencyUnavailable) -> JSONResponse:
+    return JSONResponse(
+        status_code=503, content={"detail": str(error), "dependency": error.dependency}
+    )
+
+
+def _unavailable_error(dependency: str, error: Exception) -> DependencyUnavailable:
+    if isinstance(error, DependencyUnavailable):
+        return error
+    text = str(error).strip() or type(error).__name__
+    return DependencyUnavailable(dependency, text)
+
+
+def _passage_or_404(services: Services, pid: str) -> Passage:
+    passage = services.passage(pid)
+    if passage is None:
+        raise HTTPException(status_code=404, detail=f"unknown passage {pid!r}")
+    return passage
+
+
+# Ask
+
+
+def _retrieve(
+    services: Services, name: str, question: str, k: int
+) -> tuple[Retrieval, str, list[str]]:
+    try:
+        return services.retriever(name).retrieve(question, k), name, []
+    except Exception as error:  # noqa: BLE001 - a broken retriever falls back to BM25
+        if name == FALLBACK_RETRIEVER:
+            raise _unavailable_error(f"retriever {name}", error) from error
+        reason = error.reason if isinstance(error, DependencyUnavailable) else str(error)
+        note = f"retriever {name!r} failed ({reason or type(error).__name__}); used bm25"
+    return services.retriever(FALLBACK_RETRIEVER).retrieve(question, k), FALLBACK_RETRIEVER, [
+        note
+    ]
+
+
+def _cited(services: Services, retrieval: Retrieval, pids: list[str]) -> list[CitedPassage]:
+    found = {rp.passage.pid: rp for rp in retrieval.passages}
+    cited = []
+    for pid in dict.fromkeys(pids):
+        hit = found.get(pid)
+        passage = hit.passage if hit else services.passages().get(pid)
+        if passage is None:
+            cited.append(CitedPassage(pid=pid))
+            continue
+        cited.append(
+            CitedPassage(
+                pid=pid,
+                document_id=passage.document_id,
+                passage_id=passage.passage_id,
+                quote=passage.text[:QUOTE_CHARS],
+                origin=hit.origin if hit else "",
+                path=hit.path if hit else [],
+            )
+        )
+    return cited
+
+
+def _unique_steps(steps: list[PathStep]) -> list[PathStep]:
+    seen: dict[tuple[str, str, str], PathStep] = {}
+    for step in steps:
+        seen.setdefault((step.from_pid, step.relation, step.to_pid), step)
+    return list(seen.values())
+
+
+@app.post("/ask", response_model=AskResponse)
+def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
+    from niyam.i18n.sarvam import TranslatorError, UnsupportedLanguage
+    from niyam.retrieve.registry import RETRIEVERS
+
+    start = time.perf_counter()
+    if request.retriever not in RETRIEVERS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"unknown retriever {request.retriever!r}; known: {sorted(RETRIEVERS)}",
+        )
+
+    language = request.language.strip().lower() or "auto"
+    question = request.question
+    translator = None
+    try:
+        if language in ("en", "en-in"):
+            lang = "en"
+        else:
+            translator = services.translator()
+            question, lang = translator.to_english(request.question, language)
+    except UnsupportedLanguage as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except TranslatorError as error:
+        raise _unavailable_error("translator", error) from error
+
+    retrieval, used, notes = _retrieve(services, request.retriever, question, request.k)
+
+    answerer = services.answerer(request.show_paths)
+    try:
+        answer = answerer.answer(question, retrieval)
+    except Exception as error:  # noqa: BLE001 - surface LLM failures as 503 with the reason
+        raise _unavailable_error("LLM", error) from error
+
+    text = answer.text
+    if lang != "en":
+        if translator is None:  # pragma: no cover - set above for every non-English path
+            translator = services.translator()
+        try:
+            text = translator.from_english(answer.text, lang)
+        except TranslatorError as error:
+            notes.append(f"answer not translated to {lang} ({error}); returned in English")
+
+    cited = _cited(services, retrieval, answer.cited_pids)
+    paths = answer.paths or _unique_steps([step for c in cited for step in c.path])
+    return AskResponse(
+        answer=text,
+        language=lang,
+        answer_english=answer.text,
+        cited=cited,
+        paths=paths,
+        retriever_used=used,
+        degraded=bool(notes),
+        degraded_reasons=notes,
+        usage=answer.usage,
+        latency_ms=round((time.perf_counter() - start) * 1000, 1),
+    )
+
+
+# Passages and the citation graph
+
+
+@app.get("/passages/{pid}", response_model=PassageOut)
+def get_passage(pid: str, services: ServicesDep) -> PassageOut:
+    return PassageOut(**_passage_or_404(services, pid).model_dump())
+
+
+def _linked(services: Services, pid: str, edge: PathStep) -> LinkedPassage:
+    passage = services.passages().get(pid)
+    return LinkedPassage(
+        pid=pid,
+        document_id=passage.document_id if passage else None,
+        passage_id=passage.passage_id if passage else "",
+        text=passage.text if passage else "",
+        relation=edge.relation,
+        evidence=edge.evidence,
+    )
+
+
+@app.get("/passages/{pid}/references", response_model=ReferencesResponse)
+def get_references(pid: str, services: ServicesDep) -> ReferencesResponse:
+    """What this passage cites."""
+    _passage_or_404(services, pid)
+    backend = services.backend()
+    try:
+        edges = backend.out_edges([pid])
+    except Exception as error:  # noqa: BLE001
+        raise _unavailable_error("graph", error) from error
+    return ReferencesResponse(
+        pid=pid, references=[_linked(services, e.to_pid, e) for e in _unique_steps(edges)]
+    )
+
+
+@app.get("/passages/{pid}/impact", response_model=list[ImpactedRule])
+def get_impact(
+    pid: str, services: ServicesDep, hops: Annotated[int, Query(ge=1, le=2)] = 1
+) -> list[ImpactedRule]:
+    """What cites this passage, directly or through one other passage."""
+    _passage_or_404(services, pid)
+    backend = services.backend()
+    try:
+        return impact(pid, backend, hops=hops, passages=services.passages())
+    except Exception as error:  # noqa: BLE001
+        raise _unavailable_error("graph", error) from error
+
+
+# Rule history
+
+
+def _history_call(services: Services, call):
+    history = services.history()
+    try:
+        return call(history)
+    except UnknownRule as error:
+        raise HTTPException(status_code=404, detail=f"unknown passage {error.args[0]!r}") from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except Exception as error:  # noqa: BLE001 - store down or unreachable
+        raise _unavailable_error("rule history", error) from error
+
+
+@app.post("/amendments", response_model=AmendmentResult, status_code=201)
+def post_amendment(request: AmendmentRequest, services: ServicesDep) -> AmendmentResult:
+    _passage_or_404(services, request.pid)
+    return _history_call(
+        services,
+        lambda h: h.amend(request.pid, request.text, request.effective_date, request.source),
+    )
+
+
+@app.get("/passages/{pid}/history", response_model=HistoryResponse)
+def get_history(pid: str, services: ServicesDep) -> HistoryResponse:
+    _passage_or_404(services, pid)
+    return HistoryResponse(pid=pid, versions=_history_call(services, lambda h: h.history(pid)))
+
+
+@app.get("/passages/{pid}/as-of", response_model=RuleVersion)
+def get_as_of(
+    pid: str, services: ServicesDep, on: Annotated[date, Query(alias="date")]
+) -> RuleVersion:
+    _passage_or_404(services, pid)
+    version = _history_call(services, lambda h: h.version_as_of(pid, on))
+    if version is None:
+        raise HTTPException(status_code=404, detail=f"no text of {pid!r} was in force on {on}")
+    return version
+
+
+@app.get("/changes", response_model=ChangeSet)
+def get_changes(
+    services: ServicesDep,
+    since: str,
+    until: str | None = None,
+    by: Literal["effective", "recorded"] = "effective",
+) -> ChangeSet:
+    """Amendments by effective date in [since, until], or by recorded time in (since, until]."""
+    try:
+        start = to_utc(since)
+        end = to_utc(until) if until else None
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422, detail=f"since and until must be ISO dates or times: {error}"
+        ) from error
+    return _history_call(services, lambda h: h.changes(start, end, by=by))
+
+
+# Health
+
+
+@app.get("/health", response_model=HealthResponse)
+def health(services: ServicesDep) -> HealthResponse:
+    count = 0
+    try:
+        count = len(services.passages())
+        corpus = CheckResult(ok=True, detail=f"{count} passages")
+    except Exception as error:  # noqa: BLE001
+        corpus = CheckResult(ok=False, detail=str(error))
+
+    try:
+        backend = services.backend()
+        backend.out_edges(["health-check"])
+        graph = CheckResult(ok=True, detail="reachable")
+    except Exception as error:  # noqa: BLE001
+        graph = CheckResult(ok=False, detail=str(error))
+
+    try:
+        services.answerer(False)
+        llm = CheckResult(ok=True, detail="answerer built")
+    except Exception as error:  # noqa: BLE001
+        llm = CheckResult(ok=False, detail=str(error))
+
+    try:
+        available = services.translator().available
+        translator = CheckResult(
+            ok=available,
+            detail="Sarvam key set" if available else "SARVAM_API_KEY not set; English only",
+        )
+    except Exception as error:  # noqa: BLE001
+        translator = CheckResult(ok=False, detail=str(error))
+
+    checks = (corpus, graph, llm, translator)
+    return HealthResponse(
+        status="ok" if all(c.ok for c in checks) else "degraded",
+        corpus=corpus,
+        graph=graph,
+        llm=llm,
+        translator=translator,
+        passages=count,
+    )

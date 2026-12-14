@@ -1,0 +1,94 @@
+"""Request and response bodies of the HTTP API."""
+
+from __future__ import annotations
+
+from datetime import date
+
+from pydantic import BaseModel, Field
+
+from niyam.temporal.models import RuleVersion
+from niyam.types import PathStep, Usage
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=4000)
+    # "auto" detects the language. Otherwise a code such as "en", "hi", "ta" or "hi-IN".
+    language: str = "auto"
+    retriever: str = "graph"
+    k: int = Field(default=10, ge=1, le=50)
+    # Passed to the answer model: show graph paths as labels on the passages it receives.
+    show_paths: bool = True
+
+
+class CitedPassage(BaseModel):
+    pid: str
+    document_id: int | None = None
+    passage_id: str = ""
+    # The English source text, unchanged by translation.
+    quote: str = ""
+    # "seed" when search found it, otherwise the relation walked to reach it.
+    origin: str = ""
+    path: list[PathStep] = Field(default_factory=list)
+
+
+class AskResponse(BaseModel):
+    answer: str
+    language: str
+    answer_english: str
+    cited: list[CitedPassage]
+    paths: list[PathStep]
+    retriever_used: str
+    degraded: bool = False
+    degraded_reasons: list[str] = Field(default_factory=list)
+    usage: Usage = Field(default_factory=Usage)
+    latency_ms: float
+
+
+class PassageOut(BaseModel):
+    pid: str
+    document_id: int
+    passage_id: str
+    text: str
+
+
+class LinkedPassage(BaseModel):
+    """A passage at the other end of a citation edge."""
+
+    pid: str
+    document_id: int | None = None
+    passage_id: str = ""
+    text: str = ""
+    relation: str
+    evidence: str = ""
+
+
+class ReferencesResponse(BaseModel):
+    pid: str
+    references: list[LinkedPassage]
+
+
+class AmendmentRequest(BaseModel):
+    pid: str = Field(min_length=1)
+    text: str = Field(min_length=1)
+    effective_date: date
+    # Where the change comes from, for example a circular number.
+    source: str = Field(min_length=1)
+
+
+class HistoryResponse(BaseModel):
+    pid: str
+    versions: list[RuleVersion]
+
+
+class CheckResult(BaseModel):
+    ok: bool
+    detail: str = ""
+
+
+class HealthResponse(BaseModel):
+    status: str  # "ok" when every check passes, otherwise "degraded"
+    corpus: CheckResult
+    graph: CheckResult
+    llm: CheckResult
+    translator: CheckResult
+    passages: int = 0

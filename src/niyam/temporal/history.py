@@ -87,6 +87,49 @@ def version_id(pid: str, version: int) -> str:
     return f"ruleversion:{pid}-v{version}"
 
 
+def impact(
+    pid: str,
+    backend: GraphBackend,
+    hops: int = 1,
+    relations: Sequence[str] = ("REFERS_TO",),
+    passages: Mapping[str, Passage] | None = None,
+) -> list[ImpactedRule]:
+    """Passages that cite `pid`, found by walking citation edges backwards.
+
+    `hops=1` gives the passages that cite it directly; `hops=2` adds the passages that
+    cite those. Each comes with its path to `pid`. `passages` fills in their text.
+    """
+    if hops not in (1, 2):
+        raise ValueError("hops must be 1 or 2")
+    passages = passages or {}
+    paths: dict[str, list[PathStep]] = {pid: []}
+    frontier = [pid]
+    found: list[ImpactedRule] = []
+    for hop in range(1, hops + 1):
+        reached: list[str] = []
+        for edge in backend.in_edges(frontier, relations):
+            citing = edge.from_pid
+            if citing in paths:
+                continue
+            paths[citing] = [edge, *paths.get(edge.to_pid, [])]
+            reached.append(citing)
+            passage = passages.get(citing)
+            found.append(
+                ImpactedRule(
+                    pid=citing,
+                    document_id=passage.document_id if passage else None,
+                    passage_id=passage.passage_id if passage else "",
+                    text=passage.text if passage else "",
+                    hops=hop,
+                    path=paths[citing],
+                )
+            )
+        frontier = reached
+        if not frontier:
+            break
+    return found
+
+
 class RuleHistory:
     """Versions of rules: amend, read as of a date, list history, changes and impact.
 
@@ -357,34 +400,7 @@ class RuleHistory:
         `hops=1` gives the passages that cite it directly; `hops=2` adds the passages
         that cite those. Each comes with its path to the changed rule.
         """
-        if hops not in (1, 2):
-            raise ValueError("hops must be 1 or 2")
-        paths: dict[str, list[PathStep]] = {pid: []}
-        frontier = [pid]
-        found: list[ImpactedRule] = []
-        for hop in range(1, hops + 1):
-            reached: list[str] = []
-            for edge in backend.in_edges(frontier, relations):
-                citing = edge.from_pid
-                if citing in paths:
-                    continue
-                paths[citing] = [edge, *paths.get(edge.to_pid, [])]
-                reached.append(citing)
-                passage = self._passages.get(citing)
-                found.append(
-                    ImpactedRule(
-                        pid=citing,
-                        document_id=passage.document_id if passage else None,
-                        passage_id=passage.passage_id if passage else "",
-                        text=passage.text if passage else "",
-                        hops=hop,
-                        path=paths[citing],
-                    )
-                )
-            frontier = reached
-            if not frontier:
-                break
-        return found
+        return impact(pid, backend, hops=hops, relations=relations, passages=self._passages)
 
     # Helpers
 
