@@ -7,7 +7,7 @@ ENV PYTHONUNBUFFERED=1 \
     NIYAM_CACHE_DIR=/var/niyam/cache
 
 WORKDIR /app
-RUN pip install uv
+RUN pip install uv==0.12.13
 
 COPY pyproject.toml README.md ./
 COPY src ./src
