@@ -75,6 +75,19 @@ def test_validation_keeps_only_quotes_found_in_the_passage():
     assert "modality" in result.rejected[1]
 
 
+def test_passive_duty_gets_an_unspecified_actor():
+    item = {
+        "actor": "",
+        "modality": "must",
+        "action": "notify the provider",
+        "quote": "must notify the provider within 13 months",
+    }
+    (ob,) = obligations.validate(NOTICE, [item]).obligations
+    assert ob.actor == obligations.UNSPECIFIED
+    empty = obligations.validate(NOTICE, [dict(item, action=" ")])
+    assert empty.rejected == ["record 1: action is empty"]
+
+
 def test_unreadable_reply_is_reported():
     class Broken:
         def complete(self, *args, **kwargs):

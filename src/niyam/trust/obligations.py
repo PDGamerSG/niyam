@@ -71,6 +71,8 @@ _MODALITY = {
     "may": "may",
     "should": "should",
 }
+# The actor of a passive duty ("the Prospectus must be identical to ...") is not named.
+UNSPECIFIED = "Unspecified"
 _ARTICLE = re.compile(r"^(?:a|an|the|each|every|any)\s+", re.I)
 
 
@@ -115,7 +117,7 @@ def validate(passage: Passage, items: list[dict[str, Any]], model: str = "") -> 
     for i, item in enumerate(items, start=1):
         quote = _space(str(item.get("quote") or ""))
         modality = _MODALITY.get(_space(str(item.get("modality") or "")).lower())
-        actor = clean_actor(str(item.get("actor") or ""))
+        actor = clean_actor(str(item.get("actor") or "")) or UNSPECIFIED
         action = _space(str(item.get("action") or ""))
         if not quote or quote not in text:
             rejected.append(f"record {i}: quote is not in the passage text: {quote[:80]!r}")
@@ -123,8 +125,8 @@ def validate(passage: Passage, items: list[dict[str, Any]], model: str = "") -> 
         if modality is None:
             rejected.append(f"record {i}: unknown modality {item.get('modality')!r}")
             continue
-        if not actor or not action:
-            rejected.append(f"record {i}: actor or action is empty")
+        if not action:
+            rejected.append(f"record {i}: action is empty")
             continue
         try:
             ob = Obligation(
