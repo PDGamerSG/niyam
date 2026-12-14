@@ -51,6 +51,8 @@ WALK_FEATURES = (
     "confidence",  # confidence of the citation edge, from the resolver
     "new_words",  # share of the question's word weight it adds beyond that seed
 )
+VEC_SEED_FEATURES = (*SEED_FEATURES, "vector")
+VEC_WALK_FEATURES = (*WALK_FEATURES, "vector")
 
 
 @dataclass(frozen=True)
@@ -106,6 +108,10 @@ def load_weights(kind: str, path: Path = WEIGHTS_FILE) -> tuple[Scorer, Scorer, 
     part = data["seeds"][kind]
     seed = Scorer(dict(part["seed"]["coef"]), float(part["seed"]["bias"]))
     walk = Scorer(dict(part["walk"]["coef"]), float(part["walk"]["bias"]))
+    if kind == "hybrid_vec":
+        if set(seed.coef) != set(VEC_SEED_FEATURES) or set(walk.coef) != set(VEC_WALK_FEATURES):
+            raise ValueError(f"{path} does not match the vector feature lists in {__name__}")
+        return seed, walk, Settings(**data["settings"])
     if set(seed.coef) != set(SEED_FEATURES) or set(walk.coef) != set(WALK_FEATURES):
         raise ValueError(f"{path} does not match the feature lists in {__name__}")
     return seed, walk, Settings(**data["settings"])
@@ -173,6 +179,10 @@ class AdaptiveGraphRetriever:
         s = self.settings
         plan = Plan(question=question)
         hits = self.seed.retrieve(question, max(k, s.pool, s.walk_from)).passages
+        return self._plan_from_hits(plan, hits)
+
+    def _plan_from_hits(self, plan: Plan, hits: list[RetrievedPassage]) -> Plan:
+        question, s = plan.question, self.settings
         ranked = list(dict.fromkeys(hit.passage.pid for hit in hits))
         if not ranked:
             return plan

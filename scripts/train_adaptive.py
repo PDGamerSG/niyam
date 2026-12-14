@@ -7,6 +7,7 @@ small grid of settings, and writes src/niyam/graph/adaptive_weights.json.
 
     uv run python scripts/train_adaptive.py                  # read edges from HydraDB
     uv run python scripts/train_adaptive.py --edges e.jsonl  # or from a saved edge list
+    uv run python scripts/train_adaptive.py --vector         # only fit hybrid_vec
 
 Reading HydraDB is read-only. Each dataset gets the same total weight, so the
 large ObliQA dev split does not drown out the other two.
@@ -27,6 +28,8 @@ from niyam.data.loaders import DATASETS, load_general_items
 from niyam.eval.metrics import general_metrics
 from niyam.graph.adaptive import (
     SEED_FEATURES,
+    VEC_SEED_FEATURES,
+    VEC_WALK_FEATURES,
     WALK_FEATURES,
     WEIGHTS_FILE,
     AdaptiveGraphRetriever,
@@ -99,7 +102,15 @@ COUNTS: dict[str, int] = {}
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--edges", type=Path, help="JSON lines of citation edges")
-    parser.add_argument("--seeds", default="bm25,hybrid")
+    kinds = parser.add_mutually_exclusive_group()
+    kinds.add_argument("--seeds", default="bm25,hybrid")
+    kinds.add_argument(
+        "--vector",
+        dest="seeds",
+        action="store_const",
+        const="hybrid_vec",
+        help="Fit only the hybrid walk with cosine similarity in both scorers.",
+    )
     parser.add_argument("--output", type=Path, default=WEIGHTS_FILE)
     args = parser.parse_args()
 
@@ -143,6 +154,15 @@ def main():
         previous = json.loads(args.output.read_text(encoding="utf-8"))
         output["seeds"] = previous.get("seeds", {})
     for kind in args.seeds.split(","):
+        retriever_type = AdaptiveGraphRetriever
+        seed_features, walk_features = SEED_FEATURES, WALK_FEATURES
+        grid_settings = GRID
+        if kind == "hybrid_vec":
+            from niyam.graph.adaptive_vec import VectorAdaptiveGraphRetriever
+
+            retriever_type = VectorAdaptiveGraphRetriever
+            seed_features, walk_features = VEC_SEED_FEATURES, VEC_WALK_FEATURES
+            grid_settings = [(CHOSEN.protect, CHOSEN.max_walked)]
         if kind == "bm25":
             seeds = bm25
         else:
@@ -150,7 +170,7 @@ def main():
 
             seeds = build_hybrid_retriever(passages, bm25=bm25)
         dummy = Scorer({}, 0.0)
-        retriever = AdaptiveGraphRetriever(
+        retriever = retriever_type(
             seeds,
             backend,
             passages,
@@ -160,24 +180,24 @@ def main():
             keywords=bm25,
         )
         plans = [(d, set(item.gold_pids), retriever.plan(item.question)) for d, item in items]
-        xs, ys, ws, fs = rows(plans, folds, SEED_FEATURES, "seed")
-        xw, yw, ww, fw = rows(plans, folds, WALK_FEATURES, "walk")
+        xs, ys, ws, fs = rows(plans, folds, seed_features, "seed")
+        xw, yw, ww, fw = rows(plans, folds, walk_features, "walk")
         seed_cv, walk_cv = {}, {}
         for f in range(FOLDS):
-            seed_cv[f] = scorer(fit(xs[fs != f], ys[fs != f], ws[fs != f]), SEED_FEATURES)
-            walk_cv[f] = scorer(fit(xw[fw != f], yw[fw != f], ww[fw != f]), WALK_FEATURES)
+            seed_cv[f] = scorer(fit(xs[fs != f], ys[fs != f], ws[fs != f]), seed_features)
+            walk_cv[f] = scorer(fit(xw[fw != f], yw[fw != f], ww[fw != f]), walk_features)
         print(f"\n{kind} seeds: {len(ys)} seed rows, {len(yw)} walk rows, {int(yw.sum())} gold")
         base = baseline(plans)
         print(f"  {'search only':<22}", line(base))
         grid = {}
-        for protect, max_walked in GRID:
+        for protect, max_walked in grid_settings:
             s = Settings(protect=protect, pool=10, walk_from=20, max_walked=max_walked)
             result = evaluate(plans, seed_cv, walk_cv, folds, s)
             grid[f"protect={protect},max_walked={max_walked}"] = result
             mark = " (chosen)" if s == CHOSEN else ""
             print(f"  protect {protect} max {max_walked}{mark:<9}", line(result))
-        seed_all = scorer(fit(xs, ys, ws), SEED_FEATURES)
-        walk_all = scorer(fit(xw, yw, ww), WALK_FEATURES)
+        seed_all = scorer(fit(xs, ys, ws), seed_features)
+        walk_all = scorer(fit(xw, yw, ww), walk_features)
         same = dict.fromkeys(range(FOLDS), seed_all), dict.fromkeys(range(FOLDS), walk_all)
         fitted = evaluate(plans, *same, folds, CHOSEN)
         print(f"  {'fitted on all dev':<22}", line(fitted))
@@ -188,6 +208,8 @@ def main():
             "dev_cross_validated": grid,
             "dev_fitted": fitted,
         }
+        if kind == "hybrid_vec":
+            output["seeds"][kind]["features"] = {"seed": seed_features, "walk": walk_features}
     args.output.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
     print(f"\nWrote {args.output}")
 

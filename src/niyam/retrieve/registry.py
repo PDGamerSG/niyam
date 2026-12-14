@@ -16,6 +16,7 @@ RETRIEVERS: dict[str, str] = {
     "graph_hybrid": "niyam.graph.retriever:build_graph_hybrid_retriever",
     "graph_adaptive": "niyam.graph.adaptive:build_graph_adaptive_retriever",
     "graph_hybrid_adaptive": "niyam.graph.adaptive:build_graph_hybrid_adaptive_retriever",
+    "graph_hybrid_adaptive_vec": "niyam.graph.adaptive_vec:build_retriever",
 }
 
 
