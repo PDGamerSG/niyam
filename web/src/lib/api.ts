@@ -61,6 +61,19 @@ export type WalkDecision = {
   citation: string
 }
 
+/** One HydraDB read made for an answer, in order. */
+export type GraphRead = {
+  label: string
+  kind: string
+  ms: number
+  rows: number
+  consistency: string | null
+  bookmark: string | null
+  correlation_id: string
+}
+
+export type Coverage = { missing_terms: string[]; note: string }
+
 export type AskResponse = {
   answer: string
   language: string
@@ -74,6 +87,11 @@ export type AskResponse = {
   graph_consistency?: string | null
   /** Adaptive walk decisions; empty unless the retriever is an adaptive one. */
   walk?: WalkDecision[]
+  request_id?: string
+  /** Every HydraDB read behind this answer, tagged with one correlation id. */
+  graph_reads?: GraphRead[]
+  /** Question words found nowhere in the corpus. */
+  coverage?: Coverage | null
   retriever_used: string
   degraded: boolean
   degraded_reasons: string[]
@@ -237,6 +255,32 @@ export type TimelineEntry = {
   effective_date: string | null
   source: string
   text: string
+}
+
+export type CentralityMeasure = "pagerank" | "betweenness" | "in_degree"
+
+export type Centrality = {
+  computed_at: string
+  hydradb_version?: string | null
+  gds_version?: string | null
+  method?: string | null
+  source_bookmark?: string | null
+  timings_ms?: Record<string, number>
+  measure: CentralityMeasure
+  rules: {
+    rank: number
+    pid: string
+    document: string
+    passage_id: string
+    pagerank: number | null
+    betweenness: number | null
+    in_degree: number | null
+  }[]
+}
+
+export type ImpactReportSummary = {
+  counts: { dependents: number; obligations: number; changes: number }
+  [key: string]: unknown
 }
 
 export type SearchHit = {
@@ -409,6 +453,36 @@ export const api = {
   replay: (pid: string, effective: string, knownAt?: string) =>
     request<Replay>(`/passages/${encodeURIComponent(pid)}/replay${q({ effective, known_at: knownAt })}`),
   timeline: (pid: string) => request<TimelineEntry[]>(`/passages/${encodeURIComponent(pid)}/timeline`),
+
+  // Graph insight and reports
+  centrality: (measure: CentralityMeasure, limit = 20) =>
+    request<Centrality>(`/rules/centrality${q({ measure, limit })}`),
+  impactSummary: (pid: string, hops = 3) =>
+    request<ImpactReportSummary>(`/passages/${encodeURIComponent(pid)}/impact-report${q({ hops, format: "json" })}`),
+  /** The report as Markdown text, and the file name the API suggests. */
+  impactMarkdown: async (pid: string, hops = 3) => {
+    const response = await fetch(
+      `/api/passages/${encodeURIComponent(pid)}/impact-report${q({ hops, format: "markdown" })}`
+    ).catch(() => {
+      throw new ApiError(0, "The Niyam API is not reachable.")
+    })
+    if (!response.ok) throw new ApiError(response.status, `Request failed with status ${response.status}`)
+    const disposition = response.headers.get("content-disposition") ?? ""
+    const name = /filename="?([^";]+)"?/i.exec(disposition)?.[1]
+    return { text: await response.text(), name }
+  },
+}
+
+/** Save text as a file the viewer downloads. */
+export function downloadText(text: string, name: string, type = "text/markdown;charset=utf-8") {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const a = document.createElement("a")
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 
 /** A title and next step for any API error, in the interface's words. */

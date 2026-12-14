@@ -3,7 +3,7 @@ import { Link } from "react-router"
 import { CheckIcon, CopyIcon, MinusIcon } from "lucide-react"
 import { toast } from "sonner"
 
-import { passageRef, type PathStep, type WalkDecision } from "@/lib/api"
+import { passageRef, type GraphRead, type PathStep, type WalkDecision } from "@/lib/api"
 import { formatMs, retrieverLabel, ruleLabel } from "@/lib/rules"
 import { cn } from "@/lib/utils"
 import type { EvidencePassage } from "@/components/evidence"
@@ -19,6 +19,8 @@ export type Run = {
   links: PathStep[]
   connections: PathStep[][]
   walk: WalkDecision[]
+  graphReads?: GraphRead[]
+  requestId?: string | null
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -27,7 +29,9 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export function RunSteps({ run, className }: { run: Run; className?: string }) {
   const seeds = run.cited.filter((p) => !p.origin || p.origin === "seed").length
   const walked = run.cited.length - seeds
-  const longest = run.connections.reduce((m, p) => Math.max(m, p.length), 0)
+  // Paths of one hop repeat the direct citations; only longer ones add something.
+  const longer = run.connections.filter((p) => p.length > 1)
+  const longest = longer.reduce((m, p) => Math.max(m, p.length), 0)
   const graphUsed = run.retriever.startsWith("graph")
   const admitted = run.walk.filter((w) => w.admitted).length
 
@@ -58,12 +62,12 @@ export function RunSteps({ run, className }: { run: Run; className?: string }) {
     {
       title: "Connect the answer's rules",
       body:
-        run.links.length || run.connections.length ? (
+        run.links.length || longer.length ? (
           <>
             {plural(run.links.length, "citation")} join the cited rules directly
-            {run.connections.length > 0 && (
+            {longer.length > 0 && (
               <>
-                , and {plural(run.connections.length, "longer path")} of up to {longest} hops link them through other rules
+                , and {plural(longer.length, "longer path")} of up to {longest} hops link them through other rules
               </>
             )}
             .
@@ -71,7 +75,7 @@ export function RunSteps({ run, className }: { run: Run; className?: string }) {
         ) : (
           "The cited rules do not cite each other."
         ),
-      on: run.links.length + run.connections.length > 0,
+      on: run.links.length + longer.length > 0,
     },
   ]
 
@@ -139,7 +143,53 @@ export function RunSteps({ run, className }: { run: Run; className?: string }) {
           The graph state is a HydraDB bookmark: it names the exact version of the graph this answer read.
         </p>
       )}
+      {run.graphReads && run.graphReads.length > 0 && <GraphReads reads={run.graphReads} requestId={run.requestId} />}
     </div>
+  )
+}
+
+/** Every HydraDB read behind the answer, in order, as a small timeline. */
+function GraphReads({ reads, requestId }: { reads: GraphRead[]; requestId?: string | null }) {
+  const total = reads.reduce((t, r) => t + r.ms, 0)
+  const longest = Math.max(...reads.map((r) => r.ms), 1)
+  const correlation = reads.find((r) => r.correlation_id)?.correlation_id
+  return (
+    <section aria-labelledby="graph-reads" className="flex flex-col gap-2.5 border-t border-white/10 pt-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 id="graph-reads" className="text-[0.84rem] font-semibold text-night-ink">
+          HydraDB reads
+        </h3>
+        <span className="figure text-[0.76rem] text-night-ink/55">
+          {reads.length} in {formatMs(total)}
+        </span>
+      </div>
+      <ol className="flex flex-col gap-2">
+        {reads.map((r, i) => (
+          <li key={`${r.label}-${i}`} className="flex flex-col gap-1">
+            <div className="flex items-baseline justify-between gap-2 text-[0.78rem]">
+              <span className="min-w-0 truncate text-night-ink/85" title={r.label}>
+                {r.label}
+              </span>
+              <span className="figure shrink-0 text-night-ink/55">
+                {formatMs(r.ms)}, {plural(r.rows, "row")}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/8">
+                <span className="block h-full rounded-full bg-thread/80" style={{ width: `${Math.max(3, (r.ms / longest) * 100)}%` }} />
+              </span>
+              <code className="shrink-0 font-mono text-[0.68rem] text-night-ink/50">{r.kind}</code>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {(correlation || requestId) && (
+        <p className="text-[0.72rem] leading-snug text-night-ink/50">
+          Every read for this answer carries the correlation id{" "}
+          <code className="font-mono text-night-ink/70">{correlation || requestId}</code>.
+        </p>
+      )}
+    </section>
   )
 }
 
