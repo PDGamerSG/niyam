@@ -44,6 +44,22 @@ class BenchmarkItem(BaseModel):
         return (self.source_pid, self.target_pid)
 
 
+class RetrievalItem(BaseModel):
+    """A question scored on retrieval only, with any number of gold passages.
+
+    Used for ObliQA and ObliQA-MP, which have no reference answers, and for
+    ObliQA-XRef when it is reported next to them.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    item_id: str
+    question: str
+    gold_pids: tuple[str, ...]
+    dataset: str = ""
+    split: str = ""
+
+
 Relation = Literal["REFERS_TO", "PART_OF", "DEFINES", "USES_TERM", "SUPERSEDES"]
 
 
