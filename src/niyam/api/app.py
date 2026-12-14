@@ -37,6 +37,7 @@ from niyam.api.schemas import (
     PassageOut,
     ReferencesResponse,
 )
+from niyam.graph.backend import capture_reads
 from niyam.temporal.history import UnknownRule, impact, to_utc
 from niyam.temporal.models import AmendmentResult, ChangeSet, ImpactedRule, RuleVersion
 from niyam.types import Passage, PathStep, Retrieval
@@ -135,12 +136,7 @@ def _links_between(services: Services, pids: list[str]) -> list[PathStep]:
     carries a walk path. The edge between them is still the reason they belong in
     one answer, so it is read from the graph and shown.
     """
-    if len(pids) < 2:
-        return []
-    try:
-        edges = services.backend().out_edges(pids)
-    except Exception:  # noqa: BLE001 - the answer stands without the extra links
-        return []
+    edges = services.backend().out_edges(pids)
     wanted = set(pids)
     return [edge for edge in edges if edge.to_pid in wanted and edge.to_pid != edge.from_pid]
 
@@ -171,7 +167,9 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
     except TranslatorError as error:
         raise _unavailable_error("translator", error) from error
 
-    retrieval, used, notes = _retrieve(services, request.retriever, question, request.k)
+    with capture_reads() as stamp:
+        retrieval, used, notes = _retrieve(services, request.retriever, question, request.k)
+    graph_failed = used != request.retriever and request.retriever in ("graph", "graph_hybrid")
 
     answerer = services.answerer(request.show_paths)
     try:
@@ -189,16 +187,27 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
             notes.append(f"answer not translated to {lang} ({error}); returned in English")
 
     cited = _cited(services, retrieval, answer.cited_pids)
-    paths = _unique_steps(
-        (answer.paths or [step for c in cited for step in c.path])
-        + _links_between(services, [c.pid for c in cited])
-    )
+    pids = [c.pid for c in cited]
+    links, connections = [], []
+    if not graph_failed and len(pids) > 1:
+        with capture_reads() as extra:
+            try:
+                links = _links_between(services, pids)
+                connections = services.backend().connections(pids)
+            except (RuntimeError, OSError, ValueError) as error:
+                notes.append(f"citation connections unavailable ({error})")
+        if stamp.bookmark is None:
+            stamp = extra
+    paths = _unique_steps((answer.paths or [step for c in cited for step in c.path]) + links)
     return AskResponse(
         answer=text,
         language=lang,
         answer_english=answer.text,
         cited=cited,
         paths=paths,
+        connections=connections,
+        graph_bookmark=None if graph_failed else stamp.bookmark,
+        graph_consistency=None if graph_failed else stamp.consistency,
         retriever_used=used,
         degraded=bool(notes),
         degraded_reasons=notes,
@@ -325,8 +334,13 @@ def health(services: ServicesDep) -> HealthResponse:
     except Exception as error:  # noqa: BLE001
         corpus = CheckResult(ok=False, detail=str(error))
 
+    admin = None
     try:
         backend = services.backend()
+        from niyam.graph.hydra import HydraBackend, admin_health
+
+        if isinstance(backend, HydraBackend):
+            admin = admin_health()
         backend.out_edges(["health-check"])
         graph = CheckResult(ok=True, detail="reachable")
     except Exception as error:  # noqa: BLE001
@@ -350,6 +364,7 @@ def health(services: ServicesDep) -> HealthResponse:
     checks = (corpus, graph, llm, translator)
     return HealthResponse(
         status="ok" if all(c.ok for c in checks) else "degraded",
+        hydradb=admin,
         corpus=corpus,
         graph=graph,
         llm=llm,

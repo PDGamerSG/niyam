@@ -7,6 +7,8 @@ import json
 import random
 import time
 from contextlib import closing, contextmanager
+from pathlib import Path
+from typing import Annotated
 
 import typer
 
@@ -23,7 +25,7 @@ def _backend():
     try:
         with closing(open_backend()) as backend:
             yield backend
-    except RuntimeError as exc:
+    except (RuntimeError, ValueError, OSError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc
 
@@ -53,6 +55,11 @@ def build(rebuild: bool = False, limit: int | None = None):
     from selfgraph.errors import StoreError
 
     from niyam.graph.build import build as load
+    from niyam.graph.hydra import database_name
+
+    # The SelfGraph writer still targets the default database.
+    if database_name() not in (None, "default"):
+        raise typer.BadParameter("NIYAM_HYDRADB_DATABASE selects reads only. Build uses default.")
 
     settings = get_settings()
     if limit is not None and limit <= 0:
@@ -148,3 +155,72 @@ def compare(split: str = "dev"):
                 f"Recall@10 {_ratio(recall, 2 * len(items))} "
                 f"mean {elapsed / max(1, len(items)):.2f} ms/question"
             )
+
+
+@app.command()
+def path(from_pid: str, to_pid: str, max_hops: int = 4, limit: int = 3):
+    """Find directed citation paths, shortest first."""
+    from niyam.graph.backend import check_bounds
+
+    try:
+        check_bounds(max_hops, limit)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    with _backend() as backend:
+        paths = backend.citation_paths(from_pid, to_pid, max_hops, limit)
+    if not paths:
+        typer.echo(f"no path within {max_hops} hops")
+    for steps in paths:
+        typer.echo(json.dumps([step.model_dump() for step in steps]))
+
+
+@app.command()
+def dependents(pid: str, hops: int = 3):
+    """Show each citing rule with its path back to this rule."""
+    if not 1 <= hops <= 3:
+        raise typer.BadParameter("Use 1 to 3 hops")
+    with _backend() as backend:
+        for rule in backend.dependents(pid, hops):
+            typer.echo(rule.model_dump_json())
+
+
+@app.command()
+def most_cited(limit: int = 20, refresh: bool = False):
+    """Rank rules by current incoming citations. Refresh both caches after a rebuild."""
+    from niyam.graph import analytics
+
+    if not 1 <= limit <= 100:
+        raise typer.BadParameter("Use a limit from 1 to 100")
+    with _backend() as backend:
+        settings = get_settings()
+        result = analytics.most_cited(backend, settings, limit, refresh=refresh)
+        if refresh:
+            analytics.document_citations(backend, settings, refresh=True)
+        typer.echo(result.model_dump_json())
+
+
+@app.command()
+def export(out: Annotated[Path, typer.Option(help="Destination JSON Lines file.")]):
+    """Stream current citations over HTTP. Replace the file only after a complete read."""
+    from tempfile import NamedTemporaryFile
+
+    import httpx
+
+    from niyam.graph.hydra import stream_citations
+
+    count = 0
+    temp = None
+    try:
+        with NamedTemporaryFile(dir=out.parent, mode="w", encoding="utf-8", delete=False) as f:
+            temp = Path(f.name)
+            for edge in stream_citations(get_settings()):
+                f.write(edge.model_dump_json() + "\n")
+                count += 1
+        temp.replace(out)
+    except (httpx.HTTPError, OSError, ValueError, KeyError, RuntimeError) as exc:
+        typer.echo(f"Export failed: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    finally:
+        if temp:
+            temp.unlink(missing_ok=True)
+    typer.echo(f"Exported {count} citations to {out}")

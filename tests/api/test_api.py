@@ -136,6 +136,7 @@ def test_ask_shows_citation_links_between_cited_passages(history, answerer):
     app.dependency_overrides.clear()
     assert [c["origin"] for c in body["cited"]] == ["seed", "seed"]
     assert body["paths"] == [EDGE.model_dump()]
+    assert body["connections"] == [[EDGE.model_dump()]]
 
 
 def test_ask_in_english_with_graph_paths(client):
@@ -153,6 +154,7 @@ def test_ask_in_english_with_graph_paths(client):
     assert target["path"][0]["evidence"] == "Rules 19.17.2"
     assert "redress" in target["quote"]
     assert body["paths"] == [EDGE.model_dump()]
+    assert body["connections"] == [[EDGE.model_dump()]]
     assert body["usage"]["input_tokens"] == 100
     assert body["latency_ms"] >= 0
 
@@ -366,3 +368,109 @@ def test_health_with_nothing_built_does_not_crash(tmp_path):
     assert body["corpus"]["ok"] is False and "make data" in body["corpus"]["detail"]
     assert body["graph"]["ok"] is False
     assert body["passages"] == 0
+
+
+def test_native_graph_routes(client):
+    response = client.get("/paths?from=p-src&to=p-time")
+    assert response.status_code == 200
+    paths = response.json()["paths"]
+    assert [len(path) for path in paths] == [1, 2]
+    assert paths[1][0]["evidence"] == EDGE.evidence
+    assert client.get("/paths?from=p-time&to=p-src&max_hops=2").json() == {
+        "paths": [],
+        "message": "no path within 2 hops",
+    }
+    assert client.get("/paths?from=unknown&to=p-time").status_code == 404
+    assert client.get("/paths?from=p-time&to=p-src&max_hops=0").status_code == 422
+    assert client.get("/passages/p-time/dependents?hops=4").status_code == 422
+    assert client.get("/passages/missing/dependents").status_code == 404
+    rules = client.get("/passages/p-time/dependents?hops=3").json()
+    assert {rule["pid"] for rule in rules} == {"p-src", "p-tgt"}
+    assert rules[0]["text"] == BY_PID[rules[0]["pid"]].text
+    assert all(rule["path"][0]["to_pid"] == "p-time" for rule in rules)
+
+
+def test_connections_use_uncited_intermediate_and_preserve_retrieval_stamp(client):
+    from niyam.graph.backend import active_read
+
+    class StampedRetriever(SeedsOnlyRetriever):
+        def retrieve(self, question, k=10):
+            active_read.get().bookmark = "sgk:1"
+            active_read.get().consistency = "causal"
+            return super().retrieve(question, k)
+
+    class StampedGraph(MemoryBackend):
+        def connections(self, pids):
+            active_read.get().bookmark = "sgk:2"
+            return super().connections(pids)
+
+    graph = StampedGraph(
+        [
+            EDGES[1],
+            PathStep(
+                from_pid="p-time", to_pid="p-tgt", relation="REFERS_TO", evidence="Rule 19.17.2"
+            ),
+        ]
+    )
+    client = make_client(
+        passages=CORPUS,
+        backend=graph,
+        answerer=FakeAnswerer(),
+        retrievers={"graph": StampedRetriever()},
+    )
+    body = client.post("/ask", json={"question": QUESTION, "language": "en"}).json()
+    assert body["graph_bookmark"] == "sgk:1" and body["graph_consistency"] == "causal"
+    assert body["paths"] == []
+    assert [s["to_pid"] for s in body["connections"][0]] == ["p-time", "p-tgt"]
+
+
+def test_read_timeout_falls_back_without_repeating_graph_work(client, answerer):
+    from unittest.mock import MagicMock
+
+    from niyam.graph.hydra import HydraBackend
+    from niyam.graph.retriever import GraphRetriever
+
+    driver = MagicMock()
+    run = driver.session.return_value.__enter__.return_value.run
+    run.side_effect = TimeoutError()
+    backend = HydraBackend(driver)
+    bm25 = BM25Retriever(CORPUS)
+    graph = GraphRetriever(bm25, backend, CORPUS)
+    client = make_client(
+        passages=CORPUS,
+        backend=backend,
+        answerer=answerer,
+        retrievers={"graph": graph, "bm25": bm25},
+    )
+    body = client.post("/ask", json={"question": QUESTION, "language": "en"}).json()
+    assert body["retriever_used"] == "bm25" and body["degraded"]
+    assert "timeout" in body["degraded_reasons"][0]
+    assert body["graph_bookmark"] is body["graph_consistency"] is None
+    run.assert_called_once()
+    assert len(answerer.questions) == 1
+    assert client.get("/paths?from=p-src&to=p-tgt").status_code == 503
+
+
+def test_reports(client, tmp_path):
+    from unittest.mock import MagicMock
+
+    from niyam.graph.hydra import HydraBackend
+
+    driver = MagicMock()
+    session = driver.session.return_value.__enter__.return_value
+    session.last_bookmarks.return_value.raw_values = {"sgk:1"}
+    session.run.return_value.data.side_effect = [
+        [{"sid": "passage:p-time", "n": 2}],
+        [{"src": "3 1", "dst": "7 1", "n": 2}, {"src": "3 2", "dst": "7 1", "n": 1}],
+    ]
+    services = Services(Settings(NIYAM_CACHE_DIR=tmp_path), backend=HydraBackend(driver))
+    app.dependency_overrides[get_services] = lambda: services
+    assert client.get("/rules/most-cited?limit=0").status_code == 422
+    assert client.get("/rules/most-cited?limit=1").json() == {
+        "rules": [{"pid": "p-time", "citations": 2}],
+        "graph_bookmark": "sgk:1",
+    }
+    assert client.get("/documents/citations").json() == {
+        "documents": [{"from_document_id": 3, "to_document_id": 7, "citations": 3}],
+        "graph_bookmark": "sgk:1",
+    }
