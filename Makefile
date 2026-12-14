@@ -1,4 +1,4 @@
-.PHONY: setup data hydradb graph index eval eval-smoke api mcp trust-demo test lint clean
+.PHONY: setup data data-general hydradb graph index eval eval-general eval-smoke api mcp trust-demo test lint clean
 
 PY := uv run
 
@@ -8,6 +8,10 @@ setup:            ## create the virtualenv and install
 
 data:             ## download the pinned ObliQA-XRef splits and the ADGM passage corpus
 	$(PY) niyam data download
+
+data-general:     ## download the pinned ObliQA and ObliQA-MP dev and test files
+	$(PY) niyam data download --corpus obliqa
+	$(PY) niyam data download --corpus obliqa-mp
 
 hydradb:          ## start a local HydraDB node
 	mkdir -p .hydradb/store
@@ -24,6 +28,15 @@ index: data       ## build the vector index used by the vector RAG baseline
 eval: graph index ## rerun every number in results/ on the official test split
 	$(PY) niyam eval run --split test
 	$(PY) niyam eval report
+	$(MAKE) eval-general
+
+GENERAL_RETRIEVERS := bm25,vector,hybrid,graph,graph_hybrid,graph_adaptive,graph_hybrid_adaptive
+
+eval-general: data-general graph index ## retrieval on the ObliQA-XRef, ObliQA and ObliQA-MP test splits
+	$(PY) niyam eval general --dataset obliqa-xref --split test --retrievers $(GENERAL_RETRIEVERS)
+	$(PY) niyam eval general --dataset obliqa --split test --retrievers $(GENERAL_RETRIEVERS)
+	$(PY) niyam eval general --dataset obliqa-mp --split test --retrievers $(GENERAL_RETRIEVERS)
+	$(PY) niyam eval general-report
 
 eval-smoke: graph index ## 25-question run to check the pipeline end to end
 	$(PY) niyam eval run --split test --limit 25 --tag smoke

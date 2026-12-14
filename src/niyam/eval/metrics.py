@@ -38,6 +38,29 @@ def retrieval_metrics(item: BenchmarkItem, pids: Sequence[str], k: int = 10) -> 
     }
 
 
+def general_metrics(gold_pids: Sequence[str], pids: Sequence[str], k: int = 10) -> dict:
+    """Score one ranking against any number of gold passages.
+
+    AllGold@k is 1 when every gold passage is in the top k. For a two-passage
+    ObliQA-XRef question it equals Both@k.
+    """
+    gold = set(gold_pids)
+    if not gold:
+        raise ValueError("Expected at least one gold passage")
+    ranked = list(dict.fromkeys(pids))
+    top = set(ranked[:k])
+    hits = [i for i, pid in enumerate(ranked[:10], 1) if pid in gold]
+    ap = sum(n / rank for n, rank in enumerate(hits, 1)) / len(gold)
+    dcg = sum(1 / log2(rank + 1) for rank in hits)
+    ideal = sum(1 / log2(rank + 1) for rank in range(1, min(len(gold), 10) + 1))
+    return {
+        f"Recall@{k}": len(gold & top) / len(gold),
+        f"AllGold@{k}": float(gold <= top),
+        "MAP@10": ap,
+        "nDCG@10": dcg / ideal,
+    }
+
+
 def estimate(values: np.ndarray, percentile: int | None = None) -> float:
     if percentile is None:
         return float(values.mean())
