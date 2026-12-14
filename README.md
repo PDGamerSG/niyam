@@ -116,6 +116,7 @@ make eval       # downloads the data, starts HydraDB, builds the graph, reruns e
 | See how an answer's sources cite each other | `connections` in `/ask` | HydraDB `algo.MSpaths` |
 | If this rule changes, what depends on it, to three hops | `GET /passages/{pid}/dependents` | HydraDB `algo.SSpaths` |
 | The most-cited rules, and which rulebooks cite which | `GET /rules/most-cited`, `GET /documents/citations` | Cypher aggregates |
+| Keystone rules (a change reaches the most of the rulebook) and bridge rules (they join separate parts) | `GET /rules/centrality`, the Insight page | HydraDB `gds.pageRank`, `gds.betweenness` and `algo.degree` on a citation-only edge type |
 | The source record behind every citation link | `GET /citations/{from}/{to}` | SelfGraph relation evidence |
 | Approve or reject an uncertain link, with a review trail | `POST /citations/{from}/{to}/review` | SelfGraph certification and decisions |
 | Every "must" in a passage as a record: actor, action, condition, deadline | `POST /passages/{pid}/obligations` | LLM extraction into SelfGraph entities, quotes verified |
@@ -134,7 +135,7 @@ make eval       # downloads the data, starts HydraDB, builds the graph, reruns e
 | The citation graph as a file | `niyam graph export` | HydraDB HTTP NDJSON streaming |
 | Health of the graph and the database | `GET /health`, `niyam trust readiness` | HydraDB `/readyz` and `/metrics`, SelfGraph readiness lint |
 
-Details: [docs/API.md](docs/API.md), [docs/HYDRADB.md](docs/HYDRADB.md), [docs/TRUST.md](docs/TRUST.md), [docs/GRAPH.md](docs/GRAPH.md).
+Details: [docs/API.md](docs/API.md), [docs/HYDRADB.md](docs/HYDRADB.md), [docs/CENTRALITY.md](docs/CENTRALITY.md), [docs/TRUST.md](docs/TRUST.md), [docs/GRAPH.md](docs/GRAPH.md).
 
 ### Web app
 
@@ -143,7 +144,7 @@ make web        # build web/ once; `make api` then serves it at http://localhost
 make web-dev    # or: hot reload on http://localhost:5180, next to `make api`
 ```
 
-The web app asks questions and shows the answer beside the rules it cites, with the citation that joins them. Each answer shows the HydraDB reads behind it, the walk's decisions, the answer check and an audit memo export; each rule page offers a change impact report. It also opens any rule with what it cites and what cites it, lists amendments, and shows the benchmark. The home page draws the whole corpus: 13,015 passages and 14,134 citations. The app calls the API under `/api`. With the API stopped, the recorded test-set answers still open. `make web-data` rebuilds its data files (graph, benchmark, examples) from `data/` and `results/`.
+The web app asks questions and shows the answer beside the rules it cites, with the citation that joins them. Each answer shows the HydraDB reads behind it, the walk's decisions, the answer check and an audit memo export; each rule page offers a change impact report. The Insight page ranks keystone and bridge rules. It also opens any rule with what it cites and what cites it, lists amendments, and shows the benchmark. The home page draws the whole corpus: 13,015 passages and 14,134 citations. The app calls the API under `/api`. With the API stopped, the recorded test-set answers still open. `make web-data` rebuilds its data files (graph, benchmark, examples) from `data/` and `results/`.
 
 ## How it works
 
