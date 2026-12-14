@@ -283,6 +283,27 @@ export type ImpactReportSummary = {
   [key: string]: unknown
 }
 
+export type ApplicabilityVerdict = "applies" | "does_not_apply" | "partly"
+
+export type Assessment = {
+  id: string
+  pid: string
+  verdict: ApplicabilityVerdict
+  reviewer: string
+  rationale: string
+  obligation_id?: string | null
+  status: "active" | "completed" | "reversed"
+  /** The rule changed after this assessment was made. */
+  stale: boolean
+  made_at: string
+  superseded_by?: string | null
+}
+
+export type ApplicabilityRegister = {
+  counts: { applies: number; does_not_apply: number; partly: number; stale: number }
+  items: (Assessment & { document: string; passage_id: string })[]
+}
+
 export type SearchHit = {
   pid: string
   document_id: number
@@ -453,6 +474,23 @@ export const api = {
   replay: (pid: string, effective: string, knownAt?: string) =>
     request<Replay>(`/passages/${encodeURIComponent(pid)}/replay${q({ effective, known_at: knownAt })}`),
   timeline: (pid: string) => request<TimelineEntry[]>(`/passages/${encodeURIComponent(pid)}/timeline`),
+
+  // Applicability register
+  applicability: (pid: string) =>
+    request<{ current: Assessment | null; history: Assessment[] }>(`/passages/${encodeURIComponent(pid)}/applicability`),
+  assess: (
+    pid: string,
+    body: { verdict: ApplicabilityVerdict; reviewer: string; rationale: string; obligation_id?: string }
+  ) =>
+    request<Assessment>(`/passages/${encodeURIComponent(pid)}/applicability`, { method: "POST", body: JSON.stringify(body) }),
+  withdrawAssessment: (pid: string, body: { reviewer: string; reason: string }) =>
+    request<Assessment | { ok: boolean }>(`/passages/${encodeURIComponent(pid)}/applicability/withdraw`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  applicabilityRegister: (filters: { verdict?: string; reviewer?: string; document?: string }) =>
+    request<ApplicabilityRegister>(`/applicability${q(filters)}`),
+  applicabilityExportUrl: (format: "csv" | "markdown") => `/api/applicability/export${q({ format })}`,
 
   // Graph insight and reports
   centrality: (measure: CentralityMeasure, limit = 20) =>

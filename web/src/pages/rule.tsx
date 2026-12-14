@@ -17,6 +17,7 @@ import {
 import { documentOf, evidenceQuote, ruleLabel } from "@/lib/rules"
 import { useResource, type Resource } from "@/lib/use-resource"
 import { cn } from "@/lib/utils"
+import { ApplicabilityCard } from "@/components/applicability"
 import { CitationLinkDialog, type LinkEnd } from "@/components/citation-link"
 import { ImpactReportButton } from "@/components/impact-report"
 import { Marked, RuleText } from "@/components/rule-text"
@@ -76,7 +77,8 @@ export function RulePage() {
               </div>
               {passage.data && <History pid={pid} current={passage.data} />}
             </article>
-            <aside className="flex min-w-0 flex-col gap-4 lg:pt-[5.4rem]">
+            <aside className="flex min-w-0 flex-col gap-6 lg:pt-[5.4rem]">
+              {passage.data && <ApplicabilityCard pid={pid} />}
               <Tabs defaultValue="cites">
                 <TabsList>
                   <TabsTrigger value="cites">
