@@ -529,3 +529,126 @@ A row of the memo's dependents table for the second one:
 
 The live node holds no stored obligations, reviews or amendments yet, so those
 lists are empty there. `tests/trust/test_impact.py` covers them on embedded Kuzu.
+
+## Applicability register and watchlist
+
+Routes in `src/niyam/api/routes_applicability.py`. The POST and DELETE routes write
+to the regulation graph, so they need the API key when `NIYAM_API_KEY` is set
+(`X-API-Key` or `Authorization: Bearer`). See [TRUST.md](TRUST.md#applicability-register)
+for how assessments and watches are stored.
+
+An `Assessment`:
+
+| Field | Meaning |
+|---|---|
+| `id` | the decision trace id |
+| `pid`, `document`, `document_id`, `passage_id` | the rule; `document` is the rulebook short name, such as `COBS` |
+| `verdict` | `applies`, `does_not_apply` or `partly` |
+| `reviewer`, `rationale`, `made_at` | who, why, when |
+| `obligation_id` | the obligation it is about, or null for the whole rule |
+| `status` | `active` (current), `completed` (superseded), `reversed` (withdrawn) |
+| `superseded_by`, `supersedes` | ids of the next and previous assessment of the rule |
+| `stale`, `stale_reason` | true when the rule was amended, or a step relation retired, after it was made |
+| `withdrawn_by`, `withdrawn_reason`, `withdrawn_at` | set when it was withdrawn |
+
+### `POST /passages/{pid}/applicability`
+
+Body `{"verdict", "reviewer", "rationale", "obligation_id"?}`. Returns the new
+`Assessment`. The rule's active assessment, if any, becomes `completed`.
+
+```json
+{"verdict": "partly", "reviewer": "Ben Lee", "rationale": "Only the retail book is in scope."}
+```
+
+```json
+{
+  "id": "decision:applicability-9f9c54f26e6d4cadb8b8832337dc78ed",
+  "pid": "p-time", "verdict": "partly", "reviewer": "Ben Lee",
+  "rationale": "Only the retail book is in scope.", "obligation_id": null,
+  "status": "active", "stale": false, "stale_reason": null,
+  "made_at": "2026-12-14T21:35:25.232680Z",
+  "superseded_by": null,
+  "supersedes": "decision:applicability-33a67b053edc4977954197c16e102c7d",
+  "withdrawn_by": null, "withdrawn_reason": null, "withdrawn_at": null,
+  "document": "COBS", "document_id": 3, "passage_id": "19.17.1"
+}
+```
+
+422 for an unknown verdict, an empty reviewer or rationale, or an obligation that is
+not stored for this passage. 404 for an unknown passage.
+
+### `GET /passages/{pid}/applicability`
+
+`{"current": Assessment | null, "history": [Assessment, ...], "amendments_checked": true}`.
+History is oldest first. In the example above the first assessment comes back with
+`"status": "completed"` and `"superseded_by": "decision:applicability-9f9c..."`.
+`amendments_checked` is false when the rule history could not be read.
+
+### `POST /passages/{pid}/applicability/withdraw`
+
+Body `{"reviewer", "reason"}`. Returns the withdrawn `Assessment` with
+`"status": "reversed"` and `withdrawn_by`, `withdrawn_reason`, `withdrawn_at` set.
+404 when the rule has no active assessment.
+
+### `GET /applicability?verdict=&reviewer=&document=`
+
+The active assessment of every assessed rule. `reviewer` matches part of the name;
+`document` takes a rulebook name (`COBS`, `PRU`, `FSMR`, any case) or a document id.
+Counts are over the listed items.
+
+```json
+{
+  "counts": {"applies": 0, "does_not_apply": 0, "partly": 1, "stale": 1},
+  "items": [
+    {"id": "decision:applicability-9f9c...", "pid": "p-time", "verdict": "partly",
+     "status": "active", "stale": true,
+     "stale_reason": "rule amended after this assessment: version 2 (Circular 7/2025), recorded 2026-12-14T21:35:25+00:00",
+     "document": "COBS", "document_id": 3, "passage_id": "19.17.1", "...": "..."}
+  ],
+  "amendments_checked": true
+}
+```
+
+### `GET /applicability/export?format=csv|markdown`
+
+The register as a file (`Content-Disposition: attachment`), with the same filters.
+
+```text
+document,passage_id,pid,verdict,reviewer,made_at,stale,rationale,obligation_id,id
+COBS,19.17.1,p-time,partly,Ben Lee,2026-12-14T21:35:25+00:00,yes,Only the retail book is in scope.,,decision:applicability-9f9c...
+```
+
+### `POST /watchlist/{pid}` and `DELETE /watchlist/{pid}?reviewer=`
+
+POST body `{"reviewer"}`. Both return
+`{"pid", "reviewer", "watching", "watched_at", "removed_at", "preference_id"}`.
+DELETE answers 404 when the reviewer does not watch the rule.
+
+### `GET /watchlist?reviewer=&since=&by=recorded&hops=2`
+
+Watched rules (all reviewers when `reviewer` is empty), with the amendments to each
+rule and to the rules that cite it within `hops` (1 or 2). Changes are listed from
+`since`, or from `watched_at`. `by=recorded` uses the time an amendment was stored,
+`by=effective` its effective date. Only dependents with a change are listed;
+`dependents` is the count of all of them.
+
+```json
+{
+  "by": "recorded", "hops": 2, "dependents_checked": true, "changes_checked": true,
+  "items": [
+    {
+      "pid": "p-time", "document": "COBS", "document_id": 3, "passage_id": "19.17.1",
+      "reviewer": "Asha Rao", "watched_at": "2026-12-14T21:35:25.517856Z",
+      "since": "2026-12-14T21:35:25.517856Z", "changes": [], "dependents": 1,
+      "changed_dependents": [
+        {"pid": "p-src", "document": "COBS", "document_id": 3, "passage_id": "19.19.1.(1)",
+         "hops": 1,
+         "changes": [{"kind": "amended", "version": 2, "previous_version": 1,
+                      "effective_date": "2025-05-01T00:00:00Z",
+                      "source": "Circular 8/2025", "new_text": "Refund within one day.",
+                      "...": "..."}]}
+      ]
+    }
+  ]
+}
+```

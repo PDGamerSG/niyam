@@ -2,7 +2,7 @@
 exists.
 
 Assessments are SelfGraph decision traces in the regulation graph (see
-`niyam.trust.applicability`). The POST routes write, so the access control in
+`niyam.trust.applicability`). The POST and DELETE routes write, so the access control in
 `niyam.api.security` asks for the API key when `NIYAM_API_KEY` is set. The stale
 flag reads the rule history; when it cannot be opened the flag only covers retired
 step relations and the response says `amendments_checked: false`.

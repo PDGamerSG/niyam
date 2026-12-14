@@ -14,6 +14,8 @@ judge prompts, so the published benchmark does not move.
 | Obligation register | `insert.facts` (entities, relations, evidence) | `trust/obligations.py` |
 | Dated answers and audit replay | `neighbors(as_of=, known_at=)`, `diff(...).timeline()` | `temporal/history.py` |
 | Change impact report | `algo.SSpaths` (through `dependents`), decision traces, `relations.iterate`, `relations.list` | `trust/impact.py`, `GET /passages/{pid}/impact-report` |
+| Applicability register | `decisions.create`, `decisions.update(status=)`, `decisions.iterate(status=)` | `trust/applicability.py`, `GET /applicability` |
+| Watchlist | `preferences.create`, `preferences.update`, `preferences.versions` | `trust/watchlist.py`, `GET /watchlist` |
 | Agent access | `selfgraph mcp --read-only`, over stdio or streamable HTTP with a bearer token | `make mcp`, `make mcp-http` |
 
 The HTTP routes are in `src/niyam/api/routes_trust.py`. The CLI group is
@@ -596,6 +598,7 @@ Limits of the HTTP mode in 0.3.0:
 | Replay and timeline | embedded Kuzu (tests and demo) |
 | MCP read-only server | embedded Kuzu (stdio); local HydraDB node, read-only (HTTP with token) |
 | Change impact report | unit tests (MemoryBackend, embedded Kuzu); local HydraDB node, read-only |
+| Applicability register and watchlist | embedded Kuzu and MemoryBackend (tests); local HydraDB node, read-only: a live passage has the current `PART_OF` relation that an assessment uses as its step |
 
 Nothing in this work wrote to the live HydraDB node.
 
@@ -621,6 +624,72 @@ It only reads. See [API.md](API.md#change-impact-report) for the fields.
 On the local node, the most cited rule (document 28, passage 7.2.1, cited directly by 68 passages) has 116
 dependents within 3 hops, and the report took 0.53 s.
 
+## Applicability register
+
+For each rule, a named reviewer records whether it applies to the firm: "applies",
+"does_not_apply" or "partly", with a rationale. The routes are in
+`src/niyam/api/routes_applicability.py`; see
+[API.md](API.md#applicability-register-and-watchlist) for the bodies.
+
+Each assessment is a SelfGraph decision trace in the regulation graph:
+
+| Trace field | Value |
+|---|---|
+| `id` | `decision:applicability-<random hex>` |
+| `steps` | the passage's `PART_OF` relation, then the obligation's `FROM_PASSAGE` relation when `obligation_id` is given |
+| `actor_entity` | the `Reviewer` entity, created on first use |
+| `summary` | the verdict |
+| `rationale` | the reason the reviewer gave |
+| `event_time` | when the assessment was made |
+| `status` | `active`, `completed` or `reversed` |
+
+A decision step has to be a stored relation. Every passage has exactly one
+`PART_OF` relation (to its parent passage or its document), so that is the step
+that ties the trace to the rule.
+
+- **Supersede.** A new assessment of a rule marks the active one `completed` with
+  `decisions.update(status="completed")`. The new trace's title ends with
+  `; supersedes <old id>`, so the link is stored in the graph. Reading it back,
+  the old one has `superseded_by` and the new one has `supersedes`.
+- **Withdraw.** `withdraw` marks the active assessment `reversed`. Who withdrew it
+  and why are written as a second trace, `decision:applicability-withdrawal-...`,
+  with summary `withdrawn` and the same steps. The original rationale is kept.
+  Nothing is deleted.
+- **Register.** The active assessment of every assessed rule, read with
+  `decisions.iterate(status="active")`. Filters: verdict, reviewer (part of the
+  name, any case) and document (a rulebook name such as `COBS`, from
+  `niyam.graph.aliases`, or a document id). Counts by verdict and of stale items
+  are over the listed items. A rule whose last assessment was withdrawn is not in
+  the register.
+- **Stale flag.** An assessment is stale when the rule changed after it was made.
+  The check reads the rule history (`RuleHistory.history`): an amendment
+  (version 2 or later) recorded after the assessment makes it stale, and
+  `stale_reason` names the version and its source. Amendments live in the rule
+  history namespace, not in the regulation graph, so SelfGraph's
+  `stale_decision_step` lint does not see them. The flag also applies the same test
+  as that lint: a step relation that is no longer current (for example after a
+  graph rebuild) makes the assessment stale. If the rule history cannot be opened,
+  only the second test runs and the response says `amendments_checked: false`.
+- **Export.** `GET /applicability/export?format=csv|markdown` returns the register
+  as a file, with the same filters.
+
+## Watchlist
+
+A reviewer watches rules and sees what changed in them, and in the rules that cite
+them, since a date. The web app does not use it yet.
+
+- Storage: one SelfGraph preference per reviewer and rule. Subject: the
+  `Reviewer` entity. Key: `watches`. Value: the `Passage` entity. Properties:
+  `pid`, `watching`, `watched_at`, `removed_at`. The id is SelfGraph's derived
+  preference id, so watching a rule twice finds the same record.
+- Removing a rule writes a new version with `watching: false`
+  (`preferences.update`). `preferences.versions(id)` keeps every version.
+- Changes are amendments from `RuleHistory.changes`, by the time they were recorded
+  (default) or by effective date, from `since` or from when the rule was put on
+  the list. Dependents are the rules that cite the watched rule within 1 or 2 hops,
+  from `GraphBackend.dependents`. Only dependents with a change are listed, with
+  their count.
+
 ## Limits
 
 - The live graph has no evidence until the build runs once more (see below).
@@ -645,6 +714,15 @@ dependents within 3 hops, and the report took 0.53 s.
 - Obligation extraction quality was checked on three passages only.
 - Replay follows rule text versions. Citation edges are not versioned, so a
   replay does not show the citation graph as it stood on that date.
+- The applicability register and the watchlist read every active decision trace
+  or every `watches` preference on each request. That is fine for hundreds of
+  assessments; a large register would need an index or a cache.
+- Like reviews, assessments and watches take the reviewer name from the request.
+  The API key protects the write routes, not who the reviewer is.
+- `niyam graph build --rebuild` deletes every entity in the namespace, including
+  Reviewer entities. Assessments and watches point at those entities and at
+  `PART_OF` relations, so after a rebuild they should be checked (this was not
+  tested).
 
 ## For the integrator
 
