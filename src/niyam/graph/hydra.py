@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from collections import Counter
 from collections.abc import Sequence
 from typing import Literal
@@ -21,6 +22,9 @@ from niyam.graph.backend import (
     capture_reads,
     check_bounds,
     dependent_rules,
+    read_label,
+    read_subject,
+    step_slug,
 )
 from niyam.graph.citations import Edge
 from niyam.graph.schema import NAMESPACE
@@ -49,10 +53,16 @@ def read_query(
     *,
     timeout: float | None = None,
     consistency: Literal["causal", "strong"] = "causal",
+    metadata: dict[str, str] | None = None,
 ) -> Query:
-    """Use strong reads after a write. Normal reads use HydraDB's causal default."""
-    metadata = {"hydradb.consistency": "strong"} if consistency == "strong" else None
-    return Query(cypher, timeout=timeout or read_timeout(), metadata=metadata)
+    """Use strong reads after a write. Normal reads use HydraDB's causal default.
+
+    `metadata` adds Bolt transaction metadata, for example `hydradb.correlation_id`.
+    """
+    merged = dict(metadata or {})
+    if consistency == "strong":
+        merged["hydradb.consistency"] = "strong"
+    return Query(cypher, timeout=timeout or read_timeout(), metadata=merged or None)
 
 
 def _citation_path(path, incoming: bool) -> list[PathStep]:
@@ -101,17 +111,36 @@ class HydraBackend:
         timeout: float | None = None,
         consistency: Literal["causal", "strong"] = "causal",
         paths: bool = False,
+        label: str = "graph read",
+        kind: str = "cypher",
         **parameters,
     ):
-        query = read_query(cypher, timeout=timeout, consistency=consistency)
+        stamp = active_read.get()
+        label = read_label.get() or label
+        metadata = None
+        if stamp is not None and stamp.correlation_id:
+            # Tags for the node's query telemetry. They do not change the rows.
+            metadata = {
+                "hydradb.correlation_id": stamp.correlation_id,
+                "hydradb.caller.step": step_slug(label),
+            }
+        query = read_query(cypher, timeout=timeout, consistency=consistency, metadata=metadata)
         try:
             options = {"database": self.database} if self.database else {}
             with self.driver.session(**options) as session:
+                start = time.perf_counter()
                 result = session.run(query, ns=NAMESPACE, **parameters)
                 rows = [r["path"] for r in result] if paths else result.data()
-                if (stamp := active_read.get()) is not None:
-                    stamp.bookmark = next(iter(session.last_bookmarks().raw_values), None)
-                    stamp.consistency = consistency
+                ms = (time.perf_counter() - start) * 1000
+                if stamp is not None:
+                    stamp.record(
+                        label=label,
+                        kind=kind,
+                        ms=ms,
+                        rows=len(rows),
+                        consistency=consistency,
+                        bookmark=next(iter(session.last_bookmarks().raw_values), None),
+                    )
                 return rows
         except (DriverError, Neo4jError, OSError) as exc:
             if isinstance(exc, TimeoutError) or "timeout" in str(exc).lower():
@@ -133,6 +162,8 @@ class HydraBackend:
             hops=max_hops,
             limit=limit,
             paths=True,
+            label="shortest citation paths between two rules (algo.SPpaths)",
+            kind="algo.SPpaths",
         )
         return [
             steps
@@ -155,6 +186,8 @@ class HydraBackend:
             "relDirection: 'outgoing', maxLen: 3, pathCount: 1, pairwise: false, "
             "resultLimit: 2500}) YIELD path RETURN path",
             paths=True,
+            label=f"multi-hop connections among {read_subject.get()} (algo.MSpaths)",
+            kind="algo.MSpaths",
         )
         return [
             steps
@@ -174,6 +207,8 @@ class HydraBackend:
             t=_sk(NAMESPACE, "passage:" + pid),
             hops=hops,
             paths=True,
+            label=f"rules that cite this rule, up to {hops} hops (algo.SSpaths)",
+            kind="algo.SSpaths",
         )
         return dependent_rules(
             steps
@@ -187,13 +222,14 @@ class HydraBackend:
         return self.query(
             "MATCH (a:Entity) WHERE NOT a.ns <> $ns RETURN a.id AS iid, a.type AS kind",
             timeout=BATCH_TIMEOUT,
+            label="passage index",
         )
 
     def scan(self, entities, query):
         """Bound server memory while reading properties or counting outgoing edges."""
         for start in range(0, len(entities), 256):
             ids = [row["iid"] for row in entities[start : start + 256]]
-            yield from self.query(query, ids=ids, timeout=BATCH_TIMEOUT)
+            yield from self.query(query, ids=ids, timeout=BATCH_TIMEOUT, label="batch scan")
 
     def counts(self):
         nodes = self.entity_index()
@@ -218,6 +254,11 @@ class HydraBackend:
             "RETURN r.fa AS src, r.tb AS dst, r.etype AS kind, r.doc AS doc",
             ids=[_sk(NAMESPACE, "passage:" + pid) for pid in dict.fromkeys(pids)],
             types=list(relations),
+            label=(
+                f"citation edges into {read_subject.get()}, incoming"
+                if incoming
+                else f"citation edges from {read_subject.get()}, outgoing"
+            ),
         )
         return [
             Edge(
@@ -251,7 +292,11 @@ def open_backend(settings: Settings | None = None, *, timeout: float | None = No
     try:
         # A readiness probe must never become the audit stamp for an answer.
         with capture_reads():
-            backend.query("MATCH (a:Entity {id: 0}) RETURN a.id AS ready LIMIT 1", timeout=timeout)
+            backend.query(
+                "MATCH (a:Entity {id: 0}) RETURN a.id AS ready LIMIT 1",
+                timeout=timeout,
+                label="readiness probe",
+            )
     except Exception:
         backend.close()
         raise
