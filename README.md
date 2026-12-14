@@ -21,7 +21,32 @@ Compliance officers, regulatory lawyers and risk teams at banks, fintechs and as
 | Gold | reference answer and the source and target passage for every question |
 | Reported on | the official test split only; settings are tuned on dev |
 
-Every pipeline reads the same 13,015 passages, gets the same number of passages (10) and uses the same answer model and prompt. Results, with cost and latency per question, are in [docs/BENCHMARK.md](docs/BENCHMARK.md) once `make eval` has run.
+Every pipeline reads the same 13,015 passages, returns the same number of passages (10) and uses the same answer model and prompt. Settings were chosen on dev; test was run afterwards.
+
+### Results on the official test split (502 questions)
+
+Both@10 is the share of questions where both the citing rule and the cited rule are in the top 10. A citation-dependent question cannot be answered completely without both.
+
+| Pipeline | Both@10 | Recall@10 | Retrieval latency p50 |
+|---|---:|---:|---:|
+| Vector RAG (`bge-base-en-v1.5`) | 72.3% | 85.6% | 38.6 ms |
+| BM25 | 74.1% | 86.7% | 0.5 ms |
+| Hybrid (BM25 + vector, rank fusion) | 79.7% | 89.6% | 44.9 ms |
+| **Graph** (keyword seeds + citation walk in HydraDB, no vectors) | **96.4%** | **97.9%** | 24.8 ms |
+| **Graph with hybrid seeds** | **97.4%** | **98.6%** | 64.6 ms |
+
+**Matched controls.** The same seeds, with and without the graph walk:
+
+| Control | With the walk | Both@10 gain | Questions won / lost | McNemar p |
+|---|---|---:|---:|---:|
+| BM25 | Graph | +22.3 points | 114 / 2 | 1.6e-31 |
+| Hybrid | Graph with hybrid seeds | +17.7 points | 92 / 3 | 7.2e-24 |
+
+The graph is built from the corpus text only: 14,134 citation edges resolved from 10,793 citation mentions (91% resolved). The benchmark's gold pairs are never used to build it. Retrieval makes no paid API call for any pipeline.
+
+Full tables with confidence intervals, pair diagnostics and breakdowns: [docs/BENCHMARK.md](docs/BENCHMARK.md). The benchmark's reference answers are synthetic and validated by its authors' pipeline, not written by lawyers.
+
+**Answer accuracy, cost and latency per question.** `make eval` also answers every question with `claude-haiku-5-5` and grades it against the reference answer with `claude-sonnet-5-5`, recording tokens, cost and latency per question. That run is not complete yet for all five pipelines, so no answer-accuracy comparison is claimed here.
 
 ## Run it
 
@@ -47,7 +72,7 @@ make eval       # downloads the data, starts HydraDB, builds the graph, reruns e
 src/niyam/data       pinned benchmark download and loaders
 src/niyam/graph      citation resolver, SelfGraph schema, HydraDB build, graph retriever
 src/niyam/retrieve   BM25, vector RAG baseline, hybrid
-src/niyam/answer     answer prompt, LLM client, judge
+src/niyam/answer     LLM client, answer prompt, judge
 src/niyam/eval       metrics, runner, report
 src/niyam/api        HTTP API
 src/niyam/i18n       Indian-language questions and answers (Sarvam)
