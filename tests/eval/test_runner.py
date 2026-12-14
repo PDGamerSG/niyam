@@ -158,7 +158,7 @@ def test_skip_and_strict(settings, monkeypatch, caplog):
         runner.run(retrievers=("graph",), no_answers=True)
 
 
-def test_retrieval_cli_and_latest_report(settings, tmp_path):
+def test_retrieval_cli_and_latest_report(settings, tmp_path, monkeypatch):
     client = CliRunner()
     result = client.invoke(
         cli.app,
@@ -183,6 +183,35 @@ def test_retrieval_cli_and_latest_report(settings, tmp_path):
     assert "smoke.json" in text and "--no-answers" in text
     assert "Retrieval only" in text and "| bm25 | graph | Both@10 |" in text
     assert "| bm25 | graph | accuracy |" not in text
+    monkeypatch.setenv("NIYAM_LLM_BACKEND", "anthropic")
+    monkeypatch.setattr("niyam.answer.get_settings", lambda: settings)
     result = client.invoke(cli.app, ["run", "--split", "test"])
     assert result.exit_code == 1
     assert "ANTHROPIC_API_KEY" in result.output and "--no-answers" in result.output
+
+
+def test_real_factories_with_offline_completion_client(settings, monkeypatch):
+    from niyam import answer
+
+    models = []
+
+    class Client:
+        def complete(self, system, user, model, **kwargs):
+            models.append(model)
+            text = (
+                "ANSWER: Yes [P2]\nCITED: [P2]"
+                if model == settings.answer_model
+                else '{"label":"correct","rationale":"matches"}'
+            )
+            return answer.Completion(text, Usage(latency_ms=3, cost_usd=0.01, calls=1))
+
+    monkeypatch.setattr(answer, "get_settings", lambda: settings)
+    monkeypatch.setattr(answer, "LLMClient", lambda settings: Client())
+    summary = runner.run(retrievers=("graph",))
+    assert models == [settings.answer_model, settings.judge_model]
+    assert summary["judge_prompt"] == answer.JUDGE_PROMPT
+    assert summary["answer_prompt_hash"] == answer.ANSWER_PROMPT_HASH
+    assert summary["pipelines"]["graph"]["metrics"]["accuracy"] == 1
+    row = json.loads((settings.results_dir / "runs/test/graph.jsonl").read_text())
+    assert row["answer"]["cited_pids"] == ["p-tgt"]
+    assert row["grade"]["correct"]

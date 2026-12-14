@@ -24,15 +24,16 @@ logger = logging.getLogger(__name__)
 
 def _services() -> tuple[Answerer, Judge]:
     try:
-        from niyam.answer import build_answerer, build_judge
+        from niyam.answer import NoBackendError, build_answerer, build_judge
     except ImportError as exc:
         raise RuntimeError(
             "Answer backend unavailable. Install niyam.answer and configure ANTHROPIC_API_KEY "
             "or run with --no-answers."
         ) from exc
-    if not get_settings().anthropic_api_key:
-        raise RuntimeError("Set ANTHROPIC_API_KEY or run with --no-answers.")
-    return build_answerer(), build_judge()
+    try:
+        return build_answerer(), build_judge()
+    except NoBackendError as exc:
+        raise RuntimeError(f"{exc} For retrieval only, run with --no-answers.") from exc
 
 
 def _resume(path: Path, config: dict) -> dict[str, dict]:
@@ -155,6 +156,12 @@ def run(
         "answer_model": None if no_answers else settings.answer_model,
         "judge_model": None if no_answers else settings.judge_model,
     }
+    prompts = {}
+    if not no_answers:
+        from niyam.answer import ANSWER_PROMPT_HASH, JUDGE_PROMPT, JUDGE_PROMPT_HASH
+
+        config.update(answer_prompt_hash=ANSWER_PROMPT_HASH, judge_prompt_hash=JUDGE_PROMPT_HASH)
+        prompts["judge_prompt"] = JUDGE_PROMPT
     directory = settings.results_dir / "runs" / tag
     directory.mkdir(parents=True, exist_ok=True)
     runs = {}
@@ -188,6 +195,7 @@ def run(
     ordered = {name: runs[name] for name in retrievers if name in runs}
     summary = {
         **config,
+        **prompts,
         "tag": tag,
         "limit": limit,
         "count": len(items),

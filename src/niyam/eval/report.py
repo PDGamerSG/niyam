@@ -85,7 +85,9 @@ def render(summary: dict) -> str:
     else:
         lines += [
             f"Every pipeline used `{summary['answer_model']}` with the same prompt. "
-            f"The judge `{summary['judge_model']}` compared answers with the references.",
+            f"The judge `{summary['judge_model']}` compared answers with the references. "
+            f"Prompt hashes are `{summary['answer_prompt_hash']}` for answers "
+            f"and `{summary['judge_prompt_hash']}` for grading.",
             "",
         ]
     lines += [
@@ -198,7 +200,8 @@ def render(summary: dict) -> str:
         "## How to reproduce",
         "",
         "Run `make setup` with Python 3.12. For the full answer benchmark, configure "
-        "`ANTHROPIC_API_KEY`, start Docker and run `make eval`. The following commands "
+        "an [answer backend](ANSWERING.md), start Docker and run `make eval`. "
+        "The following commands "
         "reproduce this report from the project root.",
         "",
         "```sh",
