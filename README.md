@@ -58,6 +58,29 @@ make eval       # downloads the data, starts HydraDB, builds the graph, reruns e
 
 `make eval-smoke` runs 25 questions first. `make api` serves the HTTP API. `make test` runs the unit tests without a database or a key.
 
+## What it does
+
+| For the compliance user | How | Built on |
+|---|---|---|
+| Ask a question, get an answer with the rules used and the citation path | `POST /ask`, `niyam ask` | graph retrieval in HydraDB |
+| See how two rules are connected | `GET /paths`, `niyam graph path` | HydraDB `algo.SPpaths` |
+| See how an answer's sources cite each other | `connections` in `/ask` | HydraDB `algo.MSpaths` |
+| If this rule changes, what depends on it, to three hops | `GET /passages/{pid}/dependents` | HydraDB `algo.SSpaths` |
+| The most-cited rules, and which rulebooks cite which | `GET /rules/most-cited`, `GET /documents/citations` | Cypher aggregates |
+| The source record behind every citation link | `GET /citations/{from}/{to}` | SelfGraph relation evidence |
+| Approve or reject an uncertain link, with a review trail | `POST /citations/{from}/{to}/review` | SelfGraph certification and decisions |
+| Every "must" in a passage as a record: actor, action, condition, deadline | `POST /passages/{pid}/obligations` | LLM extraction into SelfGraph entities, quotes verified |
+| A rule is amended: history, the text as of a date, what changed | `POST /amendments`, `/history`, `/as-of`, `/changes` | SelfGraph versioned facts, supersede, `diff` |
+| The rule as the firm knew it on a past date | `GET /passages/{pid}/replay` | SelfGraph effective time and knowledge time |
+| A check on every answer: unsupported sentences and invented figures | `citation_check` in `/ask` | SelfGraph `check_citations` plus a strict figure check |
+| Which graph state produced this answer | `graph_bookmark` in `/ask` | HydraDB bookmarks and consistency modes |
+| Ask and read in Hindi, Tamil, Bengali and other Indian languages | `language` in `/ask` | Sarvam |
+| The regulation graph as a tool for an agent | `make mcp` | SelfGraph MCP server, read-only |
+| The citation graph as a file | `niyam graph export` | HydraDB HTTP NDJSON streaming |
+| Health of the graph and the database | `GET /health`, `niyam trust readiness` | HydraDB `/readyz` and `/metrics`, SelfGraph readiness lint |
+
+Details: [docs/API.md](docs/API.md), [docs/HYDRADB.md](docs/HYDRADB.md), [docs/TRUST.md](docs/TRUST.md), [docs/GRAPH.md](docs/GRAPH.md).
+
 ## How it works
 
 1. **Text to graph.** Each passage becomes a node. SelfGraph writes the document hierarchy (`PART_OF`), every resolved citation (`REFERS_TO`, with the citing phrase kept as evidence) and defined terms (`DEFINES`, `USES_TERM`) into HydraDB.
@@ -76,7 +99,8 @@ src/niyam/answer     LLM client, answer prompt, judge
 src/niyam/eval       metrics, runner, report
 src/niyam/api        HTTP API
 src/niyam/i18n       Indian-language questions and answers (Sarvam)
-src/niyam/temporal   versions, as-of queries, what changed
+src/niyam/temporal   versions, as-of queries, what changed, replay
+src/niyam/trust      evidence, reviewed citations, obligations, answer checks
 ```
 
 ## Licence
