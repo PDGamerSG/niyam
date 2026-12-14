@@ -32,6 +32,30 @@ open driver. The reports include the FastAPI TestClient request with the
 backend loaded. The export includes CLI startup and writing the file.
 The bookmark was `sgk:1:64656661756c74:64656661756c74:63656c6c2d30:98`.
 
+The graph has been written since then. From about 00:06 to 00:13 IST on
+15 December 2026, `niyam graph build` (without `--rebuild`) rewrote all 14,134
+`REFERS_TO` edges to carry SelfGraph evidence records. That moved the bookmark
+from 98 to 136. The edge set did not change, and retrieval Both@10 and
+Recall@10 on the test split were the same afterwards (see
+`results/test-answers.notes.md`, "Graph state"). The table below was measured
+at bookmark 98, before that upgrade, and has not been measured again.
+
+Some interactive reads were measured again at 02:41 IST on 15 December 2026, at
+bookmark `sgk:1:64656661756c74:64656661756c74:63656c6c2d30:136`, one run each
+with the same passages as the table. These times come from `graph_reads`: they
+cover running the read and fetching its rows, not decoding the paths in Python,
+so they are not exactly comparable with the table.
+
+| Read | Rows from the node | Observed |
+|---|---|---|
+| Readiness, causal and strong | 0 | 1.07 ms and 4.65 ms |
+| Edge query, four COBS passages | 8 outgoing, 3 incoming | 4.37 ms and 3.30 ms |
+| `algo.SPpaths`, 20.12.3 to 20.11 | 2 paths, 1 kept | 4.00 ms |
+| `algo.MSpaths`, all four passages | 6 paths | 6.17 ms |
+| `algo.SSpaths`, 20.11, 3 hops | 9 paths, 3 rules kept | 5.15 ms |
+
+The bookmark-98 measurements follow.
+
 | Use | Query or operation | Observed |
 |---|---|---|
 | Bolt readiness and consistency | `MATCH (a:Entity {id: 0}) RETURN a.id AS ready LIMIT 1` | causal 1.41 ms, strong 18.03 ms |
@@ -109,6 +133,48 @@ citations within a document. Both reports are JSON snapshots under
 `NIYAM_CACHE_DIR` (default `.cache`). Each keeps its own read bookmark.
 Run `uv run niyam graph most-cited --refresh` after changing the graph to
 replace both snapshots. Cache hits do not check for newer writes.
+
+## Reads behind each answer
+
+Every `/ask` response lists the HydraDB reads made for it in `graph_reads`,
+and returns a `request_id`. See [API.md](API.md#post-ask) for the fields.
+
+- **Correlation ids.** `/ask` makes one id per request (uuid4 hex). Every Bolt
+  read for that request carries Bolt transaction metadata
+  `hydradb.correlation_id` set to the id and `hydradb.caller.step` set to a
+  short form of the read's label, for example `links-among-cited-rules`.
+  Reads outside `/ask` (CLI, graph routes, reports) send no correlation tags.
+  A strong read also keeps `hydradb.consistency: strong`.
+- **What is recorded.** For each read that returned: a plain label, the kind
+  (`cypher`, `algo.MSpaths`, `algo.SPpaths`, `algo.SSpaths`), the time to run
+  it and fetch its rows, the number of rows or paths the node returned, the
+  consistency mode, the bookmark after the read and the correlation id. The
+  record is made in `HydraBackend.query` through `capture_reads`, so the
+  retrievers are unchanged.
+- **What is not recorded.** Reads that fail are not listed; the failure shows
+  in `degraded_reasons`. The readiness probe made when a backend is first
+  opened is not listed. HTTP reads (the citation export) send no correlation
+  header.
+- **Metadata does not change rows.** On 15 December 2026 at bookmark 136,
+  `graph` and `graph_adaptive` returned the same top 10 passage ids, in the
+  same order, for 25 ObliQA-XRef dev questions with and without the tags
+  (50 of 50 rankings, 100 tagged reads).
+- **Not verified.** The node accepts the metadata: every tagged read
+  succeeded. Whether it stores the id cannot be seen here. HydraDB's
+  failed-query telemetry, where the id would appear, needs the
+  `query-telemetry` build feature and a receiver. No receiver is set up for
+  this node, so this was not checked. The id lets Niyam's own record be
+  matched with the node's telemetry when that is set up. It is not proof that
+  the node logged the read.
+
+## Corpus coverage note
+
+`/ask` also returns `coverage`: question words that occur in no passage of the
+corpus, for example `GST` and `Mumbai`. It is a word lookup in a vocabulary
+built once from the corpus text, so it needs no HydraDB read and has no
+threshold. SelfGraph's `check_answerable` does a richer check, but on this
+HydraDB namespace it did not finish in 120 seconds for one question, because it
+reads every entity and relation in the namespace. So it is not run per request.
 
 ## Operations
 

@@ -12,6 +12,7 @@ import importlib
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from datetime import date
 from typing import Annotated, Literal
 
@@ -31,6 +32,8 @@ from niyam.api.schemas import (
     AskResponse,
     CheckResult,
     CitedPassage,
+    Coverage,
+    GraphRead,
     HealthResponse,
     HistoryResponse,
     LinkedPassage,
@@ -40,7 +43,7 @@ from niyam.api.schemas import (
 )
 from niyam.api.security import AccessControl
 from niyam.api.security import describe as describe_access
-from niyam.graph.backend import capture_reads
+from niyam.graph.backend import capture_reads, label_reads, new_correlation_id
 from niyam.temporal.history import UnknownRule, impact, to_utc
 from niyam.temporal.models import AmendmentResult, ChangeSet, ImpactedRule, RuleVersion
 from niyam.types import Passage, PathStep, Retrieval
@@ -176,6 +179,19 @@ def _links_between(services: Services, pids: list[str]) -> list[PathStep]:
     return [edge for edge in edges if edge.to_pid in wanted and edge.to_pid != edge.from_pid]
 
 
+def _coverage(services: Services, question: str, notes: list[str]) -> Coverage:
+    """Question words that occur in no passage of the corpus."""
+    try:
+        from niyam.trust.coverage import coverage
+    except ModuleNotFoundError:
+        return Coverage()
+    try:
+        return Coverage(**coverage(question, services.passages()))
+    except Exception as error:  # noqa: BLE001 - never lose an answer over the note
+        notes.append(f"coverage note unavailable ({error})")
+        return Coverage()
+
+
 def _check_answer(text: str, retrieval: Retrieval, notes: list[str]) -> dict | None:
     """Check the English answer against the passages it cites.
 
@@ -225,8 +241,10 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
         from niyam.i18n.retrieval import translated_retriever
 
         name, notes_before = translated_retriever(services, request.retriever)
-    with capture_reads() as stamp:
+    request_id = new_correlation_id()
+    with capture_reads(request_id) as stamp, label_reads(subject="the search results"):
         retrieval, used, notes = _retrieve(services, name, question, request.k)
+    reads = list(stamp.reads)
     notes[:0] = notes_before
     graph_failed = used != request.retriever and request.retriever in ("graph", "graph_hybrid")
 
@@ -249,15 +267,19 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
     pids = [c.pid for c in cited]
     links, connections = [], []
     if not graph_failed and len(pids) > 1:
-        with capture_reads() as extra:
+        with capture_reads(request_id) as extra:
             try:
-                links = _links_between(services, pids)
-                connections = services.backend().connections(pids)
+                with label_reads("links among cited rules"):
+                    links = _links_between(services, pids)
+                with label_reads(subject="cited rules"):
+                    connections = services.backend().connections(pids)
             except (RuntimeError, OSError, ValueError) as error:
                 notes.append(f"citation connections unavailable ({error})")
+        reads += extra.reads
         if stamp.bookmark is None:
             stamp = extra
     paths = _unique_steps((answer.paths or [step for c in cited for step in c.path]) + links)
+    coverage = _coverage(services, question, notes)
     return AskResponse(
         citation_check=_check_answer(answer.text, retrieval, notes),
         answer=text,
@@ -274,6 +296,9 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
         degraded_reasons=notes,
         usage=answer.usage,
         latency_ms=round((time.perf_counter() - start) * 1000, 1),
+        request_id=request_id,
+        graph_reads=[GraphRead(**asdict(read)) for read in reads],
+        coverage=coverage,
     )
 
 
@@ -437,7 +462,14 @@ def health(services: ServicesDep) -> HealthResponse:
 
 # Optional route groups. Each module exposes an APIRouter named `router`.
 # `routes_web` goes last: it serves the web app for any GET no other route answers.
-for _module in ("niyam.api.routes_graph", "niyam.api.routes_trust", "niyam.api.routes_web"):
+OPTIONAL_ROUTERS = (
+    "niyam.api.routes_graph",
+    "niyam.api.routes_trust",
+    "niyam.api.routes_insight",
+    "niyam.api.routes_reports",
+    "niyam.api.routes_web",
+)
+for _module in OPTIONAL_ROUTERS:
     try:
         app.include_router(importlib.import_module(_module).router)
     except ModuleNotFoundError as error:

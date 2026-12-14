@@ -7,12 +7,14 @@ a list of edges and is used in unit tests.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict, deque
 from collections.abc import Iterable, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol, runtime_checkable
+from uuid import uuid4
 
 from pydantic import BaseModel
 
@@ -28,23 +30,107 @@ class Dependent(BaseModel):
 
 
 @dataclass
+class GraphRead:
+    """One finished HydraDB read: what it was for, how long it took, what it returned."""
+
+    label: str
+    kind: str
+    ms: float
+    rows: int
+    consistency: str | None
+    bookmark: str | None
+    correlation_id: str
+
+
+@dataclass
 class ReadStamp:
+    """The reads made inside one `capture_reads` block.
+
+    `bookmark` and `consistency` describe the last read. `reads` keeps every read
+    in order. Reads that fail are not recorded. When `correlation_id` is set, each
+    Bolt read also carries it as transaction metadata.
+    """
+
     bookmark: str | None = None
     consistency: str | None = None
+    correlation_id: str | None = None
+    reads: list[GraphRead] = field(default_factory=list)
+
+    def record(
+        self,
+        *,
+        label: str,
+        kind: str,
+        ms: float,
+        rows: int,
+        consistency: str | None,
+        bookmark: str | None,
+    ) -> None:
+        self.bookmark = bookmark
+        self.consistency = consistency
+        self.reads.append(
+            GraphRead(
+                label=label,
+                kind=kind,
+                ms=round(ms, 3),
+                rows=rows,
+                consistency=consistency,
+                bookmark=bookmark,
+                correlation_id=self.correlation_id or "",
+            )
+        )
 
 
 # Retrievers and API routes can use different drivers in the same request.
 active_read: ContextVar[ReadStamp | None] = ContextVar("active_read", default=None)
+# A caller can name the reads in a block when the backend method alone does not say
+# what they are for, for example "links among cited rules" for `out_edges`.
+read_label: ContextVar[str | None] = ContextVar("read_label", default=None)
+# What the passages in a read are, in plain words, for the backend's own labels.
+read_subject: ContextVar[str] = ContextVar("read_subject", default="the given rules")
 
 
 @contextmanager
-def capture_reads():
-    stamp = ReadStamp()
+def capture_reads(correlation_id: str | None = None):
+    """Record the reads made in this block.
+
+    With a `correlation_id`, every Bolt read in the block is tagged with it. Pass the
+    same id to two blocks to tag both with one request.
+    """
+    stamp = ReadStamp(correlation_id=correlation_id)
     token = active_read.set(stamp)
     try:
         yield stamp
     finally:
         active_read.reset(token)
+
+
+@contextmanager
+def label_reads(label: str | None = None, *, subject: str | None = None):
+    """Name the reads in this block.
+
+    `label` replaces the backend's own label. `subject` only says which passages
+    the backend's label is about, for example "the search results".
+    """
+    tokens = []
+    if label is not None:
+        tokens.append((read_label, read_label.set(label)))
+    if subject is not None:
+        tokens.append((read_subject, read_subject.set(subject)))
+    try:
+        yield
+    finally:
+        for var, token in reversed(tokens):
+            var.reset(token)
+
+
+def new_correlation_id() -> str:
+    return uuid4().hex
+
+
+def step_slug(label: str) -> str:
+    """A short ASCII form of a label for `hydradb.caller.step`."""
+    return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:80] or "read"
 
 
 def check_bounds(max_hops: int, limit: int):
