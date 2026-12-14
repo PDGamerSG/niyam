@@ -1,4 +1,4 @@
-.PHONY: setup data hydradb graph index eval eval-smoke api test lint clean
+.PHONY: setup data hydradb graph index eval eval-smoke api mcp trust-demo test lint clean
 
 PY := uv run
 
@@ -30,6 +30,17 @@ eval-smoke: graph index ## 25-question run to check the pipeline end to end
 
 api:              ## serve the HTTP API
 	$(PY) uvicorn niyam.api.app:app --reload --port 8080
+
+mcp:              ## serve the regulation graph to MCP clients over stdio, read-only
+	SELFGRAPH_STORE=hydradb \
+	SELFGRAPH_URI="$${NIYAM_HYDRADB_URI:-bolt://127.0.0.1:7687}" \
+	SELFGRAPH_AUTH="$${NIYAM_HYDRADB_USER:-neo4j}:$${NIYAM_HYDRADB_TOKEN:-local-development-token-32-bytes}" \
+	SELFGRAPH_NAMESPACE=niyam-regulations \
+	SELFGRAPH_READ_ONLY=1 \
+	uv run --extra mcp selfgraph mcp --read-only
+
+trust-demo:       ## rule history and audit replay on an embedded graph, no server or key
+	$(PY) python -m niyam.temporal.demo
 
 test:
 	$(PY) pytest

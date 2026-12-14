@@ -25,6 +25,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.6", "respx>=0.21"]
+# SelfGraph's MCP server, for `make mcp` (read-only agent access to the graph)
+mcp = ["selfgraph[mcp]>=0.3.0"]
 
 [project.scripts]
 niyam = "niyam.cli:app"
