@@ -45,6 +45,25 @@ class WalkDecision(BaseModel):
     citation: str = ""  # the citing words on the edge
 
 
+class GraphRead(BaseModel):
+    """One HydraDB read made while serving a request, in the order it ran."""
+
+    label: str  # what the read was for, in plain words
+    kind: str  # "cypher", "algo.MSpaths", "algo.SPpaths" or "algo.SSpaths"
+    ms: float  # time to run the read and decode its rows, in milliseconds
+    rows: int  # rows or paths returned
+    consistency: str | None = None
+    bookmark: str | None = None
+    correlation_id: str
+
+
+class Coverage(BaseModel):
+    """Question words that occur in no passage of the corpus."""
+
+    missing_terms: list[str] = Field(default_factory=list)
+    note: str = ""
+
+
 class AskResponse(BaseModel):
     answer: str
     language: str
@@ -64,6 +83,12 @@ class AskResponse(BaseModel):
     degraded_reasons: list[str] = Field(default_factory=list)
     usage: Usage = Field(default_factory=Usage)
     latency_ms: float
+    # One id per request. Every HydraDB read for it carries this id as
+    # `hydradb.correlation_id`.
+    request_id: str = ""
+    # Every HydraDB read made for this answer. Empty when no graph read ran.
+    graph_reads: list[GraphRead] = Field(default_factory=list)
+    coverage: Coverage = Field(default_factory=Coverage)
 
 
 class PassageOut(BaseModel):
