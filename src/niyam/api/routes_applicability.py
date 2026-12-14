@@ -1,4 +1,4 @@
-"""Applicability register routes. `niyam.api.app` includes `router` when this module
+"""Applicability register and watchlist routes. `niyam.api.app` includes `router` when this module
 exists.
 
 Assessments are SelfGraph decision traces in the regulation graph (see
@@ -11,6 +11,7 @@ step relations and the response says `amendments_checked: false`.
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import datetime
 from typing import Annotated, Any, Literal, TypeVar
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -18,7 +19,7 @@ from fastapi.responses import Response
 
 from niyam.api.deps import Services, get_services
 from niyam.api.routes_trust import _graph_call, _passage
-from niyam.trust import applicability
+from niyam.trust import applicability, watchlist
 from niyam.trust.applicability import (
     Assessment,
     AssessmentHistory,
@@ -28,6 +29,7 @@ from niyam.trust.applicability import (
     WithdrawRequest,
 )
 from niyam.trust.service import TrustService, get_trust
+from niyam.trust.watchlist import Watch, Watchlist, WatchRequest
 
 router = APIRouter(tags=["applicability"])
 
@@ -70,6 +72,10 @@ def _call(trust: TrustService, call: Callable[[Any], T]) -> T:
         except applicability.NoActiveAssessment as error:
             raise HTTPException(
                 status_code=404, detail=f"no active assessment for passage {error.args[0]!r}"
+            ) from error
+        except watchlist.NotWatched as error:
+            raise HTTPException(
+                status_code=404, detail=f"passage {error.args[0]!r} is not on the watchlist"
             ) from error
 
     return _graph_call(trust, guarded)
@@ -186,4 +192,62 @@ def export_register(
         content=body,
         media_type=media,
         headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+# Watchlist
+
+
+@router.post("/watchlist/{pid}", response_model=Watch)
+def post_watch(pid: str, request: WatchRequest, services: ServicesDep, trust: TrustDep) -> Watch:
+    """Put a rule on a reviewer's watchlist."""
+    _passage(services, pid)
+    return _call(trust, lambda g: watchlist.watch(g, pid, request.reviewer))
+
+
+@router.delete("/watchlist/{pid}", response_model=Watch)
+def delete_watch(
+    pid: str,
+    services: ServicesDep,
+    trust: TrustDep,
+    reviewer: Annotated[str, Query(min_length=1, max_length=200)],
+) -> Watch:
+    """Take a rule off a reviewer's watchlist. The record is kept as a new version."""
+    _passage(services, pid)
+    return _call(trust, lambda g: watchlist.unwatch(g, pid, reviewer))
+
+
+def _backend(services: Services) -> Any | None:
+    try:
+        return services.backend()
+    except Exception:  # noqa: BLE001 - the list still shows the watched rules
+        return None
+
+
+@router.get("/watchlist", response_model=Watchlist)
+def get_watchlist(
+    services: ServicesDep,
+    trust: TrustDep,
+    reviewer: str | None = None,
+    since: datetime | None = None,
+    by: Literal["recorded", "effective"] = "recorded",
+    hops: Annotated[int, Query(ge=1, le=watchlist.MAX_HOPS)] = watchlist.MAX_HOPS,
+) -> Watchlist:
+    """Watched rules, with the amendments to them and to the rules that cite them
+    (up to `hops`) since `since`, or since each rule was put on the list."""
+    history = _rule_history(services)
+    backend = _backend(services)
+    passages = _passages(services)
+    return _call(
+        trust,
+        lambda g: watchlist.watchlist(
+            g,
+            reviewer,
+            since=since,
+            by=by,
+            hops=hops,
+            rule_history=history,
+            backend=backend,
+            passages=passages,
+        ),
     )
