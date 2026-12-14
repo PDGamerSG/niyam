@@ -336,7 +336,7 @@ SELFGRAPH_AUTH=neo4j:<token> SELFGRAPH_NAMESPACE=niyam-regulations \
 SELFGRAPH_READ_ONLY=1 uv run --extra mcp selfgraph mcp --read-only
 ```
 
-Client configuration (Claude Desktop, Cursor or Claude Code `.mcp.json`):
+Client configuration for any MCP client that starts servers over stdio:
 
 ```json
 {
