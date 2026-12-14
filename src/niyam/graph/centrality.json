@@ -1,0 +1,1577 @@
+{
+  "method": "Current REFERS_TO pairs between passages, read from the main HydraDB node, written to a scratch HydraDB node as (:Passage)-[:CITES]->(:Passage). In-degree from algo.degree; PageRank (damping 0.85, up to 100 iterations) and betweenness from gds.pageRank.stream and gds.betweenness.stream on a gds.graph.project of Passage/CITES, with 13015 of 13015 passages as betweenness sources. Structure only: no weights.",
+  "computed_at": "2026-12-14T21:15:58+00:00",
+  "hydradb_version": "Neo4j/5.26.0 compatible - SlateDBGraph/0.5.0",
+  "gds_version": "2.13.0",
+  "source": {
+    "uri": "bolt://127.0.0.1:7687",
+    "relation": "REFERS_TO",
+    "citations_read": 14134,
+    "distinct_pairs": 14134,
+    "bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:136",
+    "bookmark_from": "analytics cache most-cited read"
+  },
+  "source_bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:136",
+  "scratch_bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:55",
+  "scratch": {
+    "citation_pairs": 14134,
+    "passages": 13015,
+    "edges_before": 14134,
+    "edges_after": 14134,
+    "new_edges": 0,
+    "passage_nodes": 13015,
+    "write_bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:53",
+    "projection": {
+      "graphName": "niyam_cites",
+      "nodeCount": 13015,
+      "relationshipCount": 14134,
+      "projectMillis": 62,
+      "attempts": 1
+    },
+    "betweenness_sampling_size": 13015,
+    "betweenness_sampling_seed": 0,
+    "expected_edges": 14134
+  },
+  "degree_check": {
+    "compared": 100,
+    "equal": 100,
+    "mismatches": [],
+    "ranking": {
+      "source": "analytics cache",
+      "bookmark": "sgk:1:64656661756c74:64656661756c74:63656c6c2d30:136",
+      "file": "citations-9105fb12adb14cc3.json"
+    }
+  },
+  "timings_ms": {
+    "read_source_citations": 3286.5,
+    "read_source_ranking": 3162.0,
+    "gds_version": 1.6,
+    "count_before": 2456.0,
+    "write": 846.0,
+    "count_after": 3243.2,
+    "count_nodes": 1876.6,
+    "algo_degree": 532.8,
+    "gds_project": 65.9,
+    "gds_pagerank": 265.7,
+    "gds_betweenness": 507.7,
+    "gds_drop": 9.0
+  },
+  "errors": {
+    "read_source_ranking": "Exit: 1"
+  },
+  "top": {
+    "in_degree": [
+      {
+        "rank": 1,
+        "pid": "bc457bf8-456d-4162-a30c-6785f3c0ec76",
+        "document_id": 28,
+        "document": "Guidance on Continuous Disclosure",
+        "passage_id": "7.2.1",
+        "pagerank": 0.00449384655803442,
+        "betweenness": 0.0,
+        "in_degree": 68
+      },
+      {
+        "rank": 2,
+        "pid": "e0089cb6-353c-472c-80cb-5dd177bfec6d",
+        "document_id": 28,
+        "document": "Guidance on Continuous Disclosure",
+        "passage_id": "7.2.2",
+        "pagerank": 0.002207042183727026,
+        "betweenness": 48.0,
+        "in_degree": 54
+      },
+      {
+        "rank": 3,
+        "pid": "bd35fb2d-4de6-48fb-ab3c-baead722854f",
+        "document_id": 1,
+        "document": "AML",
+        "passage_id": "1.",
+        "pagerank": 0.0016033357242122293,
+        "betweenness": 0.0,
+        "in_degree": 40
+      },
+      {
+        "rank": 4,
+        "pid": "4c1dd077-8391-4a20-ae3b-c89ea5e5ff83",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1",
+        "pagerank": 0.005118607543408871,
+        "betweenness": 53.0,
+        "in_degree": 39
+      },
+      {
+        "rank": 5,
+        "pid": "5b137b51-58ec-41cd-af2a-ff328213c14a",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "4",
+        "pagerank": 0.0013698183465749025,
+        "betweenness": 0.0,
+        "in_degree": 33
+      },
+      {
+        "rank": 6,
+        "pid": "55af6144-85e0-4651-8491-4d9415c9dda9",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 2.16.(2)",
+        "pagerank": 0.0005360097857192159,
+        "betweenness": 0.0,
+        "in_degree": 29
+      },
+      {
+        "rank": 7,
+        "pid": "fd578ae8-f13a-4aa0-952d-006e5c950916",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 2.16.(1)",
+        "pagerank": 0.0005360097857192159,
+        "betweenness": 0.0,
+        "in_degree": 29
+      },
+      {
+        "rank": 8,
+        "pid": "593b5c3d-1d13-4320-a72b-b4dd7b3b6c99",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "5",
+        "pagerank": 0.0009023797465488315,
+        "betweenness": 0.0,
+        "in_degree": 24
+      },
+      {
+        "rank": 9,
+        "pid": "ba9deea1-694d-4225-bf79-201773a12046",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 17.206.(1)",
+        "pagerank": 0.0008545913151465356,
+        "betweenness": 0.0,
+        "in_degree": 24
+      },
+      {
+        "rank": 10,
+        "pid": "c56de460-9435-43a8-b170-bfe38c05a616",
+        "document_id": 10,
+        "document": "MIR",
+        "passage_id": "3.8.1",
+        "pagerank": 0.0005228572990745306,
+        "betweenness": 0.0,
+        "in_degree": 23
+      },
+      {
+        "rank": 11,
+        "pid": "da3ba0b9-ff62-4830-a771-93c35b02af25",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 8.92.(2)",
+        "pagerank": 0.0006617470644414425,
+        "betweenness": 0.0,
+        "in_degree": 23
+      },
+      {
+        "rank": 12,
+        "pid": "0b3b8b0b-f62e-487d-95c3-6d0ab174215c",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 1.4.",
+        "pagerank": 0.0006906292401254177,
+        "betweenness": 0.0,
+        "in_degree": 22
+      },
+      {
+        "rank": 13,
+        "pid": "450df3b3-086e-44ec-8533-d675ed1d4671",
+        "document_id": 1,
+        "document": "AML",
+        "passage_id": "8.3.1.(1)",
+        "pagerank": 0.0012789369793608785,
+        "betweenness": 82.0,
+        "in_degree": 22
+      },
+      {
+        "rank": 14,
+        "pid": "f3f0718e-be7e-436e-b83a-dd1826dc19d2",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "4.13",
+        "pagerank": 0.0008111200295388699,
+        "betweenness": 0.0,
+        "in_degree": 22
+      },
+      {
+        "rank": 15,
+        "pid": "2d4b730d-a5e5-4e17-b3fc-3616fe3d18f7",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 3.28.(1)",
+        "pagerank": 0.0004901686916127801,
+        "betweenness": 0.0,
+        "in_degree": 21
+      },
+      {
+        "rank": 16,
+        "pid": "8434003e-3802-4afc-928f-eb8a5c7a20ec",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "14.",
+        "pagerank": 0.0007128521683625877,
+        "betweenness": 0.0,
+        "in_degree": 21
+      },
+      {
+        "rank": 17,
+        "pid": "e14e3ec9-c8a6-4747-a88e-b60c3395238f",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 8.92.(4)",
+        "pagerank": 0.0006679071811959147,
+        "betweenness": 0.0,
+        "in_degree": 21
+      },
+      {
+        "rank": 18,
+        "pid": "2e3b41a7-d6aa-48fd-bf32-b8a4092b9ec6",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 3.28.",
+        "pagerank": 0.0002649560628924519,
+        "betweenness": 0.0,
+        "in_degree": 20
+      },
+      {
+        "rank": 19,
+        "pid": "385c8206-19a0-4227-b68c-46b7eedca3ee",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 3.28.(2)",
+        "pagerank": 0.0002649560628924519,
+        "betweenness": 0.0,
+        "in_degree": 20
+      },
+      {
+        "rank": 20,
+        "pid": "11b67843-33f6-4c9a-816f-ebeee4c1af40",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 6.43.",
+        "pagerank": 0.00020098006643820554,
+        "betweenness": 0.0,
+        "in_degree": 18
+      },
+      {
+        "rank": 21,
+        "pid": "443702ad-6acf-44ce-9d97-17b1a3749a5f",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 6.43.(1)",
+        "pagerank": 0.00020098006643820554,
+        "betweenness": 0.0,
+        "in_degree": 18
+      },
+      {
+        "rank": 22,
+        "pid": "8873d317-765b-4314-9bfe-15d9fca81877",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 6.43.(2)",
+        "pagerank": 0.00020098006643820554,
+        "betweenness": 0.0,
+        "in_degree": 18
+      },
+      {
+        "rank": 23,
+        "pid": "96fb957b-f5ae-422c-9137-b7ca01450b53",
+        "document_id": 10,
+        "document": "MIR",
+        "passage_id": "3.8",
+        "pagerank": 0.00024261500220745802,
+        "betweenness": 0.0,
+        "in_degree": 18
+      },
+      {
+        "rank": 24,
+        "pid": "24c9495c-026d-446e-865a-9051fa94f13b",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 8.92.(3)",
+        "pagerank": 0.00045665388461202383,
+        "betweenness": 0.0,
+        "in_degree": 17
+      },
+      {
+        "rank": 25,
+        "pid": "95497208-1e94-4b51-8ff3-d9e77f64177c",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 6.Chapter 1.58.(2)",
+        "pagerank": 0.0005301408818922937,
+        "betweenness": 0.0,
+        "in_degree": 17
+      },
+      {
+        "rank": 26,
+        "pid": "9cba1e46-74c9-4276-9e69-6ed8746e30dd",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 2.Chapter 3.15.(2)",
+        "pagerank": 0.0007102271192707121,
+        "betweenness": 0.0,
+        "in_degree": 17
+      },
+      {
+        "rank": 27,
+        "pid": "ef1588b7-85b6-4d3d-9939-3c0c84c9b980",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 1.12.",
+        "pagerank": 0.0002869567251764238,
+        "betweenness": 0.0,
+        "in_degree": 17
+      },
+      {
+        "rank": 28,
+        "pid": "2ff93db7-52eb-4b45-bc3d-d135a8d94ac2",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "15.",
+        "pagerank": 0.0005020265816710889,
+        "betweenness": 0.0,
+        "in_degree": 16
+      },
+      {
+        "rank": 29,
+        "pid": "4e90cf13-7548-4c81-b042-422452f09e77",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "10",
+        "pagerank": 0.0005150248180143535,
+        "betweenness": 0.0,
+        "in_degree": 15
+      },
+      {
+        "rank": 30,
+        "pid": "6d39fcf7-b4b6-461d-8214-4b80593c29aa",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "3.",
+        "pagerank": 0.00028191201272420585,
+        "betweenness": 0.0,
+        "in_degree": 15
+      },
+      {
+        "rank": 31,
+        "pid": "a27fce78-5112-4864-aa19-2795c3f37c66",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "3",
+        "pagerank": 0.00028191201272420585,
+        "betweenness": 0.0,
+        "in_degree": 15
+      },
+      {
+        "rank": 32,
+        "pid": "ac9dc52d-0e6a-4c83-b170-ffe156109977",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 8.95.(2)",
+        "pagerank": 0.00031253491761162877,
+        "betweenness": 0.0,
+        "in_degree": 15
+      },
+      {
+        "rank": 33,
+        "pid": "aebfec36-985e-4d75-a783-f582fed8fafc",
+        "document_id": 11,
+        "document": "MKT",
+        "passage_id": "4.3.1",
+        "pagerank": 0.0004960967926308513,
+        "betweenness": 37.0,
+        "in_degree": 15
+      },
+      {
+        "rank": 34,
+        "pid": "c52f671c-82a7-42f1-a7dc-13b3ae276b60",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 6.Chapter 1.61.(3)",
+        "pagerank": 0.0033069862984120846,
+        "betweenness": 27.25,
+        "in_degree": 15
+      },
+      {
+        "rank": 35,
+        "pid": "d16169f0-412e-4756-8e2a-81f4bcca1de1",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 10.56.",
+        "pagerank": 0.00025127152912318707,
+        "betweenness": 0.0,
+        "in_degree": 15
+      },
+      {
+        "rank": 36,
+        "pid": "06cd3b51-1068-4851-9420-1345002addac",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 6.Chapter 1.70.(1)",
+        "pagerank": 0.0005347286351025105,
+        "betweenness": 0.0,
+        "in_degree": 14
+      },
+      {
+        "rank": 37,
+        "pid": "1e9163af-dc68-4978-b957-3824a54a79ef",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 4.35.(3)",
+        "pagerank": 0.00040096035809256136,
+        "betweenness": 0.0,
+        "in_degree": 14
+      },
+      {
+        "rank": 38,
+        "pid": "3c8ef7e5-1e03-4523-abe0-9bd8451cee4c",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 16.199.(2)",
+        "pagerank": 0.0021070167422294617,
+        "betweenness": 3.833333333333332,
+        "in_degree": 14
+      },
+      {
+        "rank": 39,
+        "pid": "5a4962ca-9101-4fad-8ec1-a8f5545bee55",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 2.16.",
+        "pagerank": 0.000131441920530051,
+        "betweenness": 0.0,
+        "in_degree": 14
+      },
+      {
+        "rank": 40,
+        "pid": "69005f53-8e03-4e6f-b2eb-82b1fff946ef",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 8.92.(6)",
+        "pagerank": 0.00037931272527202964,
+        "betweenness": 0.0,
+        "in_degree": 14
+      },
+      {
+        "rank": 41,
+        "pid": "82ade9b4-bba4-449c-815c-32d6ef292b54",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 6.Chapter 1.61.(1)",
+        "pagerank": 0.0032263232860714197,
+        "betweenness": 23.0,
+        "in_degree": 14
+      },
+      {
+        "rank": 42,
+        "pid": "c143e65b-358c-4ac8-855c-546a1c91e4d1",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 16.199.(1)",
+        "pagerank": 0.00213577295653522,
+        "betweenness": 6.0,
+        "in_degree": 14
+      },
+      {
+        "rank": 43,
+        "pid": "db8084a6-8fbb-4197-9e29-8bd14a43f866",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 16.198.(1)",
+        "pagerank": 0.0003551234258338809,
+        "betweenness": 0.0,
+        "in_degree": 14
+      },
+      {
+        "rank": 44,
+        "pid": "fb537ae9-ef65-4c3e-992d-a34e7bf0cef4",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 6",
+        "pagerank": 0.0004849276738241315,
+        "betweenness": 0.0,
+        "in_degree": 14
+      },
+      {
+        "rank": 45,
+        "pid": "2f9d48f9-7cac-4b21-8ad2-09d20fc22f89",
+        "document_id": 12,
+        "document": "PIN",
+        "passage_id": "APP4.A4.4.1",
+        "pagerank": 0.0010815265122801065,
+        "betweenness": 365.0,
+        "in_degree": 13
+      },
+      {
+        "rank": 46,
+        "pid": "4f4b7087-c603-4a62-81b7-25c36199e9da",
+        "document_id": 1,
+        "document": "AML",
+        "passage_id": "8.4.1",
+        "pagerank": 0.0003625746176112443,
+        "betweenness": 39.0,
+        "in_degree": 13
+      },
+      {
+        "rank": 47,
+        "pid": "e73a04fb-1124-4d95-b8ec-2b7d0aa3dbe1",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "4.12",
+        "pagerank": 0.000540917448233813,
+        "betweenness": 0.0,
+        "in_degree": 13
+      },
+      {
+        "rank": 48,
+        "pid": "edeb67fb-b685-4937-bc79-820dd671f855",
+        "document_id": 6,
+        "document": "FUNDS",
+        "passage_id": "PART 2.3.3.4.(1)",
+        "pagerank": 0.0006737704388797283,
+        "betweenness": 0.0,
+        "in_degree": 13
+      },
+      {
+        "rank": 49,
+        "pid": "f8df7db8-66da-497c-a9d8-94839df1a1a9",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 4.33.(2)",
+        "pagerank": 0.00031655438942834735,
+        "betweenness": 0.0,
+        "in_degree": 13
+      },
+      {
+        "rank": 50,
+        "pid": "04f6366f-f05d-4426-bb68-1ef75167be98",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 4.35.(5)",
+        "pagerank": 0.00024727251729927957,
+        "betweenness": 0.0,
+        "in_degree": 12
+      }
+    ],
+    "pagerank": [
+      {
+        "rank": 1,
+        "pid": "4c1dd077-8391-4a20-ae3b-c89ea5e5ff83",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1",
+        "pagerank": 0.005118607543408871,
+        "betweenness": 53.0,
+        "in_degree": 39
+      },
+      {
+        "rank": 2,
+        "pid": "bc457bf8-456d-4162-a30c-6785f3c0ec76",
+        "document_id": 28,
+        "document": "Guidance on Continuous Disclosure",
+        "passage_id": "7.2.1",
+        "pagerank": 0.00449384655803442,
+        "betweenness": 0.0,
+        "in_degree": 68
+      },
+      {
+        "rank": 3,
+        "pid": "40cabca5-bccb-4e89-9a5a-cac7e3255079",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 3.19.",
+        "pagerank": 0.004467167425900698,
+        "betweenness": 5.0,
+        "in_degree": 9
+      },
+      {
+        "rank": 4,
+        "pid": "c52f671c-82a7-42f1-a7dc-13b3ae276b60",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 6.Chapter 1.61.(3)",
+        "pagerank": 0.0033069862984120846,
+        "betweenness": 27.25,
+        "in_degree": 15
+      },
+      {
+        "rank": 5,
+        "pid": "82ade9b4-bba4-449c-815c-32d6ef292b54",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 6.Chapter 1.61.(1)",
+        "pagerank": 0.0032263232860714197,
+        "betweenness": 23.0,
+        "in_degree": 14
+      },
+      {
+        "rank": 6,
+        "pid": "e0089cb6-353c-472c-80cb-5dd177bfec6d",
+        "document_id": 28,
+        "document": "Guidance on Continuous Disclosure",
+        "passage_id": "7.2.2",
+        "pagerank": 0.002207042183727026,
+        "betweenness": 48.0,
+        "in_degree": 54
+      },
+      {
+        "rank": 7,
+        "pid": "c143e65b-358c-4ac8-855c-546a1c91e4d1",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 16.199.(1)",
+        "pagerank": 0.00213577295653522,
+        "betweenness": 6.0,
+        "in_degree": 14
+      },
+      {
+        "rank": 8,
+        "pid": "3c8ef7e5-1e03-4523-abe0-9bd8451cee4c",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 16.199.(2)",
+        "pagerank": 0.0021070167422294617,
+        "betweenness": 3.833333333333332,
+        "in_degree": 14
+      },
+      {
+        "rank": 9,
+        "pid": "3e322ab5-1461-4a1e-80dc-a555a06c2b74",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 12.Chapter 3.147.(1)",
+        "pagerank": 0.0018671179423108697,
+        "betweenness": 6.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 10,
+        "pid": "3e3ad796-f501-418a-91e9-93ee5c8a168c",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 12.Chapter 3.147.(3)",
+        "pagerank": 0.0017853372264653444,
+        "betweenness": 1.0,
+        "in_degree": 5
+      },
+      {
+        "rank": 11,
+        "pid": "bd35fb2d-4de6-48fb-ab3c-baead722854f",
+        "document_id": 1,
+        "document": "AML",
+        "passage_id": "1.",
+        "pagerank": 0.0016033357242122293,
+        "betweenness": 0.0,
+        "in_degree": 40
+      },
+      {
+        "rank": 12,
+        "pid": "c30b7004-b33f-4bf6-a96a-8ba1e2ab3537",
+        "document_id": 1,
+        "document": "AML",
+        "passage_id": "8.6.1",
+        "pagerank": 0.0013793210964649916,
+        "betweenness": 53.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 13,
+        "pid": "5b137b51-58ec-41cd-af2a-ff328213c14a",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "4",
+        "pagerank": 0.0013698183465749025,
+        "betweenness": 0.0,
+        "in_degree": 33
+      },
+      {
+        "rank": 14,
+        "pid": "450df3b3-086e-44ec-8533-d675ed1d4671",
+        "document_id": 1,
+        "document": "AML",
+        "passage_id": "8.3.1.(1)",
+        "pagerank": 0.0012789369793608785,
+        "betweenness": 82.0,
+        "in_degree": 22
+      },
+      {
+        "rank": 15,
+        "pid": "dda13926-2cce-4e09-a50f-508bd4257bd5",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "22.4.2",
+        "pagerank": 0.0012396671809256077,
+        "betweenness": 6.0,
+        "in_degree": 8
+      },
+      {
+        "rank": 16,
+        "pid": "4230a066-37c4-4630-bb93-d9a0ed5bc81b",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "22.4.1",
+        "pagerank": 0.0011635597329586744,
+        "betweenness": 1.0,
+        "in_degree": 3
+      },
+      {
+        "rank": 17,
+        "pid": "2f9d48f9-7cac-4b21-8ad2-09d20fc22f89",
+        "document_id": 12,
+        "document": "PIN",
+        "passage_id": "APP4.A4.4.1",
+        "pagerank": 0.0010815265122801065,
+        "betweenness": 365.0,
+        "in_degree": 13
+      },
+      {
+        "rank": 18,
+        "pid": "2b04ff42-efe2-4dec-902c-320732738225",
+        "document_id": 1,
+        "document": "AML",
+        "passage_id": "7.1.1.(1)",
+        "pagerank": 0.0010395096614956856,
+        "betweenness": 0.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 19,
+        "pid": "764bd3fc-ac8b-451f-b8bb-aa931a00c48b",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 6.52.(1)",
+        "pagerank": 0.0009764589485712349,
+        "betweenness": 20.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 20,
+        "pid": "cd137cde-9ef8-4ed1-a401-6bf47f8ccb04",
+        "document_id": 11,
+        "document": "MKT",
+        "passage_id": "12.14.1",
+        "pagerank": 0.0009583629434928298,
+        "betweenness": 5.0,
+        "in_degree": 4
+      },
+      {
+        "rank": 21,
+        "pid": "593b5c3d-1d13-4320-a72b-b4dd7b3b6c99",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "5",
+        "pagerank": 0.0009023797465488315,
+        "betweenness": 0.0,
+        "in_degree": 24
+      },
+      {
+        "rank": 22,
+        "pid": "5448804d-738b-450b-9337-9f2d96c902f8",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 6.52.(2)",
+        "pagerank": 0.0008884209673851728,
+        "betweenness": 0.0,
+        "in_degree": 3
+      },
+      {
+        "rank": 23,
+        "pid": "b249219a-57ec-4b15-be46-58475357c6c1",
+        "document_id": 11,
+        "document": "MKT",
+        "passage_id": "12.14.3",
+        "pagerank": 0.0008678280282765627,
+        "betweenness": 0.0,
+        "in_degree": 1
+      },
+      {
+        "rank": 24,
+        "pid": "63cfbee6-d7e3-4857-a63d-6f1ab69db54e",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 20.239.(2)",
+        "pagerank": 0.0008665842469781637,
+        "betweenness": 1.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 25,
+        "pid": "890e478b-a2b6-4328-a5fa-5f3ec5e62a02",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 6.Chapter 5.71.(2)",
+        "pagerank": 0.0008618601132184267,
+        "betweenness": 81.0,
+        "in_degree": 7
+      },
+      {
+        "rank": 26,
+        "pid": "af07246c-fc71-4844-9010-b32912ab7d01",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "APP4.A4.9.8",
+        "pagerank": 0.0008613645914010704,
+        "betweenness": 4.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 27,
+        "pid": "ba9deea1-694d-4225-bf79-201773a12046",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 17.206.(1)",
+        "pagerank": 0.0008545913151465356,
+        "betweenness": 0.0,
+        "in_degree": 24
+      },
+      {
+        "rank": 28,
+        "pid": "8e44fdfc-e6e7-4b5b-b80a-1f89d14217b8",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 20.239.(1)",
+        "pagerank": 0.0008430106099694967,
+        "betweenness": 1.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 29,
+        "pid": "8a81e6cb-f1f1-4988-af97-f966f288017a",
+        "document_id": 10,
+        "document": "MIR",
+        "passage_id": "3.11.2",
+        "pagerank": 0.0008341086795553565,
+        "betweenness": 36.0,
+        "in_degree": 3
+      },
+      {
+        "rank": 30,
+        "pid": "8436b7d5-f1aa-470a-b604-74cbe480ff8a",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "APP4.A4.9.7",
+        "pagerank": 0.0008151612128131092,
+        "betweenness": 0.0,
+        "in_degree": 3
+      },
+      {
+        "rank": 31,
+        "pid": "f3f0718e-be7e-436e-b83a-dd1826dc19d2",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "4.13",
+        "pagerank": 0.0008111200295388699,
+        "betweenness": 0.0,
+        "in_degree": 22
+      },
+      {
+        "rank": 32,
+        "pid": "3aa43d71-5012-4ed3-b5b9-68fc9669055e",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "14.5.1",
+        "pagerank": 0.0008030966855585575,
+        "betweenness": 2.0,
+        "in_degree": 3
+      },
+      {
+        "rank": 33,
+        "pid": "b4f2d69d-3181-45c1-834e-e91cce059449",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 6.Chapter 5.71.(1)",
+        "pagerank": 0.0007860843325033784,
+        "betweenness": 72.0,
+        "in_degree": 2
+      },
+      {
+        "rank": 34,
+        "pid": "7b6f7ff4-f87f-4553-8897-071620379a1f",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "6.8.1.(b)",
+        "pagerank": 0.0007786439382471144,
+        "betweenness": 1.0,
+        "in_degree": 4
+      },
+      {
+        "rank": 35,
+        "pid": "9e52dd8c-8a04-498a-8a6a-6174bfdca762",
+        "document_id": 12,
+        "document": "PIN",
+        "passage_id": "APP3.A3.4.3",
+        "pagerank": 0.0007683832081966102,
+        "betweenness": 79.0,
+        "in_degree": 4
+      },
+      {
+        "rank": 36,
+        "pid": "07c1a4bc-0a9d-43a2-83b5-5e59dc8356dd",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "3.10.7",
+        "pagerank": 0.0007513356977142394,
+        "betweenness": 155.0,
+        "in_degree": 11
+      },
+      {
+        "rank": 37,
+        "pid": "47af73ce-5198-4bf8-b969-4cd3f8346cf3",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "14.5.2",
+        "pagerank": 0.000750930979847908,
+        "betweenness": 0.0,
+        "in_degree": 2
+      },
+      {
+        "rank": 38,
+        "pid": "b67e7e61-b8d6-4ede-8736-73c331997df8",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "6.8.1.(a)",
+        "pagerank": 0.0007489954587072134,
+        "betweenness": 0.0,
+        "in_degree": 3
+      },
+      {
+        "rank": 39,
+        "pid": "26600798-8700-49a8-aa98-a71d7bd93866",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 20.236.(2)",
+        "pagerank": 0.0007350920932367444,
+        "betweenness": 1.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 40,
+        "pid": "93ac6efb-a7f2-4883-8c9b-aad3259e3aeb",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 13.158.(1)",
+        "pagerank": 0.0007320200675167143,
+        "betweenness": 2.0,
+        "in_degree": 8
+      },
+      {
+        "rank": 41,
+        "pid": "d9e76124-c47d-4e11-a2c8-70d2798d771a",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 6.Chapter 2.75.(1)",
+        "pagerank": 0.0007307120831683278,
+        "betweenness": 6.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 42,
+        "pid": "4310758f-3bdc-48ba-a636-cf55a67dcf8f",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 3 .98.(2)",
+        "pagerank": 0.0007155145867727697,
+        "betweenness": 0.0,
+        "in_degree": 9
+      },
+      {
+        "rank": 43,
+        "pid": "1ab6c5fe-8aa6-4a33-b82f-a2a8377f44d7",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 3 .98.(1)",
+        "pagerank": 0.000715514412149787,
+        "betweenness": 0.0,
+        "in_degree": 9
+      },
+      {
+        "rank": 44,
+        "pid": "8434003e-3802-4afc-928f-eb8a5c7a20ec",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "14.",
+        "pagerank": 0.0007128521683625877,
+        "betweenness": 0.0,
+        "in_degree": 21
+      },
+      {
+        "rank": 45,
+        "pid": "9cba1e46-74c9-4276-9e69-6ed8746e30dd",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 2.Chapter 3.15.(2)",
+        "pagerank": 0.0007102271192707121,
+        "betweenness": 0.0,
+        "in_degree": 17
+      },
+      {
+        "rank": 46,
+        "pid": "80b35993-0f6c-4c37-a3b5-b805ac08932f",
+        "document_id": 12,
+        "document": "PIN",
+        "passage_id": "APP3.A3.4.2",
+        "pagerank": 0.0007063462398946285,
+        "betweenness": 0.0,
+        "in_degree": 1
+      },
+      {
+        "rank": 47,
+        "pid": "61465b00-0505-4c7e-8bf5-d7df77e89fec",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 20.236.(1)",
+        "pagerank": 0.0007060228381305933,
+        "betweenness": 0.0,
+        "in_degree": 5
+      },
+      {
+        "rank": 48,
+        "pid": "cd9a6f85-f054-4a77-a2d9-b63cdae311f3",
+        "document_id": 12,
+        "document": "PIN",
+        "passage_id": "APP4.A4.4.7",
+        "pagerank": 0.0007010591216385365,
+        "betweenness": 142.0,
+        "in_degree": 3
+      },
+      {
+        "rank": 49,
+        "pid": "0b3b8b0b-f62e-487d-95c3-6d0ab174215c",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Schedule 1.Part 2.Chapter 1.4.",
+        "pagerank": 0.0006906292401254177,
+        "betweenness": 0.0,
+        "in_degree": 22
+      },
+      {
+        "rank": 50,
+        "pid": "b4c4aea7-41ef-4c88-ba1d-41d4f46e6ccc",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 13.158.(2)",
+        "pagerank": 0.000688069558236748,
+        "betweenness": 0.0,
+        "in_degree": 6
+      }
+    ],
+    "betweenness": [
+      {
+        "rank": 1,
+        "pid": "42355367-353e-46af-9090-c6c038e40362",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 22.258.(1)",
+        "pagerank": 0.00013844433124177158,
+        "betweenness": 12806.499999999998,
+        "in_degree": 10
+      },
+      {
+        "rank": 2,
+        "pid": "775be9bf-c83d-471c-9981-ebcc1436a20b",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 13.161.(1)",
+        "pagerank": 9.061297896550968e-05,
+        "betweenness": 3401.333333333333,
+        "in_degree": 5
+      },
+      {
+        "rank": 3,
+        "pid": "ce725b6b-bd1d-4a7c-991a-1772c53e52b0",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "1.2.1",
+        "pagerank": 9.845786553341895e-05,
+        "betweenness": 910.0,
+        "in_degree": 1
+      },
+      {
+        "rank": 4,
+        "pid": "c44101cd-4614-4b12-a63d-4c0a741df6eb",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "4)",
+        "pagerank": 7.107321289367974e-05,
+        "betweenness": 906.9047619047619,
+        "in_degree": 1
+      },
+      {
+        "rank": 5,
+        "pid": "360c3e8a-b2b5-4026-ac9c-7054a0f24530",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 21.246.(1)",
+        "pagerank": 0.00012039296416332945,
+        "betweenness": 823.6666666666666,
+        "in_degree": 6
+      },
+      {
+        "rank": 6,
+        "pid": "d2461482-616f-4616-81c4-8c7076a02a5e",
+        "document_id": 1,
+        "document": "AML",
+        "passage_id": "3.2.1",
+        "pagerank": 9.845786553341895e-05,
+        "betweenness": 777.0,
+        "in_degree": 1
+      },
+      {
+        "rank": 7,
+        "pid": "5bd1ce6e-d965-4112-afd6-8f21795404f3",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "51)",
+        "pagerank": 6.300966924754903e-05,
+        "betweenness": 747.4714285714285,
+        "in_degree": 5
+      },
+      {
+        "rank": 8,
+        "pid": "84849ade-b571-4184-be22-c18927938721",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "22.2.3",
+        "pagerank": 7.583916885778308e-05,
+        "betweenness": 745.0,
+        "in_degree": 1
+      },
+      {
+        "rank": 9,
+        "pid": "28474faa-86d0-4bc5-9d8e-a27cbfb8b714",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "44)",
+        "pagerank": 8.623130270279944e-05,
+        "betweenness": 697.8945887445886,
+        "in_degree": 5
+      },
+      {
+        "rank": 10,
+        "pid": "5255dfa8-4983-4397-9455-5acdd862f886",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 13.169.(5)",
+        "pagerank": 5.741004497394897e-05,
+        "betweenness": 676.8333333333333,
+        "in_degree": 4
+      },
+      {
+        "rank": 11,
+        "pid": "858e3c7c-4a7a-49d7-9fe5-a0666790dcbc",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 6.Chapter 4.64.(4)",
+        "pagerank": 8.618517313152552e-05,
+        "betweenness": 634.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 12,
+        "pid": "15b2b9a1-4dbd-454f-9ce5-51f65742d2ab",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 6.Chapter 4.65.(1)",
+        "pagerank": 0.00012201559002278373,
+        "betweenness": 593.5,
+        "in_degree": 3
+      },
+      {
+        "rank": 13,
+        "pid": "08c0ad25-70d0-4613-863a-43b760cfd83b",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "19.2.1",
+        "pagerank": 0.000290867465082556,
+        "betweenness": 476.66666666666663,
+        "in_degree": 6
+      },
+      {
+        "rank": 14,
+        "pid": "17973c9c-152b-4442-81d4-7cbefdfe4b43",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "79)",
+        "pagerank": 5.8629440900404006e-05,
+        "betweenness": 464.66666666666663,
+        "in_degree": 3
+      },
+      {
+        "rank": 15,
+        "pid": "1e40786d-6536-448a-8a82-65adb90cbadf",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 16.198.(2)",
+        "pagerank": 0.00014305331569630653,
+        "betweenness": 450.0,
+        "in_degree": 11
+      },
+      {
+        "rank": 16,
+        "pid": "a5d5f764-a746-4801-8e14-9584a84d3933",
+        "document_id": 11,
+        "document": "MKT",
+        "passage_id": "9.7.1",
+        "pagerank": 0.0005313223227858543,
+        "betweenness": 416.0,
+        "in_degree": 10
+      },
+      {
+        "rank": 17,
+        "pid": "d38a208d-5e7e-4af4-b63b-577899a7b24d",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 5.Chapter 4.40.",
+        "pagerank": 0.00012210666318424046,
+        "betweenness": 367.3333333333333,
+        "in_degree": 2
+      },
+      {
+        "rank": 18,
+        "pid": "2f9d48f9-7cac-4b21-8ad2-09d20fc22f89",
+        "document_id": 12,
+        "document": "PIN",
+        "passage_id": "APP4.A4.4.1",
+        "pagerank": 0.0010815265122801065,
+        "betweenness": 365.0,
+        "in_degree": 13
+      },
+      {
+        "rank": 19,
+        "pid": "23dd9ff1-4fb3-4487-9059-2acdf28fdec7",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 5.Chapter 1.22.(7)",
+        "pagerank": 6.164290971355513e-05,
+        "betweenness": 352.0,
+        "in_degree": 2
+      },
+      {
+        "rank": 20,
+        "pid": "bf4bee48-74c9-40a8-a9ef-da00ae98d807",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 6.Chapter 5.68.(1)",
+        "pagerank": 7.367184298345819e-05,
+        "betweenness": 342.5,
+        "in_degree": 4
+      },
+      {
+        "rank": 21,
+        "pid": "5798f720-7021-4b63-9ebe-f1a30aebee29",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 6.Chapter 6.78.(5)",
+        "pagerank": 0.0001174357021227479,
+        "betweenness": 341.0,
+        "in_degree": 1
+      },
+      {
+        "rank": 22,
+        "pid": "d95a8aaf-4663-4372-87b7-54040b62f0ba",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 6.Chapter 6.78.(2)",
+        "pagerank": 0.00015109466039575636,
+        "betweenness": 332.0,
+        "in_degree": 2
+      },
+      {
+        "rank": 23,
+        "pid": "dd985a78-a6b2-4236-bcbd-6b65523b60fd",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "96)",
+        "pagerank": 5.5169250117614865e-05,
+        "betweenness": 314.1136363636364,
+        "in_degree": 1
+      },
+      {
+        "rank": 24,
+        "pid": "f20cd938-abe3-4457-a67c-1d2b2b72ee73",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 4.18.(1)",
+        "pagerank": 0.00020584260346367955,
+        "betweenness": 312.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 25,
+        "pid": "f9ccb5a5-f8b7-4bbd-aa13-dbe0537decb5",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "61)",
+        "pagerank": 8.433919720118865e-05,
+        "betweenness": 310.4,
+        "in_degree": 8
+      },
+      {
+        "rank": 26,
+        "pid": "0b977b8b-e58a-44cd-9254-2fffe1a150cf",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "45)",
+        "pagerank": 6.019562715664506e-05,
+        "betweenness": 291.6666666666667,
+        "in_degree": 2
+      },
+      {
+        "rank": 27,
+        "pid": "8807aff3-608a-4b05-a32b-40923881c5bb",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 13.165.(12)",
+        "pagerank": 6.619378109462559e-05,
+        "betweenness": 273.33333333333337,
+        "in_degree": 5
+      },
+      {
+        "rank": 28,
+        "pid": "98515317-c601-4bb2-91fb-bbfee8c23bcb",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "43)",
+        "pagerank": 0.00011221728345844895,
+        "betweenness": 272.697619047619,
+        "in_degree": 5
+      },
+      {
+        "rank": 29,
+        "pid": "180edda8-db12-4969-97d5-182435bdf094",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "8.2.1",
+        "pagerank": 9.466789197176695e-05,
+        "betweenness": 271.0,
+        "in_degree": 5
+      },
+      {
+        "rank": 30,
+        "pid": "c2a54b55-1a62-45fb-8e73-2d5d51760630",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 21.248.",
+        "pagerank": 9.256477642338723e-05,
+        "betweenness": 262.0,
+        "in_degree": 3
+      },
+      {
+        "rank": 31,
+        "pid": "7244627f-378f-44e3-9df2-211bb4aba99b",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "99)",
+        "pagerank": 7.590240420540795e-05,
+        "betweenness": 261.43333333333334,
+        "in_degree": 2
+      },
+      {
+        "rank": 32,
+        "pid": "d09d8fab-1283-46a4-b392-3ffb9ada6796",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 13.165.(8)",
+        "pagerank": 0.00020867056446149945,
+        "betweenness": 252.0,
+        "in_degree": 10
+      },
+      {
+        "rank": 33,
+        "pid": "f586c998-e0a5-470f-a8d5-ae1669514726",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 5.Chapter 1.22.(3)",
+        "pagerank": 6.164290971355513e-05,
+        "betweenness": 251.5,
+        "in_degree": 2
+      },
+      {
+        "rank": 34,
+        "pid": "2dd9eabe-105f-4f76-b880-c087291583ea",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 6.Chapter 2.51.(3)",
+        "pagerank": 9.287589637096971e-05,
+        "betweenness": 244.0,
+        "in_degree": 2
+      },
+      {
+        "rank": 35,
+        "pid": "d813362d-cb83-4515-8ec2-36fcaf9e5b42",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 13.166.(5)",
+        "pagerank": 6.607478280784562e-05,
+        "betweenness": 243.0,
+        "in_degree": 2
+      },
+      {
+        "rank": 36,
+        "pid": "0509ac55-8954-4ece-8bc8-dfa4c359bd57",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 6.Chapter 2.52.(1)",
+        "pagerank": 0.00014030246529728174,
+        "betweenness": 228.0,
+        "in_degree": 2
+      },
+      {
+        "rank": 37,
+        "pid": "ba960b0c-3522-4dd2-bc51-2e0d28c0a13a",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 6.Chapter 4.64.(7)",
+        "pagerank": 8.618517313152552e-05,
+        "betweenness": 223.0,
+        "in_degree": 6
+      },
+      {
+        "rank": 38,
+        "pid": "177c94c0-23fe-4d0a-be0b-a4f3782caf56",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "77)",
+        "pagerank": 7.97794054960832e-05,
+        "betweenness": 221.83333333333337,
+        "in_degree": 5
+      },
+      {
+        "rank": 39,
+        "pid": "82a48699-f6c2-4f65-a21b-901b85a098c9",
+        "document_id": 12,
+        "document": "PIN",
+        "passage_id": "4.6.2",
+        "pagerank": 0.0005087940953671932,
+        "betweenness": 208.0,
+        "in_degree": 4
+      },
+      {
+        "rank": 40,
+        "pid": "b2806cf3-5ff8-43bc-9eb3-8d2fa28c39e0",
+        "document_id": 3,
+        "document": "COBS",
+        "passage_id": "17.8.1",
+        "pagerank": 0.00016963256348390132,
+        "betweenness": 194.58333333333331,
+        "in_degree": 7
+      },
+      {
+        "rank": 41,
+        "pid": "16a48ee7-becd-40f8-8af0-17dbcd09dfc0",
+        "document_id": 11,
+        "document": "MKT",
+        "passage_id": "4.4.1",
+        "pagerank": 0.00017170280625578016,
+        "betweenness": 186.5,
+        "in_degree": 5
+      },
+      {
+        "rank": 42,
+        "pid": "9387564f-52b5-4e54-9869-0da1a1a8390c",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "25)",
+        "pagerank": 5.411038000602275e-05,
+        "betweenness": 182.25,
+        "in_degree": 1
+      },
+      {
+        "rank": 43,
+        "pid": "25b7dc85-4ef9-4582-864d-fcfc50e1578e",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "3.5.7",
+        "pagerank": 0.0002860582317225635,
+        "betweenness": 181.0,
+        "in_degree": 7
+      },
+      {
+        "rank": 44,
+        "pid": "e52c849a-f557-4a80-9d07-a97890af0b7e",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 19.Chapter 2.231.(2)",
+        "pagerank": 7.55786313675344e-05,
+        "betweenness": 181.0,
+        "in_degree": 3
+      },
+      {
+        "rank": 45,
+        "pid": "5ea3efa4-d41d-4bcb-b3bf-df68bce20b61",
+        "document_id": 17,
+        "document": "FSMR",
+        "passage_id": "Part 13.168.(3)",
+        "pagerank": 5.75989943172317e-05,
+        "betweenness": 178.0,
+        "in_degree": 2
+      },
+      {
+        "rank": 46,
+        "pid": "2680d877-e922-4ecb-8fc1-60f4b4c13314",
+        "document_id": 13,
+        "document": "PRU",
+        "passage_id": "APP4.A4.3.2",
+        "pagerank": 6.848626799182966e-05,
+        "betweenness": 176.0,
+        "in_degree": 2
+      },
+      {
+        "rank": 47,
+        "pid": "fdb7b66c-438b-4816-bd59-f4a3d965f610",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "69)",
+        "pagerank": 6.146813393570483e-05,
+        "betweenness": 166.58333333333331,
+        "in_degree": 5
+      },
+      {
+        "rank": 48,
+        "pid": "fac6012e-1032-4305-ada9-2461819d2cc6",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 5.Chapter 2.27.(7)",
+        "pagerank": 6.77262432873249e-05,
+        "betweenness": 165.0,
+        "in_degree": 2
+      },
+      {
+        "rank": 49,
+        "pid": "88c9a5d9-be76-4604-a48d-fa81cacc7e95",
+        "document_id": 33,
+        "document": "Document 33",
+        "passage_id": "59)",
+        "pagerank": 0.00012031669029965997,
+        "betweenness": 162.94285714285712,
+        "in_degree": 11
+      },
+      {
+        "rank": 50,
+        "pid": "fd910fa2-8e53-45c5-b03d-457b35ca571d",
+        "document_id": 14,
+        "document": "Bank Recovery and Resolution Regulations",
+        "passage_id": "Part 3.Chapter 4.17.(2)",
+        "pagerank": 7.509124407079071e-05,
+        "betweenness": 160.0,
+        "in_degree": 1
+      }
+    ]
+  },
+  "checks_ms": {
+    "read_source_ranking": 1.2,
+    "algo_degree_check": 95.6
+  },
+  "check_errors": {
+    "read_source_ranking": "RuntimeError: HydraDB query failed. Check 'make hydradb' and NIYAM_HYDRADB_URI/token. Couldn't connect to 127.0.0.1:7687 (resolved to ('127.0.0.1:7687',)):\nFailed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 61] Connection refused)"
+  }
+}
