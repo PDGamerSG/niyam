@@ -178,14 +178,31 @@ def export_benchmark():
         "retrieval_ms_p50",
         "retrieval_ms_p95",
     )
-    pipelines = {}
-    for name, run in data["pipelines"].items():
-        pipelines[name] = {
+    def entry(run, keys):
+        return {
             "count": run["count"],
-            "metrics": {k: run["metrics"][k] for k in keep if k in run["metrics"]},
-            "ci95": {k: run["ci95"][k] for k in keep if k in run.get("ci95", {})},
+            "metrics": {k: run["metrics"][k] for k in keys if k in run["metrics"]},
+            "ci95": {k: run["ci95"][k] for k in keys if k in run.get("ci95", {})},
             "by_method": {m: v["metrics"]["Both@10"] for m, v in run.get("by_method", {}).items()},
         }
+
+    pipelines = {name: entry(run, keep) for name, run in data["pipelines"].items()}
+    # The adaptive walk ran later, in its own answer run. Its retrieval latency was
+    # measured while other jobs loaded the same HydraDB node, so it is left out.
+    adaptive_path = RESULTS / "test-answers-adaptive.json"
+    adaptive = json.loads(adaptive_path.read_text()) if adaptive_path.exists() else None
+    if adaptive:
+        no_time = tuple(k for k in keep if not k.startswith("retrieval_ms"))
+        for name, run in adaptive["pipelines"].items():
+            pipelines.setdefault(name, entry(run, no_time))
+    # Answer accuracy from the answer and judge runs (same model, prompt and backend).
+    for path in (RESULTS / "test-answers.json", adaptive_path):
+        if not path.exists():
+            continue
+        for name, run in json.loads(path.read_text())["pipelines"].items():
+            if name in pipelines and "accuracy" in run["metrics"]:
+                pipelines[name]["metrics"]["accuracy"] = run["metrics"]["accuracy"]
+                pipelines[name]["ci95"]["accuracy"] = run["ci95"]["accuracy"]
     out = WEB / "src" / "data" / "benchmark.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(

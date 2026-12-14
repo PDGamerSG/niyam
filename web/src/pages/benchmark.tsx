@@ -13,9 +13,12 @@ const PIPELINES: { id: PipelineId; label: string; detail: string; graph: boolean
   { id: "hybrid", label: "Hybrid", detail: "BM25 and vector, rank fusion", graph: false },
   { id: "graph", label: "Graph", detail: "Keyword seeds, citation walk in HydraDB", graph: true },
   { id: "graph_hybrid", label: "Graph, hybrid seeds", detail: "Hybrid seeds, citation walk in HydraDB", graph: true },
+  { id: "graph_adaptive", label: "Graph, adaptive walk", detail: "Keyword seeds, walked rules admitted by a scorer", graph: true },
+  { id: "graph_hybrid_adaptive", label: "Graph, hybrid seeds, adaptive walk", detail: "Hybrid seeds, walked rules admitted by a scorer", graph: true },
 ]
 
 const METRICS: { key: string; label: string; help: string; time?: boolean }[] = [
+  { key: "accuracy", label: "Answer accuracy", help: "Answers the judge graded correct against the reference answer" },
   { key: "Both@10", label: "Both rules", help: "The citing rule and the cited rule are both in the top 10" },
   { key: "Recall@10", label: "Recall", help: "Share of the two gold rules found in the top 10" },
   { key: "SRC-only@10", label: "Citing rule only", help: "Found the citing rule, missed the cited one" },
@@ -183,8 +186,9 @@ export function BenchmarkPage() {
           </div>
           <p className="mt-6 max-w-3xl text-[0.86rem] text-muted-foreground">
             The benchmark's reference answers are synthetic and validated by its authors' pipeline,
-            not written by lawyers. Answer accuracy for each pipeline is still being measured and is
-            not claimed here.
+            not written by lawyers. Answer accuracy uses one answer model and prompt for every
+            pipeline and one judge. The adaptive walk ran later, while other jobs loaded the same
+            HydraDB node, so its retrieval times are not shown.
           </p>
         </section>
       </main>

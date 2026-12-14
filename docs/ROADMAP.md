@@ -28,7 +28,7 @@ These are known and measured. They set the order of the roadmap.
 
 | # | Work | Why | Effort |
 |---|---|---|---|
-| 1 | Done for keyword seeds: the adaptive walk (`graph_adaptive`). Left to do: give the hybrid-seeded variant a vector-similarity input, and run the adaptive walk through the answer and judge evaluation | The hybrid-seeded variant is 0.5 points below hybrid on ObliQA | 2 to 3 days |
+| 1 | Done for keyword seeds: the adaptive walk (`graph_adaptive`), now also through the answer and judge run (87.1% against 88.8% for the plain walk on ObliQA-XRef, not significant). Left to do: give the hybrid-seeded variant a vector-similarity input | The hybrid-seeded variant is 0.5 points below hybrid on ObliQA | 2 to 3 days |
 | 2 | Done: ObliQA and ObliQA-MP run in `make eval` (`make eval-general`), retrieval only, all test questions mapped onto the corpus | Guards against tuning for one benchmark | |
 | 3 | User accounts and roles on write routes; separate caches per tenant | Needed before any private document enters the system | 4 to 6 days |
 | 4 | UK PRA Rulebook, the second corpus of ObliQA-XRef | 38,916 passages, 334 documents, 1,244 test questions. Its passages carry hyperlinks: all 862 distinct dev gold pairs are recoverable from links after normalising dated paths, against 57 from text patterns. Needs a link-based resolver, string document ids and per-corpus builds | 5 to 8 days |
@@ -97,8 +97,8 @@ Reproduced on SelfGraph 0.3.0 and HydraDB 0.5.0. Candidates for reports or patch
 
 | Project | Issue |
 |---|---|
-| SelfGraph | `check_citations("The fee is 1.25% [1].", [{"n": 1, "text": "The fee is 25.1%."}]).ok` is `True`: the tokenizer splits decimals |
-| SelfGraph | Two evidence items with the same number are accepted, and the verdict depends on their order |
-| SelfGraph | `check_citations` reports a capitalised sentence opener such as "Under" as unsupported |
-| HydraDB | A relationship property map on a variable-length pattern returns no rows, without an error |
-| HydraDB | `EXPLAIN` over Bolt runs the query and returns its rows |
+| SelfGraph | `check_citations("The fee is 1.25% [1].", [{"n": 1, "text": "The fee is 25.1%."}]).ok` is `True`: the tokenizer splits decimals. Already reported upstream as [selfgraph#1496](https://github.com/hydra-db/selfgraph/issues/1496) |
+| SelfGraph | Two evidence items with the same number are accepted, and the verdict depends on their order. Reported as [selfgraph#1609](https://github.com/hydra-db/selfgraph/issues/1609) |
+| SelfGraph | `check_citations` reports a sentence opener such as "Under" or "However" as unsupported. Reported as [selfgraph#1608](https://github.com/hydra-db/selfgraph/issues/1608) |
+| HydraDB | A relationship property map on a variable-length pattern returns no rows, without an error. Reported as [hydradb#449](https://github.com/hydra-db/hydradb/issues/449) |
+| HydraDB | `EXPLAIN` over Bolt runs the query and returns its rows. Already reported upstream as [hydradb#348](https://github.com/hydra-db/hydradb/issues/348) |
