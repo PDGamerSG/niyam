@@ -40,6 +40,8 @@ export function ruleLabel(documentId: number | null | undefined, passageId: stri
 export const RETRIEVERS = [
   { id: "graph", label: "Graph", detail: "Keyword seeds, then follow citations" },
   { id: "graph_hybrid", label: "Graph, hybrid seeds", detail: "Keyword and vector seeds, then follow citations" },
+  { id: "graph_adaptive", label: "Graph, adaptive walk", detail: "Keeps a cited rule only when it is likely relevant" },
+  { id: "graph_hybrid_adaptive", label: "Graph, hybrid seeds, adaptive walk", detail: "Hybrid seeds and the adaptive walk" },
   { id: "hybrid", label: "Hybrid", detail: "Keyword and vector search, no citations" },
   { id: "bm25", label: "Keyword (BM25)", detail: "Keyword search only" },
   { id: "vector", label: "Vector", detail: "Embedding search only" },
