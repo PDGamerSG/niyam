@@ -34,6 +34,7 @@ DEFAULT_RETRIEVERS = (
     "graph_hybrid",
     "graph_adaptive",
     "graph_hybrid_adaptive",
+    "graph_hybrid_adaptive_vec",
 )
 # (control, treatment) pairs compared question by question.
 COMPARISONS = (
@@ -43,6 +44,8 @@ COMPARISONS = (
     ("hybrid", "graph_hybrid"),
     ("hybrid", "graph_hybrid_adaptive"),
     ("graph_hybrid", "graph_hybrid_adaptive"),
+    ("hybrid", "graph_hybrid_adaptive_vec"),
+    ("graph_hybrid_adaptive", "graph_hybrid_adaptive_vec"),
 )
 logger = logging.getLogger(__name__)
 
