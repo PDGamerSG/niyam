@@ -63,7 +63,8 @@ graph_cache_resident_bytes{cache="z"} NaN
 @respx.mock
 def test_export_only_replaces_file_on_complete_stream(tmp_path, monkeypatch):
     monkeypatch.setenv("NIYAM_HYDRADB_HTTP_URL", "http://node")
-    endpoint = respx.post("http://node/v1/graphs/default/query")
+    monkeypatch.setenv("NIYAM_HYDRADB_DATABASE", "customer-b")
+    endpoint = respx.post("http://node/v1/graphs/customer-b/query")
     doc = json.dumps(
         {"properties_json": json.dumps({"citation": "Rule 1", "evidence": "See Rule 1"})}
     )
@@ -100,3 +101,35 @@ def test_live_reports_and_export(tmp_path):
         docs = analytics.document_citations(graph, settings)
         assert sum(d.citations for d in docs.documents) == 14134
     assert sum(1 for _ in stream_citations(settings)) == 14134
+
+
+def test_database_selection_and_cache_isolation(tmp_path, monkeypatch):
+    settings = Settings(NIYAM_CACHE_DIR=tmp_path)
+    driver = MagicMock()
+    session = driver.session.return_value.__enter__.return_value
+    session.run.return_value.data.return_value = [{"sid": "passage:x", "n": 1}]
+    monkeypatch.delenv("NIYAM_HYDRADB_DATABASE", raising=False)
+    analytics.most_cited(HydraBackend(driver), settings)
+    driver.session.assert_called_once_with()
+    monkeypatch.setenv("NIYAM_HYDRADB_DATABASE", "customer-b")
+    session.run.return_value.data.return_value = []
+    assert analytics.most_cited(HydraBackend(driver), settings).rules == []
+    driver.session.assert_called_with(database="customer-b")
+    assert len(list(tmp_path.glob("*.json"))) == 2
+    monkeypatch.setenv("NIYAM_HYDRADB_DATABASE", "../default")
+    with pytest.raises(ValueError):
+        HydraBackend(driver)
+
+
+@pytest.mark.live
+def test_explicit_default_database(monkeypatch):
+    from contextlib import closing
+
+    from niyam.graph.hydra import open_backend
+
+    monkeypatch.setenv("NIYAM_HYDRADB_DATABASE", "default")
+    with closing(open_backend()) as graph:
+        assert (
+            graph.out_edges(["05a7c46a-5ae7-46dc-9959-0022589fb3c0"])[0].citation
+            == "GEN Rule 5.2.7"
+        )

@@ -116,7 +116,8 @@ replace both snapshots. Cache hits do not check for newer writes.
   the 2 second deadline on each interactive Bolt read. Counts, verification
   batches and export allow 30 seconds. A 1 ms Bolt query returned
   `Transaction.Terminated` with a timeout message. A 2 second HTTP scan
-  returned 408 with `query_timeout`.
+  returned 408 with `query_timeout`. With a 1 ms deadline and a stub answerer,
+  `/ask` switched to BM25, reported a timeout and left the bookmark null.
 - `HydraBackend.query` consumes each result before reading
   `session.last_bookmarks()`. The stamp is local to the request. Use
   `read_query(cypher, consistency="strong")` for Bolt reads following a write.
@@ -133,6 +134,26 @@ replace both snapshots. Cache hits do not check for newer writes.
   endpoints have separate 400 ms timeouts. Compose checks readiness with
   Bash, disables usage reporting and sets a 32 MiB Rust stack when the
   service is next created.
+
+## One database per regulator or customer
+
+Set `NIYAM_HYDRADB_DATABASE` before starting a process to select a provisioned
+database for Bolt citation reads. Leave it unset to use the driver's default.
+The analytics cache key includes the database. HTTP export uses that name as
+the graph ID under the default HTTP namespace. Use a matching corpus directory
+and credentials for each deployment. The SelfGraph namespace for passages
+remains `niyam-regulations`.
+
+This is a read setting. The graph build command rejects a non-default database
+because the writer still targets the default. The separate history store does
+not use this setting. Admin metrics describe the node. The setting alone does
+not provide tenant isolation.
+
+A Bolt read of `MATCH (a:Passage) WHERE a.id IN $ids RETURN a.sid AS sid`
+returned the same passage and bookmark with no database (1.76 ms) and
+`default` (1.18 ms). Bolt rejected `niyam-regulations` as an unknown database.
+HTTP returned 403 for that alternate graph ID and for that alternate namespace.
+There was no second populated database available to test.
 
 ## Limits we hit
 

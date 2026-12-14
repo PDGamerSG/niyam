@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from collections import Counter
 from collections.abc import Sequence
 from typing import Literal
@@ -26,6 +27,14 @@ from niyam.graph.schema import NAMESPACE
 from niyam.types import PathStep
 
 BATCH_TIMEOUT = 30.0
+
+
+def database_name() -> str | None:
+    """An optional database for citation reads. Keep it safe as one HTTP path segment."""
+    name = os.getenv("NIYAM_HYDRADB_DATABASE")
+    if name and not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*", name):
+        raise ValueError("Invalid NIYAM_HYDRADB_DATABASE")
+    return name or None
 
 
 def read_timeout() -> float:
@@ -79,6 +88,7 @@ def _citation_path(path, incoming: bool) -> list[PathStep]:
 
 class HydraBackend:
     def __init__(self, driver: Driver):
+        self.database = database_name()
         self.driver = driver
 
     def close(self):
@@ -95,7 +105,8 @@ class HydraBackend:
     ):
         query = read_query(cypher, timeout=timeout, consistency=consistency)
         try:
-            with self.driver.session() as session:
+            options = {"database": self.database} if self.database else {}
+            with self.driver.session(**options) as session:
                 result = session.run(query, ns=NAMESPACE, **parameters)
                 rows = [r["path"] for r in result] if paths else result.data()
                 if (stamp := active_read.get()) is not None:
@@ -302,6 +313,7 @@ def stream_citations(settings: Settings):
     from niyam.graph.analytics import CITATIONS
 
     url = os.getenv("NIYAM_HYDRADB_HTTP_URL", "http://127.0.0.1:8443")
+    database = database_name() or "default"
     headers = {
         "Authorization": f"Bearer {settings.hydradb_token}",
         "X-Graph-Namespace": "default",
@@ -315,7 +327,7 @@ def stream_citations(settings: Settings):
     }
     with httpx.stream(
         "POST",
-        f"{url}/v1/graphs/default/query",
+        f"{url}/v1/graphs/{database}/query",
         headers=headers,
         json=body,
         timeout=BATCH_TIMEOUT,

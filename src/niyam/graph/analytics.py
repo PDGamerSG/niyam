@@ -69,7 +69,8 @@ def _compute(backend: HydraBackend, query: str):
 
 
 def _cached(backend: HydraBackend, settings: Settings, query: str, model, refresh: bool):
-    key = sha256(json.dumps([settings.hydradb_uri, settings.corpus, query]).encode()).hexdigest()
+    identity = [settings.hydradb_uri, backend.database, settings.corpus, query]
+    key = sha256(json.dumps(identity).encode()).hexdigest()
     path = settings.cache_dir / f"citations-{key[:16]}.json"
     with _cache_lock:
         if not refresh:

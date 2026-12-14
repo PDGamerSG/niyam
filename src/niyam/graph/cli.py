@@ -25,7 +25,7 @@ def _backend():
     try:
         with closing(open_backend()) as backend:
             yield backend
-    except RuntimeError as exc:
+    except (RuntimeError, ValueError, OSError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc
 
@@ -55,6 +55,11 @@ def build(rebuild: bool = False, limit: int | None = None):
     from selfgraph.errors import StoreError
 
     from niyam.graph.build import build as load
+    from niyam.graph.hydra import database_name
+
+    # The SelfGraph writer still targets the default database.
+    if database_name() not in (None, "default"):
+        raise typer.BadParameter("NIYAM_HYDRADB_DATABASE selects reads only. Build uses default.")
 
     settings = get_settings()
     if limit is not None and limit <= 0:

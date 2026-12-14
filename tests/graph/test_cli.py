@@ -12,3 +12,15 @@ def test_wait_reports_backend_error_without_traceback(monkeypatch):
     assert result.exit_code == 1
     assert "make hydradb" in result.output
     assert "Traceback" not in result.output
+
+
+def test_build_rejects_a_read_only_scope(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    load = AsyncMock()
+    monkeypatch.setattr("niyam.graph.build.build", load)
+    monkeypatch.setenv("NIYAM_HYDRADB_DATABASE", "customer-b")
+    result = CliRunner().invoke(app, ["build"])
+    assert result.exit_code == 2
+    assert "selects reads only" in result.output
+    load.assert_not_called()
