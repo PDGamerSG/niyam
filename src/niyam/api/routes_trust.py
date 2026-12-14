@@ -75,14 +75,16 @@ def _passage(services: Services, pid: str) -> Passage:
 
 @router.get("/citations/review-queue", response_model=ReviewQueue)
 def get_review_queue(
-    trust: TrustDep, limit: Annotated[int, Query(ge=1, le=500)] = 20
+    services: ServicesDep, trust: TrustDep, limit: Annotated[int, Query(ge=1, le=500)] = 20
 ) -> ReviewQueue:
     """Uncertain citation edges no one has reviewed, lowest resolver confidence first."""
 
     def call(graph: Any) -> ReviewQueue:
         candidates = trust.cached_candidates()
         if candidates is None:
-            candidates = review.uncertain_edges(graph)
+            # Recomputed from the corpus text in about a second. Paging through
+            # every stored relation instead took two minutes on the full graph.
+            candidates = review.uncertain_edges_from_text(services.passages().values())
             trust.cache_candidates(candidates)
         return review.review_queue(graph, limit=limit, candidates=candidates)
 

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 import uuid
+from collections.abc import Iterable
 from typing import Any
 
 from selfgraph.ids import relation_id
@@ -173,6 +174,40 @@ def uncertain_edges(graph: Any, below: float = 1.0) -> list[QueueItem]:
                 confidence=float(confidence),
             )
         )
+    items.sort(key=lambda q: (q.confidence, q.from_pid, q.to_pid))
+    return items
+
+
+def uncertain_edges_from_text(passages: Iterable[Any], below: float = 1.0) -> list[QueueItem]:
+    """The same list as `uncertain_edges`, computed from the corpus text.
+
+    The graph is built by running the citation resolver over every passage, and a
+    relation's id is derived from its two ends. So the uncertain edges and their ids
+    can be recomputed from the text in about a second, instead of paging through
+    every stored relation, which takes minutes on a large graph. Reviews are still
+    read from the graph, so an edge someone has decided on leaves the queue.
+    """
+    from niyam.graph.citations import Resolver
+
+    passages = list(passages)
+    resolver = Resolver(passages)
+    items = []
+    for passage in passages:
+        edges, _, _ = resolver.resolve(passage)
+        for edge in edges:
+            if edge.confidence >= below:
+                continue
+            items.append(
+                QueueItem(
+                    from_pid=edge.from_pid,
+                    to_pid=edge.to_pid,
+                    relation_id=citation_id(edge.from_pid, edge.to_pid),
+                    citation=edge.citation,
+                    context=edge.evidence,
+                    resolver=edge.resolver,
+                    confidence=float(edge.confidence),
+                )
+            )
     items.sort(key=lambda q: (q.confidence, q.from_pid, q.to_pid))
     return items
 
