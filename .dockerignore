@@ -1,0 +1,9 @@
+.git
+.venv
+.claude
+.hydradb
+.cache
+data
+results/runs
+tests
+**/__pycache__
