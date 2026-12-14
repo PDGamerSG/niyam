@@ -47,6 +47,7 @@ export function Wordmark({ className, tone = "ink" }: { className?: string; tone
 
 const NAV = [
   { to: "/q", label: "Ask", short: "Ask" },
+  { to: "/insight", label: "Insight", short: "Insight" },
   { to: "/review", label: "Review", short: "Review" },
   { to: "/history", label: "Rule changes", short: "Changes" },
   { to: "/benchmark", label: "Benchmark", short: "Results" },
@@ -376,6 +377,7 @@ export function SiteFooter() {
           <Link className="text-muted-foreground hover:text-foreground" to="/q">Ask</Link>
           <Link className="text-muted-foreground hover:text-foreground" to="/benchmark">Benchmark</Link>
           <Link className="text-muted-foreground hover:text-foreground" to="/review">Review</Link>
+          <Link className="text-muted-foreground hover:text-foreground" to="/insight">Insight</Link>
           <Link className="text-muted-foreground hover:text-foreground" to="/history">Rule changes</Link>
           <a className="text-muted-foreground hover:text-foreground" href="/api/docs">API reference</a>
           <a className="text-muted-foreground hover:text-foreground" href="https://github.com/hydra-db/hydradb">HydraDB</a>

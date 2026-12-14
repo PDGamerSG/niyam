@@ -18,6 +18,7 @@ import { documentOf, evidenceQuote, ruleLabel } from "@/lib/rules"
 import { useResource, type Resource } from "@/lib/use-resource"
 import { cn } from "@/lib/utils"
 import { CitationLinkDialog, type LinkEnd } from "@/components/citation-link"
+import { ImpactReportButton } from "@/components/impact-report"
 import { Marked, RuleText } from "@/components/rule-text"
 import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -55,6 +56,11 @@ export function RulePage() {
                   <h1 className="heading text-[clamp(2rem,4vw,3.1rem)]">{ruleLabel(passage.data.document_id, passage.data.passage_id)}</h1>
                 ) : (
                   <Skeleton className="h-10 w-64" />
+                )}
+                {passage.data && (
+                  <div className="pt-2">
+                    <ImpactReportButton pid={pid} label={ruleLabel(passage.data.document_id, passage.data.passage_id)} />
+                  </div>
                 )}
               </div>
               <div className="rounded-[14px] border border-border bg-card p-6 sm:p-8">

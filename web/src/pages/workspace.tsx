@@ -20,6 +20,7 @@ import {
 } from "@/components/ask-options"
 import { AnswerText, buildEvidence, EvidenceMap, EvidenceTrail, type Evidence } from "@/components/evidence"
 import { RunSteps, WalkDecisions, type Run } from "@/components/hydra-run"
+import { MemoExport } from "@/components/memo-export"
 import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -64,6 +65,8 @@ function runOf(result: Result): Run {
     links: result.evidence.links,
     connections: r.connections ?? [],
     walk: r.walk ?? [],
+    graphReads: r.graph_reads ?? [],
+    requestId: r.request_id ?? null,
   }
 }
 
@@ -426,6 +429,20 @@ function AnswerPanel({ result, onFocus, onAskLive }: { result: Result; onFocus: 
           </AlertDescription>
         </Alert>
       )}
+      {live?.coverage?.note && (
+        <p className="flex items-start gap-2 px-1 text-[0.88rem] text-muted-foreground">
+          <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            {live.coverage.note}
+            {live.coverage.missing_terms.length > 0 && (
+              <>
+                {" "}
+                Not in the rulebooks: {live.coverage.missing_terms.map((t) => `“${t}”`).join(", ")}.
+              </>
+            )}
+          </span>
+        </p>
+      )}
       {abstained && (
         <Alert>
           <InfoIcon />
@@ -437,7 +454,23 @@ function AnswerPanel({ result, onFocus, onAskLive }: { result: Result; onFocus: 
         </Alert>
       )}
       <div className="rounded-[14px] border border-border bg-card p-6 sm:p-7">
-        <h2 className="mb-4 text-[0.86rem] font-semibold text-muted-foreground">Answer</h2>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-[0.86rem] font-semibold text-muted-foreground">Answer</h2>
+          <MemoExport
+            question={result.question}
+            answer={live ? live.answer_english : result.kind === "recorded" ? result.example.answer : ""}
+            check={live?.citation_check ?? null}
+            cited={result.evidence.cited}
+            paths={[...result.evidence.links.map((l) => [l]), ...(live?.connections ?? [])]}
+            retriever={live ? live.retriever_used : "graph"}
+            model={live ? (live as AskResponse & { model?: string }).model ?? null : null}
+            latencyMs={live?.latency_ms ?? null}
+            bookmark={live?.graph_bookmark ?? null}
+            consistency={live?.graph_consistency ?? null}
+            requestId={live?.request_id ?? null}
+            recorded={result.kind === "recorded"}
+          />
+        </div>
         {translated && (
           <>
             <AnswerText text={live!.answer} evidence={result.evidence} onFocusPassage={onFocus} className="mb-6" />
