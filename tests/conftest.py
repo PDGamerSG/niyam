@@ -38,6 +38,24 @@ PASSAGES = [
     },
 ]
 
+
+
+@pytest.fixture(autouse=True)
+def hermetic_environment(monkeypatch):
+    """Unit tests never reach a real HydraDB node or a real API key.
+
+    Environment variables win over a developer's local .env file.
+    """
+    from niyam.config import get_settings
+
+    monkeypatch.setenv("NIYAM_HYDRADB_URI", "bolt://127.0.0.1:9")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    monkeypatch.setenv("SARVAM_API_KEY", "")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
 ITEM = {
     "item_id": "q1",
     "question": "May the user still pursue redress after the time limit?",
