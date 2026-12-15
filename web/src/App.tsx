@@ -23,6 +23,8 @@ const InsightPage = React.lazy(() =>
 const ReviewPage = React.lazy(() =>
   import("@/pages/review").then((m) => ({ default: m.ReviewPage }))
 )
+const ComparePage = React.lazy(() => import("@/pages/compare").then((m) => ({ default: m.ComparePage })))
+const PlaygroundPage = React.lazy(() => import("@/pages/playground").then((m) => ({ default: m.PlaygroundPage })))
 const DashboardPage = React.lazy(() =>
   import("@/pages/dashboard").then((m) => ({ default: m.DashboardPage }))
 )
@@ -36,6 +38,8 @@ const HistoryPage = React.lazy(() =>
 const TITLES: [RegExp, string][] = [
   [/^\/dashboard/, "Overview"],
   [/^\/register/, "Register"],
+  [/^\/compare/, "Compare"],
+  [/^\/playground/, "Playground"],
   [/^\/q/, "Ask"],
   [/^\/rule\//, "Rule"],
   [/^\/benchmark/, "Benchmark"],
@@ -104,6 +108,8 @@ export function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/history" element={<HistoryPage />} />
               <Route path="/benchmark" element={<BenchmarkPage />} />
+              <Route path="/compare" element={<ComparePage />} />
+              <Route path="/playground" element={<PlaygroundPage />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
