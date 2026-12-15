@@ -98,8 +98,8 @@ Reproduced on SelfGraph 0.3.0 and HydraDB 0.5.0. Candidates for reports or patch
 | Project | Issue |
 |---|---|
 | SelfGraph | `check_citations("The fee is 1.25% [1].", [{"n": 1, "text": "The fee is 25.1%."}]).ok` is `True`: the tokenizer splits decimals. Already reported upstream as [selfgraph#1496](https://github.com/hydra-db/selfgraph/issues/1496) |
-| SelfGraph | Two evidence items with the same number are accepted, and the verdict depends on their order. Reported as [selfgraph#1609](https://github.com/hydra-db/selfgraph/issues/1609) |
-| SelfGraph | `check_citations` reports a sentence opener such as "Under" or "However" as unsupported. Reported as [selfgraph#1608](https://github.com/hydra-db/selfgraph/issues/1608) |
+| SelfGraph | Two evidence items with the same number are accepted, and the verdict depends on their order. Reported as [selfgraph#1609](https://github.com/hydra-db/selfgraph/issues/1609); fixed upstream by [selfgraph#1649](https://github.com/hydra-db/selfgraph/pull/1649) (merged) |
+| SelfGraph | `check_citations` reports a sentence opener such as "Under" or "However" as unsupported. Reported as [selfgraph#1608](https://github.com/hydra-db/selfgraph/issues/1608); fix proposed in [selfgraph#1648](https://github.com/hydra-db/selfgraph/pull/1648) |
 | HydraDB | A relationship property map on a variable-length pattern returns no rows, without an error. Reported as [hydradb#449](https://github.com/hydra-db/hydradb/issues/449) |
 | HydraDB | `EXPLAIN` over Bolt runs the query and returns its rows. Already reported upstream as [hydradb#348](https://github.com/hydra-db/hydradb/issues/348) |
 
