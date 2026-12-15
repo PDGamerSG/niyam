@@ -1,0 +1,329 @@
+{
+  "split": "test",
+  "corpus": "adgm",
+  "k": 10,
+  "corpus_sha256": "bdbb522abf9cef58c29c7609f506c33947c6fed893527e568531c045199a04ad",
+  "split_sha256": "afa250c714f6fb417a31eb6f77bac7fce0497da935d279f2431ee22fc8786e63",
+  "rrf_constant": 60,
+  "candidate_depth": 100,
+  "embed_model": "BAAI/bge-base-en-v1.5",
+  "answer_model": "claude-sonnet-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "answer_prompt_hash": "deee34108274",
+  "judge_prompt_hash": "d46360e6eb70",
+  "judge_prompt": "You grade answers to regulatory compliance questions. You reply with one JSON object only.\n----\nCompare the candidate answer with the reference answer to the question below.\n\nLabels:\n- \"correct\": the candidate covers the essential requirements of the reference answer, including the part that comes from the rule the reference relies on through a cross-reference, and does not contradict the reference on any point.\n- \"partial\": the candidate goes in the right direction but misses at least one essential element of the reference (for example a condition, an exception, a deadline, or the requirement that comes from the cited rule), and does not contradict it.\n- \"incorrect\": the candidate is wrong, contradicts the reference on an essential point, does not answer the question, or says the information is not available.\n\nGrade only against the reference answer. Wording, order and length do not matter. Extra statements that go beyond the reference are not penalised unless they contradict it. Do not use outside knowledge to reward or penalise.\n\nQuestion:\n<<QUESTION>>\n\nReference answer:\n<<REFERENCE>>\n\nCandidate answer:\n<<CANDIDATE>>\n\nReply with only this JSON object:\n{\"rationale\": \"<one or two sentences naming what is covered, missing or contradicted>\", \"label\": \"correct\" | \"partial\" | \"incorrect\"}",
+  "tag": "test-answers-sonnet",
+  "limit": 160,
+  "count": 160,
+  "passages": 13015,
+  "retrievers": [
+    "graph_adaptive",
+    "vector"
+  ],
+  "skipped": [],
+  "bootstrap_samples": 2000,
+  "seed": 13,
+  "published_adgm_both_at_10": {
+    "bm25": {
+      "DPEL": 0.601,
+      "SCHEMA": 0.632
+    },
+    "ft_e5": {
+      "DPEL": 0.746,
+      "SCHEMA": 0.711
+    },
+    "rrf_bm25_e5": {
+      "DPEL": 0.78,
+      "SCHEMA": 0.784
+    },
+    "bm25_xref_expand": {
+      "DPEL": 0.844,
+      "SCHEMA": 0.851
+    },
+    "rrf_xref_expand": {
+      "DPEL": 0.879,
+      "SCHEMA": 0.894
+    }
+  },
+  "pipelines": {
+    "graph_adaptive": {
+      "count": 160,
+      "metrics": {
+        "Recall@10": 0.971875,
+        "Both@10": 0.94375,
+        "SRC-only@10": 0.025,
+        "TGT-only@10": 0.03125,
+        "Neither@10": 0.0,
+        "PairMRR": 0.3088417658730159,
+        "MAP@10": 0.7455605158730159,
+        "nDCG@10": 0.8388583239970284,
+        "retrieval_ms_p50": 21.09322906471789,
+        "retrieval_ms_p95": 55.0113649922423,
+        "accuracy": 0.9375,
+        "cost_usd": 0.015448837500000001,
+        "total_ms_p50": 6306.371666607447,
+        "total_ms_p95": 11580.085696268361
+      },
+      "ci95": {
+        "Recall@10": [
+          0.953125,
+          0.9875
+        ],
+        "Both@10": [
+          0.90625,
+          0.975
+        ],
+        "SRC-only@10": [
+          0.00625,
+          0.05
+        ],
+        "TGT-only@10": [
+          0.00625,
+          0.0625
+        ],
+        "Neither@10": [
+          0.0,
+          0.0
+        ],
+        "PairMRR": [
+          0.28695424107142853,
+          0.3317464657738095
+        ],
+        "MAP@10": [
+          0.7104164186507935,
+          0.7815714285714285
+        ],
+        "nDCG@10": [
+          0.8103085205459672,
+          0.8676636578726789
+        ],
+        "retrieval_ms_p50": [
+          19.643260567681864,
+          22.474812576547265
+        ],
+        "retrieval_ms_p95": [
+          42.64724830602059,
+          66.52056258171788
+        ],
+        "accuracy": [
+          0.9,
+          0.975
+        ],
+        "cost_usd": [
+          0.014608095625000001,
+          0.016357805
+        ],
+        "total_ms_p50": [
+          6115.769687574357,
+          6647.636041743681
+        ],
+        "total_ms_p95": [
+          10823.542552348219,
+          12959.98874589568
+        ]
+      },
+      "judge_cost_usd": 0.888484,
+      "by_method": {
+        "SCHEMA": {
+          "count": 160,
+          "metrics": {
+            "Recall@10": 0.971875,
+            "Both@10": 0.94375,
+            "SRC-only@10": 0.025,
+            "TGT-only@10": 0.03125,
+            "Neither@10": 0.0,
+            "PairMRR": 0.3088417658730159,
+            "MAP@10": 0.7455605158730159,
+            "nDCG@10": 0.8388583239970284,
+            "retrieval_ms_p50": 21.09322906471789,
+            "retrieval_ms_p95": 55.0113649922423,
+            "accuracy": 0.9375,
+            "cost_usd": 0.015448837500000001,
+            "total_ms_p50": 6306.371666607447,
+            "total_ms_p95": 11580.085696268361
+          }
+        }
+      },
+      "by_difficulty_tier": {
+        "challenging": {
+          "count": 90,
+          "metrics": {
+            "Recall@10": 0.9833333333333333,
+            "Both@10": 0.9666666666666667,
+            "SRC-only@10": 0.011111111111111112,
+            "TGT-only@10": 0.022222222222222223,
+            "Neither@10": 0.0,
+            "PairMRR": 0.31200176366843035,
+            "MAP@10": 0.7588536155202823,
+            "nDCG@10": 0.8529963782666291,
+            "retrieval_ms_p50": 21.22556255199015,
+            "retrieval_ms_p95": 58.58580620260908,
+            "accuracy": 0.9333333333333333,
+            "cost_usd": 0.0151404,
+            "total_ms_p50": 6215.205083601177,
+            "total_ms_p95": 11302.898710558657
+          }
+        },
+        "retrievable": {
+          "count": 70,
+          "metrics": {
+            "Recall@10": 0.9571428571428572,
+            "Both@10": 0.9142857142857143,
+            "SRC-only@10": 0.04285714285714286,
+            "TGT-only@10": 0.04285714285714286,
+            "Neither@10": 0.0,
+            "PairMRR": 0.30477891156462583,
+            "MAP@10": 0.728469387755102,
+            "nDCG@10": 0.8206808256503987,
+            "retrieval_ms_p50": 20.7244164776057,
+            "retrieval_ms_p95": 49.91401246516034,
+            "accuracy": 0.9428571428571428,
+            "cost_usd": 0.0158454,
+            "total_ms_p50": 6455.017062602565,
+            "total_ms_p95": 11684.546140045859
+          }
+        }
+      }
+    },
+    "vector": {
+      "count": 160,
+      "metrics": {
+        "Recall@10": 0.859375,
+        "Both@10": 0.73125,
+        "SRC-only@10": 0.11875,
+        "TGT-only@10": 0.1375,
+        "Neither@10": 0.0125,
+        "PairMRR": 0.23901289682539684,
+        "MAP@10": 0.677063492063492,
+        "nDCG@10": 0.7741270636451507,
+        "retrieval_ms_p50": 64.34956251177937,
+        "retrieval_ms_p95": 253.5299982992001,
+        "accuracy": 0.74375,
+        "cost_usd": 0.01470865,
+        "total_ms_p50": 6515.12560446281,
+        "total_ms_p95": 11032.943222858006
+      },
+      "ci95": {
+        "Recall@10": [
+          0.821875,
+          0.89375
+        ],
+        "Both@10": [
+          0.6625,
+          0.79375
+        ],
+        "SRC-only@10": [
+          0.06875,
+          0.16875
+        ],
+        "TGT-only@10": [
+          0.0875,
+          0.19375
+        ],
+        "Neither@10": [
+          0.0,
+          0.03125
+        ],
+        "PairMRR": [
+          0.21048468501984122,
+          0.26870169890873014
+        ],
+        "MAP@10": [
+          0.637995101686508,
+          0.7142844122023809
+        ],
+        "nDCG@10": [
+          0.741139633712226,
+          0.8043434400037146
+        ],
+        "retrieval_ms_p50": [
+          55.727061931975186,
+          74.00575000792742
+        ],
+        "retrieval_ms_p95": [
+          218.11195435002435,
+          303.00235854228936
+        ],
+        "accuracy": [
+          0.675,
+          0.8125
+        ],
+        "cost_usd": [
+          0.0139744075,
+          0.015433785625000002
+        ],
+        "total_ms_p50": [
+          6320.801791967824,
+          7065.643499954604
+        ],
+        "total_ms_p95": [
+          10141.308693587775,
+          11931.88362765358
+        ]
+      },
+      "judge_cost_usd": 0.83859,
+      "by_method": {
+        "SCHEMA": {
+          "count": 160,
+          "metrics": {
+            "Recall@10": 0.859375,
+            "Both@10": 0.73125,
+            "SRC-only@10": 0.11875,
+            "TGT-only@10": 0.1375,
+            "Neither@10": 0.0125,
+            "PairMRR": 0.23901289682539684,
+            "MAP@10": 0.677063492063492,
+            "nDCG@10": 0.7741270636451507,
+            "retrieval_ms_p50": 64.34956251177937,
+            "retrieval_ms_p95": 253.5299982992001,
+            "accuracy": 0.74375,
+            "cost_usd": 0.01470865,
+            "total_ms_p50": 6515.12560446281,
+            "total_ms_p95": 11032.943222858006
+          }
+        }
+      },
+      "by_difficulty_tier": {
+        "challenging": {
+          "count": 90,
+          "metrics": {
+            "Recall@10": 0.8555555555555555,
+            "Both@10": 0.7333333333333333,
+            "SRC-only@10": 0.12222222222222222,
+            "TGT-only@10": 0.12222222222222222,
+            "Neither@10": 0.022222222222222223,
+            "PairMRR": 0.2532319223985891,
+            "MAP@10": 0.6907848324514991,
+            "nDCG@10": 0.779343834954833,
+            "retrieval_ms_p50": 68.33714549429715,
+            "retrieval_ms_p95": 253.60581086715683,
+            "accuracy": 0.7333333333333333,
+            "cost_usd": 0.014359533333333334,
+            "total_ms_p50": 6405.697083566338,
+            "total_ms_p95": 11188.989182235673
+          }
+        },
+        "retrievable": {
+          "count": 70,
+          "metrics": {
+            "Recall@10": 0.8642857142857143,
+            "Both@10": 0.7285714285714285,
+            "SRC-only@10": 0.11428571428571428,
+            "TGT-only@10": 0.15714285714285714,
+            "Neither@10": 0.0,
+            "PairMRR": 0.2207312925170068,
+            "MAP@10": 0.659421768707483,
+            "nDCG@10": 0.767419786246988,
+            "retrieval_ms_p50": 59.090687427669764,
+            "retrieval_ms_p95": 240.5275814817287,
+            "accuracy": 0.7571428571428571,
+            "cost_usd": 0.01515751428571429,
+            "total_ms_p50": 6765.198833425529,
+            "total_ms_p95": 11014.932402397972
+          }
+        }
+      }
+    }
+  },
+  "comparisons": []
+}
