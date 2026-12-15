@@ -45,7 +45,7 @@ be built answers `503` with the reason, and `GET /health` reports every part.
 |---|---|---|
 | `question` | required | the question, in English or an Indian language |
 | `language` | `auto` | `auto` detects it with Sarvam. Or a code: `en`, `hi`, `ta`, `bn`, `hi-IN`, ... |
-| `retriever` | `graph` | any name in `retrieve/registry.py`: `graph`, `graph_hybrid`, `bm25`, `vector`, `hybrid` |
+| `retriever` | `graph`, or `NIYAM_DEFAULT_RETRIEVER` (the hosted service uses `graph_adaptive`) | any name in `retrieve/registry.py`: `graph`, `graph_hybrid`, `graph_adaptive`, `graph_hybrid_adaptive`, `graph_hybrid_adaptive_vec`, `bm25`, `vector`, `hybrid` |
 | `k` | `10` | passages to retrieve, 1 to 50 |
 | `show_paths` | `true` | passed to the answer model: show graph paths as labels on the passages it reads. Paths are always returned in the response. |
 
