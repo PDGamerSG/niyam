@@ -6,7 +6,7 @@ Financial regulation is written as a web of rules that point at each other. "Sub
 
 *Niyam* (नियम) is the Hindi word for rule.
 
-**Live:** https://niyam.pallabdas.me (web app and API; the API is under `/api`, for example `/api/health`).
+**Live:** https://niyam.pallabdas.me (web app and API; the API is under `/api`, for example `/api/health`). The live service answers with the adaptive walk (`graph_adaptive`) by default; the other retrievers can be chosen per question. The vector-seeded retrievers run with keyword seeds there, because the instance does not build the dense index ([docs/DEPLOY.md](docs/DEPLOY.md)).
 
 ## Who it is for
 

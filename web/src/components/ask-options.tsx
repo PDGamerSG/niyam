@@ -27,7 +27,7 @@ export const LANGUAGES = [
 ]
 
 export type AskSettings = { retriever: string; language: string; k: number; showPaths: boolean }
-export const DEFAULT_SETTINGS: AskSettings = { retriever: "graph", language: "auto", k: 10, showPaths: true }
+export const DEFAULT_SETTINGS: AskSettings = { retriever: "graph_adaptive", language: "auto", k: 10, showPaths: true }
 
 /** Settings from the address, so a shared link asks the same way. */
 export function settingsFromParams(params: URLSearchParams): AskSettings {

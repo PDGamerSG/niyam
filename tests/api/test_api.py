@@ -629,3 +629,11 @@ def test_graph_hybrid_falls_back_to_graph_and_keeps_its_links(
         get_settings.cache_clear()
     assert body["retriever_used"] == "graph"
     assert body["paths"], "links among cited passages are still read"
+
+
+def test_default_retriever_comes_from_the_environment(monkeypatch):
+    from niyam.api.schemas import AskRequest
+
+    assert AskRequest(question="q").retriever == "graph"
+    monkeypatch.setenv("NIYAM_DEFAULT_RETRIEVER", "graph_adaptive")
+    assert AskRequest(question="q").retriever == "graph_adaptive"

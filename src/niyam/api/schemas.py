@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import date
 
 from pydantic import BaseModel, Field
@@ -14,7 +15,9 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
     # "auto" detects the language. Otherwise a code such as "en", "hi", "ta" or "hi-IN".
     language: str = "auto"
-    retriever: str = "graph"
+    # The default is "graph", or NIYAM_DEFAULT_RETRIEVER when set (the hosted service
+    # sets "graph_adaptive").
+    retriever: str = Field(default_factory=lambda: os.getenv("NIYAM_DEFAULT_RETRIEVER", "graph"))
     k: int = Field(default=10, ge=1, le=50)
     # Passed to the answer model: show graph paths as labels on the passages it receives.
     show_paths: bool = True
