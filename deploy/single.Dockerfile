@@ -26,6 +26,7 @@ ENV PYTHONUNBUFFERED=1 \
     NIYAM_CACHE_DIR=/var/niyam/cache \
     NIYAM_VECTOR_ON_DEMAND=0 \
     NIYAM_DEFAULT_RETRIEVER=graph_adaptive \
+    NIYAM_SEED_DEMO=1 \
     NIYAM_HYDRADB_URI=bolt://127.0.0.1:7687 \
     CLOUD_PROVIDER=local \
     LOCAL_PATH=/data \

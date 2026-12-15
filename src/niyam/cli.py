@@ -15,6 +15,7 @@ _GROUPS = {
     "index": "niyam.retrieve.cli",
     "eval": "niyam.eval.cli",
     "trust": "niyam.trust.cli",
+    "demo": "niyam.demo.cli",
 }
 
 for _name, _module in _GROUPS.items():

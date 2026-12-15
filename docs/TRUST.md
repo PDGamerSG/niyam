@@ -690,6 +690,41 @@ them, since a date. The web app does not use it yet.
   from `GraphBackend.dependents`. Only dependents with a change are listed, with
   their count.
 
+## Demo data on the hosted service
+
+The hosted service seeds a small set of demo records so the register, review,
+obligation, change and watchlist pages are not empty. They are fictional and
+labelled:
+
+- Applicability assessments of 25 real rules (COBS, AML, FEES, PRU and GEN) for
+  "Example Pay Ltd (fictional demo firm)", an ADGM payment services and e-money
+  firm with no retail investment business. Two are superseded by a later
+  assessment and one is withdrawn, so the history shows. Each rationale starts
+  with "Demo data, not a real assessment."
+- 13 reviews of citation links from the review queue: the least certain links
+  (rulebook-level citations) and some section links. Approved when the evidence
+  names the cited rule, rejected when it names a different one. Each note starts
+  with "Demo review, not a real decision."
+- 12 obligations of 10 assessed rules. They were extracted once with the LLM and
+  saved in `src/niyam/demo/seed.json`, so seeding makes no model call. The quote
+  check still runs when they are stored. The quotes are real rule text.
+- 3 amendments, each with the source "Simulated circular for the demo (not a real
+  ADGM amendment)". One amends a rule after its assessment, so that assessment
+  shows as stale.
+- A watchlist for 2 reviewers covering 5 rules.
+- Every reviewer name ends with " (demo)".
+
+`niyam demo seed` writes them through the same functions the API routes use. It
+looks each record up first, so a second run writes nothing and lists what it
+skipped. A rule or link that is not in the graph is skipped with a note. Use
+`--local DIR` to seed embedded Kuzu graphs instead of HydraDB.
+
+In the single-container deployment (`deploy/single.Dockerfile`) the entrypoint runs
+it after the graph build when `NIYAM_SEED_DEMO=1`, which the image sets. The output
+goes to `/var/niyam/demo-seed.log`, and a failure does not stop HydraDB or the API.
+To turn it off, set `NIYAM_SEED_DEMO=0` on the service. Records already written stay
+until the graph is rebuilt on a fresh disk.
+
 ## Limits
 
 - The live graph has no evidence until the build runs once more (see below).
