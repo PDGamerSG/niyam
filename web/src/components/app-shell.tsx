@@ -11,6 +11,7 @@ import {
   MenuIcon,
   MessageSquareTextIcon,
   NetworkIcon,
+  RouteIcon,
   ShieldCheckIcon,
   type LucideIcon,
 } from "lucide-react"
@@ -30,6 +31,7 @@ export const APP_NAV: { to: string; label: string; icon: LucideIcon; end?: boole
   { to: "/compare", label: "Compare", icon: ColumnsIcon },
   { to: "/benchmark", label: "Benchmark", icon: BarChart3Icon },
   { to: "/playground", label: "Playground", icon: FlaskConicalIcon },
+  { to: "/trace", label: "Trace", icon: RouteIcon },
   { to: "/docs/", label: "Documentation", icon: BookOpenIcon },
 ]
 
