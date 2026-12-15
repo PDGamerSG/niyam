@@ -27,14 +27,14 @@
 {"id": "ooc-27", "question": "What is the FSRA fee for licensing a TikTok influencer who promotes stocks?", "why_out_of_corpus": "named platform not in the rulebooks"}
 {"id": "ooc-28", "question": "What does ADGM say about carbon credits generated from Amazon rainforest REDD+ projects?", "why_out_of_corpus": "named programme not in the rulebooks"}
 {"id": "ooc-29", "question": "What are the ADGM rules for halal certification of restaurants on Al Reem Island?", "why_out_of_corpus": "food certification topic outside the rulebooks"}
-{"id": "ooc-30", "question": "Under ADGM rules, what quantum computing security standard must a bank adopt by 2030?", "why_out_of_corpus": "named technology and date not in the rulebooks"}
+{"id": "ooc-30", "question": "What does the Indonesian OJK require for licensing a peer-to-peer lending platform in Indonesia?", "why_out_of_corpus": "Indonesian regulator OJK; replaces a quantum computing question whose words all occur in the corpus", "replaced": true}
 {"id": "ooc-31", "question": "How does the Dubai DFSA treat Ripple XRP under its crypto token recognition list?", "why_out_of_corpus": "another regulator (DFSA, Dubai) and a named token"}
 {"id": "ooc-32", "question": "What does the Central Bank of the UAE require for the Wage Protection System salary transfers?", "why_out_of_corpus": "onshore UAE labour and central bank rule, not ADGM"}
 {"id": "ooc-33", "question": "What are the Saudi SAMA requirements for open banking API certification?", "why_out_of_corpus": "Saudi Central Bank rule"}
 {"id": "ooc-34", "question": "What is the VAT registration threshold under UAE Federal Decree-Law No. 8 of 2017?", "why_out_of_corpus": "UAE federal tax law"}
 {"id": "ooc-35", "question": "What does the Qatar QFCRA require for a Qatar Financial Centre firm's anti-money laundering officer?", "why_out_of_corpus": "Qatar Financial Centre Regulatory Authority"}
 {"id": "ooc-36", "question": "What are the Bahrain CBB rules for Islamic window operations of a conventional bank?", "why_out_of_corpus": "Central Bank of Bahrain rulebook"}
-{"id": "ooc-37", "question": "What does the Basel Committee BCBS 239 require for risk data aggregation at global systemically important banks?", "why_out_of_corpus": "Basel Committee principles, not ADGM rule text"}
+{"id": "ooc-37", "question": "What does Bank Negara Malaysia require for an e-money issuer's safeguarding of float in Malaysia?", "why_out_of_corpus": "Malaysian central bank; replaces a BCBS 239 question whose words all occur in the corpus and whose top BM25 passages discuss Basel Committee standards", "replaced": true}
 {"id": "ooc-38", "question": "What are the Australian ASIC RG 271 requirements for internal dispute resolution timeframes?", "why_out_of_corpus": "Australian regulator guide"}
 {"id": "ooc-39", "question": "What does the Swiss FINMA circular 2008/21 require for operational risk management at Swiss banks?", "why_out_of_corpus": "Swiss regulator"}
 {"id": "ooc-40", "question": "What is the maximum leverage a retail CFD broker may offer under the Cyprus CySEC rules?", "why_out_of_corpus": "Cyprus regulator"}
