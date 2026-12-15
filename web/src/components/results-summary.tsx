@@ -10,8 +10,33 @@ const models = optional["../data/models.json"]?.default as
   | { models?: { model?: string; name?: string; pipeline?: string; accuracy: number; questions?: number }[]; note?: string }
   | undefined
 const abstention = optional["../data/abstention.json"]?.default as
-  | { questions?: number; refused?: number; rate?: number; answered?: number; note?: string; model?: string }
+  | {
+      questions?: number
+      refused?: number
+      rate?: number
+      answered?: number
+      note?: string
+      model?: string
+      pipelines?: {
+        pipeline: string
+        refused_out_of_corpus: number
+        out_of_corpus: number
+        false_refusals: number
+        controls: number
+      }[]
+    }
   | undefined
+
+const PIPELINE_NAME: Record<string, string> = {
+  vector: "Vector RAG",
+  bm25: "Keyword RAG (BM25)",
+  hybrid: "Hybrid RAG",
+  graph: "Niyam graph",
+  graph_hybrid: "Niyam graph, hybrid seeds",
+  graph_adaptive: "Niyam graph, adaptive walk",
+  graph_hybrid_adaptive: "Niyam, hybrid seeds, adaptive walk",
+  graph_hybrid_adaptive_vec: "Niyam, adaptive walk with vector input",
+}
 
 const ROWS: { id: string; label: string; graph: boolean }[] = [
   { id: "vector", label: "Vector RAG", graph: false },
@@ -29,6 +54,7 @@ export function ResultsSummary() {
   const modelRows = models?.models?.filter((m) => typeof m.accuracy === "number") ?? []
   const rate =
     abstention && (abstention.rate ?? (abstention.questions ? (abstention.refused ?? 0) / abstention.questions : undefined))
+  const refusalRows = abstention?.pipelines?.filter((p) => p.out_of_corpus > 0) ?? []
   return (
     <section aria-labelledby="results" className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
@@ -100,6 +126,43 @@ export function ResultsSummary() {
               </p>
             </div>
           )}
+        </div>
+      )}
+
+      {refusalRows.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h3 className="font-semibold">Refusals by pipeline</h3>
+          <p className="max-w-3xl text-[0.86rem] text-muted-foreground">
+            Questions the rulebooks do not answer should be refused; control questions they do answer
+            should not be. A false refusal is a control question refused.
+          </p>
+          <div className="overflow-x-auto rounded-[14px] border border-border bg-card">
+            <table className="w-full text-[0.88rem]">
+              <thead>
+                <tr className="border-b border-border text-left text-muted-foreground">
+                  <th className="px-4 py-2.5 font-medium">Pipeline</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Out-of-corpus refused</th>
+                  <th className="px-4 py-2.5 text-right font-medium">False refusals</th>
+                </tr>
+              </thead>
+              <tbody>
+                {refusalRows.map((p) => (
+                  <tr key={p.pipeline} className="border-b border-border last:border-b-0">
+                    <td className={cn("px-4 py-2.5", p.pipeline.startsWith("graph") && "font-semibold")}>
+                      {PIPELINE_NAME[p.pipeline] ?? p.pipeline}
+                    </td>
+                    <td className="figure px-4 py-2.5 text-right">
+                      {p.refused_out_of_corpus} of {p.out_of_corpus}{" "}
+                      <span className="text-muted-foreground">({pct(p.refused_out_of_corpus / p.out_of_corpus, 0)})</span>
+                    </td>
+                    <td className="figure px-4 py-2.5 text-right">
+                      {p.false_refusals} of {p.controls}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </section>
