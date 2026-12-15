@@ -7,6 +7,16 @@
     },
     {
       "model": "claude-haiku-5-5",
+      "pipeline": "hybrid",
+      "accuracy": 0.757
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "pipeline": "graph",
+      "accuracy": 0.888
+    },
+    {
+      "model": "claude-haiku-5-5",
       "pipeline": "graph_adaptive",
       "accuracy": 0.871
     },
@@ -14,6 +24,16 @@
       "model": "claude-sonnet-5-5",
       "pipeline": "vector",
       "accuracy": 0.749
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "pipeline": "hybrid",
+      "accuracy": 0.825
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "pipeline": "graph",
+      "accuracy": 0.94
     },
     {
       "model": "claude-sonnet-5-5",

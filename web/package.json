@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node -e \"if (require('node:fs').existsSync('../scripts/copy-docs.mjs')) import('../scripts/copy-docs.mjs')\"",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
@@ -25,8 +26,10 @@
     "motion": "^15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
     "react-router": "^8.5.4",
     "recharts": "3.8.0",
+    "remark-gfm": "^4.0.1",
     "shadcn": "^4.24.1",
     "sonner": "^2.0.8",
     "tailwindcss": "^4",

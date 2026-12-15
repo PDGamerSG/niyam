@@ -1,0 +1,13 @@
+[
+  { "path": "README.md", "title": "README" },
+  { "path": "docs/ARCHITECTURE.md", "title": "Architecture" },
+  { "path": "docs/HYDRADB.md", "title": "HydraDB" },
+  { "path": "docs/TRUST.md", "title": "Trust" },
+  { "path": "docs/BENCHMARK.md", "title": "Benchmark" },
+  { "path": "docs/BENCHMARK-MODELS.md", "title": "Answer models" },
+  { "path": "docs/ABSTENTION.md", "title": "Abstention" },
+  { "path": "docs/ADAPTIVE.md", "title": "Adaptive walk" },
+  { "path": "docs/API.md", "title": "HTTP API" },
+  { "path": "docs/ROADMAP.md", "title": "Roadmap" },
+  { "path": "docs/ARTICLE.md", "title": "Article" }
+]

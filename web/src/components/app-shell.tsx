@@ -2,6 +2,7 @@ import * as React from "react"
 import { Link, NavLink, Outlet, useLocation } from "react-router"
 import {
   BarChart3Icon,
+  BookOpenIcon,
   ClipboardCheckIcon,
   ColumnsIcon,
   FlaskConicalIcon,
@@ -10,6 +11,7 @@ import {
   MenuIcon,
   MessageSquareTextIcon,
   NetworkIcon,
+  RouteIcon,
   ShieldCheckIcon,
   type LucideIcon,
 } from "lucide-react"
@@ -29,6 +31,8 @@ export const APP_NAV: { to: string; label: string; icon: LucideIcon; end?: boole
   { to: "/compare", label: "Compare", icon: ColumnsIcon },
   { to: "/benchmark", label: "Benchmark", icon: BarChart3Icon },
   { to: "/playground", label: "Playground", icon: FlaskConicalIcon },
+  { to: "/trace", label: "Trace", icon: RouteIcon },
+  { to: "/docs/", label: "Documentation", icon: BookOpenIcon },
 ]
 
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {
@@ -87,7 +91,7 @@ export function AppShell() {
         <Link to="/" aria-label="Niyam home" className="mx-3 rounded-md px-3">
           <Wordmark />
         </Link>
-        <nav aria-label="Main" className="px-3">
+        <nav aria-label="Main" className="overflow-y-auto px-3">
           <NavItems />
         </nav>
         <div className="mt-auto">
@@ -109,7 +113,7 @@ export function AppShell() {
                 </SheetTitle>
                 <SheetDescription className="sr-only">Pages of the Niyam app</SheetDescription>
               </SheetHeader>
-              <nav aria-label="Main, small screens">
+              <nav aria-label="Main, small screens" className="overflow-y-auto">
                 <NavItems onNavigate={() => setOpen(false)} />
               </nav>
               <div className="mt-auto">
