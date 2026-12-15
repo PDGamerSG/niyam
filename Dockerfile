@@ -1,7 +1,7 @@
 # The Niyam HTTP API.
 
 # The web app, built to static files that the API serves.
-FROM node:22-slim AS web
+FROM node:26-slim AS web
 WORKDIR /web
 RUN corepack enable && corepack prepare pnpm@10.18.0 --activate
 COPY web/package.json web/pnpm-lock.yaml ./
