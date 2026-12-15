@@ -40,6 +40,11 @@ services:
         value: "10"
       - key: NIYAM_ASK_DAILY_LIMIT
         value: "300"
+      # HydraDB on a local directory refuses writes after a restart. Start from an
+      # empty store each time so the graph is rebuilt and the demo records, reviews
+      # and amendments can be written. Data written since the last start is lost.
+      - key: NIYAM_FRESH_STORE_ON_START
+        value: "1"
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: SARVAM_API_KEY

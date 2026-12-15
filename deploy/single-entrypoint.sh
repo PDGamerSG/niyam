@@ -8,6 +8,19 @@ set -euo pipefail
 mkdir -p /run/hydradb "${LOCAL_PATH}"
 (umask 077 && printf '%s\n' "${NIYAM_HYDRADB_TOKEN}" > "${GRAPH_AUTH_TOKEN_FILE}")
 
+# HydraDB 0.5.0 on a local directory accepts writes only while the node that
+# created the store is still running. After a restart, a write fails with
+# "internal query execution error" (the local object store has no conditional
+# update), so reviews, amendments, obligations and the demo records cannot be
+# stored. With NIYAM_FRESH_STORE_ON_START=1 the store is emptied before the node
+# starts, and the graph is built again from the corpus, which takes a few minutes.
+# Everything written since the last start is lost. Use object storage instead of a
+# local directory when stored reviews must survive a restart.
+if [ "${NIYAM_FRESH_STORE_ON_START:-0}" = "1" ]; then
+  find "${LOCAL_PATH}" -mindepth 1 -delete
+  echo "HydraDB store emptied; the graph will be rebuilt from the corpus" >&2
+fi
+
 /usr/local/bin/graph-node &
 hydradb_pid=$!
 
