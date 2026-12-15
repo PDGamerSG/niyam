@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router"
 import { AlertTriangleIcon, CircleCheckIcon, InfoIcon, RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react"
 import { toast } from "sonner"
 
-import { api, ApiError, describeError, passageRef, type AskResponse, type CitationCheck, type ExceptionCheck } from "@/lib/api"
+import { api, ApiError, describeError, passageRef, type AskResponse, type AsOfCheck, type CitationCheck, type ExceptionCheck } from "@/lib/api"
 import { conditionKey, useAnswerSupport, type AnswerSupport } from "@/lib/answer-support"
 import { exampleById, type Example } from "@/lib/examples"
 import { formatUsd, retrieverLabel, ruleLabel } from "@/lib/rules"
@@ -22,6 +22,7 @@ import {
 import { AnswerText, buildEvidence, EvidenceMap, EvidenceTrail, type Evidence } from "@/components/evidence"
 import { RunSteps, WalkDecisions, type Run } from "@/components/hydra-run"
 import { MemoExport } from "@/components/memo-export"
+import { DemoBadge, isDemo } from "@/components/demo-badge"
 import { ConditionsChecklist, directionLabel } from "@/components/conditions"
 import { RuleContextPanel } from "@/components/rule-context"
 import { useHealth } from "@/components/site-chrome"
@@ -40,7 +41,7 @@ const SETTINGS_KEY = "niyam-ask-settings"
 function storedSettings(): AskSettings {
   try {
     // The exception check stays opt-in per question: a stored choice never turns it on.
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}"), checkExceptions: false }
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}"), checkExceptions: false, asOf: "" }
   } catch {
     return DEFAULT_SETTINGS
   }
@@ -126,6 +127,7 @@ export function WorkspacePage() {
           k: s.k,
           show_paths: s.showPaths,
           ...(s.checkExceptions ? { check_exceptions: true } : {}),
+          ...(s.asOf ? { as_of: s.asOf } : {}),
         },
         c.signal
       )
@@ -331,6 +333,8 @@ function OptionChips({ settings, onOpen }: { settings: AskSettings; onOpen: () =
     retrieverLabel(settings.retriever),
     settings.language === "auto" ? null : LANGUAGES.find((l) => l.id === settings.language)?.label,
     `${settings.k} rules`,
+    settings.asOf ? `As of ${settings.asOf}` : null,
+    settings.checkExceptions ? "Exception check" : null,
   ].filter(Boolean)
   return (
     <button
@@ -550,6 +554,7 @@ function AnswerPanel({
           />
         )}
       </div>
+      {live?.as_of_check && <AsOfNote check={live.as_of_check} />}
       {live?.exception_check && <ExceptionCheckNote check={live.exception_check} labels={labels} />}
       {live?.citation_check && <AnswerCheckPanel check={live.citation_check} />}
       <AnswerMeta result={result} />
@@ -771,6 +776,44 @@ function ExceptionCheckNote({ check, labels }: { check: ExceptionCheck; labels: 
           </>
         )}
         {check.reason}
+      </p>
+    </div>
+  )
+}
+
+
+/** Which version of each cited rule an "as of" answer read. */
+function AsOfNote({ check }: { check: AsOfCheck }) {
+  const day = (d: string | null) => (d ? d.slice(0, 10) : null)
+  const dropped = Array.isArray(check.dropped) ? check.dropped.length : check.dropped
+  return (
+    <div className="flex flex-col gap-2 rounded-[10px] border border-primary/25 bg-card px-4 py-3 text-[0.88rem]">
+      <p className="font-medium">
+        Answered as of {day(check.as_of)}
+        {check.known_at && <span className="font-normal text-muted-foreground">, as known on {day(check.known_at)}</span>}
+      </p>
+      {check.versions_used.length > 0 && (
+        <ul className="flex flex-col gap-1.5">
+          {check.versions_used.map((v) => (
+            <li key={`${v.pid}-${v.version}`} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Link to={`/rule/${v.pid}`} className="font-medium hover:underline">
+                {v.label}
+              </Link>
+              <span className="text-muted-foreground">
+                version {v.version}
+                {v.effective_from && !v.effective_from.startsWith("1970") ? `, in force from ${day(v.effective_from)}` : ", the original text"}
+                {v.effective_to && ` until ${day(v.effective_to)}`}
+                {v.source && `. ${v.source}`}
+              </span>
+              {isDemo(v.source) && <DemoBadge />}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-[0.82rem] text-muted-foreground">
+        {check.unchanged > 0 && `${check.unchanged} cited ${check.unchanged === 1 ? "rule has" : "rules have"} no recorded amendment and read as the corpus text. `}
+        {dropped ? `${dropped} ${dropped === 1 ? "rule was" : "rules were"} left out because no text was in force then. ` : ""}
+        {check.note}
       </p>
     </div>
   )

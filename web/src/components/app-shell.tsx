@@ -3,6 +3,8 @@ import { Link, NavLink, Outlet, useLocation } from "react-router"
 import {
   BarChart3Icon,
   ClipboardCheckIcon,
+  ColumnsIcon,
+  FlaskConicalIcon,
   HistoryIcon,
   LayoutDashboardIcon,
   MenuIcon,
@@ -24,7 +26,9 @@ export const APP_NAV: { to: string; label: string; icon: LucideIcon; end?: boole
   { to: "/review", label: "Review", icon: ShieldCheckIcon },
   { to: "/register", label: "Register", icon: ClipboardCheckIcon },
   { to: "/history", label: "Rule changes", icon: HistoryIcon },
+  { to: "/compare", label: "Compare", icon: ColumnsIcon },
   { to: "/benchmark", label: "Benchmark", icon: BarChart3Icon },
+  { to: "/playground", label: "Playground", icon: FlaskConicalIcon },
 ]
 
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {
