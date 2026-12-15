@@ -34,6 +34,8 @@ export type AskRequest = {
   retriever?: string
   k?: number
   show_paths?: boolean
+  /** Look for one limiting rule before answering. Off unless asked. */
+  check_exceptions?: boolean
 }
 
 export type CitationCheck = {
@@ -74,6 +76,56 @@ export type GraphRead = {
 
 export type Coverage = { missing_terms: string[]; note: string }
 
+/** A: one limiting rule the API looked for before the answer was written. */
+export type ExceptionCheck = {
+  status: "added" | "already_supplied" | "not_run" | "none_found"
+  anchor_pid?: string | null
+  candidate_pid?: string | null
+  reason: string
+  supplied_tag?: number | null
+  displaced_pid?: string | null
+}
+
+/** B: where a cited rule sits, and how its terms are defined. */
+export type RuleContext = {
+  rules: {
+    pid: string
+    parent: { pid: string; label: string; excerpt: string } | null
+    definitions: {
+      term: string
+      source_kind: "graph" | "glossary"
+      defining_pid: string
+      book: string
+      quote: string
+      start: number
+      end: number
+      scope_warning?: string | null
+    }[]
+  }[]
+  partial: boolean
+  warnings: string[]
+}
+
+/** C: conditions and exceptions found in or next to the cited rules, each quoted exactly. */
+export type Condition = {
+  origin_pid: string
+  source_pid: string
+  rule_label: string
+  direction: string
+  cue: string
+  quote: string
+  start: number
+  end: number
+  target_pid?: string | null
+}
+
+export type Conditions = {
+  items: Condition[]
+  checked: number
+  skipped: number
+  warnings: string[]
+}
+
 export type AskResponse = {
   answer: string
   language: string
@@ -92,6 +144,8 @@ export type AskResponse = {
   graph_reads?: GraphRead[]
   /** Question words found nowhere in the corpus. */
   coverage?: Coverage | null
+  /** Present when the question asked for check_exceptions. */
+  exception_check?: ExceptionCheck | null
   retriever_used: string
   degraded: boolean
   degraded_reasons: string[]
@@ -476,6 +530,12 @@ export const api = {
   replay: (pid: string, effective: string, knownAt?: string) =>
     request<Replay>(`/passages/${encodeURIComponent(pid)}/replay${q({ effective, known_at: knownAt })}`),
   timeline: (pid: string) => request<TimelineEntry[]>(`/passages/${encodeURIComponent(pid)}/timeline`),
+
+  // Answer support: context and conditions for the cited rules
+  ruleContext: (pids: string[], signal?: AbortSignal) =>
+    request<RuleContext>(`/rule-context?${pids.map((p) => `pid=${encodeURIComponent(p)}`).join("&")}`, { signal }),
+  conditions: (pids: string[], signal?: AbortSignal) =>
+    request<Conditions>(`/conditions?${pids.map((p) => `pid=${encodeURIComponent(p)}`).join("&")}`, { signal }),
 
   // Applicability register
   applicability: (pid: string) =>

@@ -1,11 +1,12 @@
 import * as React from "react"
-import { useSearchParams } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { AlertTriangleIcon, CircleCheckIcon, InfoIcon, RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react"
 import { toast } from "sonner"
 
-import { api, ApiError, describeError, type AskResponse, type CitationCheck } from "@/lib/api"
+import { api, ApiError, describeError, passageRef, type AskResponse, type CitationCheck, type ExceptionCheck } from "@/lib/api"
+import { conditionKey, useAnswerSupport, type AnswerSupport } from "@/lib/answer-support"
 import { exampleById, type Example } from "@/lib/examples"
-import { formatUsd, retrieverLabel } from "@/lib/rules"
+import { formatUsd, retrieverLabel, ruleLabel } from "@/lib/rules"
 import { cn } from "@/lib/utils"
 import { AnswerGraph } from "@/components/answer-graph"
 import { AskForm } from "@/components/ask-form"
@@ -21,6 +22,8 @@ import {
 import { AnswerText, buildEvidence, EvidenceMap, EvidenceTrail, type Evidence } from "@/components/evidence"
 import { RunSteps, WalkDecisions, type Run } from "@/components/hydra-run"
 import { MemoExport } from "@/components/memo-export"
+import { ConditionsChecklist, directionLabel } from "@/components/conditions"
+import { RuleContextPanel } from "@/components/rule-context"
 import { useHealth } from "@/components/site-chrome"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -36,7 +39,8 @@ const SETTINGS_KEY = "niyam-ask-settings"
 
 function storedSettings(): AskSettings {
   try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") }
+    // The exception check stays opt-in per question: a stored choice never turns it on.
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}"), checkExceptions: false }
   } catch {
     return DEFAULT_SETTINGS
   }
@@ -114,7 +118,17 @@ export function WorkspacePage() {
     const c = new AbortController()
     controller.current = c
     api
-      .ask({ question: q, retriever: s.retriever, language: s.language, k: s.k, show_paths: s.showPaths }, c.signal)
+      .ask(
+        {
+          question: q,
+          retriever: s.retriever,
+          language: s.language,
+          k: s.k,
+          show_paths: s.showPaths,
+          ...(s.checkExceptions ? { check_exceptions: true } : {}),
+        },
+        c.signal
+      )
       .then((response) => {
         const evidence = buildEvidence(response.answer_english, response.cited, [
           ...response.paths,
@@ -145,6 +159,14 @@ export function WorkspacePage() {
   const error = !busy && live?.key === runKey ? live.error ?? null : null
   const result = recorded ?? (!busy && live?.key === runKey ? live.result ?? null : null)
   const runInfo = React.useMemo(() => (result ? runOf(result) : null), [result])
+  // Context and conditions load for live answers only; recorded examples stay as recorded.
+  const citedPids = React.useMemo(() => result?.evidence.cited.map((p) => p.pid) ?? [], [result])
+  const extraPid = result?.kind === "live" ? result.response.exception_check?.candidate_pid ?? null : null
+  const support = useAnswerSupport(result?.kind === "live" ? runKey : null, citedPids, extraPid)
+  const labels = React.useMemo(
+    () => new Map((result?.evidence.cited ?? []).map((p) => [p.pid, ruleLabel(p.document_id, p.passage_id)] as const)),
+    [result]
+  )
   const graphSteps = React.useMemo(
     () => (runInfo ? [...runInfo.links, ...runInfo.connections.flat()] : []),
     [runInfo]
@@ -267,7 +289,13 @@ export function WorkspacePage() {
             <div className="flex min-w-0 flex-col gap-6">
               {busy && <AnswerSkeleton />}
               {!busy && result && (
-                <AnswerPanel result={result} onFocus={focus} onAskLive={() => submit(result.question)} />
+                <AnswerPanel
+                  result={result}
+                  onFocus={focus}
+                  onAskLive={() => submit(result.question)}
+                  support={support}
+                  labels={labels}
+                />
               )}
               {!busy && runInfo && runInfo.walk.length > 0 && <WalkDecisions walk={runInfo.walk} />}
               {!busy && !result && !error && <StartHint />}
@@ -398,7 +426,20 @@ function threadSummary(ev: Evidence) {
   return parts.join(" ")
 }
 
-function AnswerPanel({ result, onFocus, onAskLive }: { result: Result; onFocus: (pid: string) => void; onAskLive: () => void }) {
+function AnswerPanel({
+  result,
+  onFocus,
+  onAskLive,
+  support,
+  labels,
+}: {
+  result: Result
+  onFocus: (pid: string) => void
+  onAskLive: () => void
+  support: AnswerSupport
+  labels: Map<string, string>
+}) {
+  const cited = new Set(result.evidence.cited.map((p) => p.pid))
   const live = result.kind === "live" ? result.response : null
   const translated = live && live.language !== "en" && live.answer !== live.answer_english
   const abstained = /^\s*\**\s*INSUFFICIENT/i.test(live?.answer_english ?? "")
@@ -470,6 +511,26 @@ function AnswerPanel({ result, onFocus, onAskLive }: { result: Result; onFocus: 
             consistency={live?.graph_consistency ?? null}
             requestId={live?.request_id ?? null}
             recorded={result.kind === "recorded"}
+            exceptionCheck={live?.exception_check ?? null}
+            conditions={(support.conditions.data?.items ?? []).map((c) => ({
+              label: c.rule_label || labels.get(c.source_pid) || c.source_pid,
+              sourcePid: c.source_pid,
+              direction: directionLabel(c.direction),
+              cue: c.cue,
+              quote: c.quote,
+              choice: support.choices[conditionKey(c)] ?? "unknown",
+            }))}
+            definitions={(support.context.data?.rules ?? []).flatMap((r) =>
+              r.definitions.map((d) => ({
+                rule: labels.get(r.pid) ?? r.pid,
+                term: d.term,
+                source: d.source_kind,
+                book: d.book,
+                definingPid: d.defining_pid,
+                quote: d.quote,
+                scopeWarning: d.scope_warning ?? null,
+              }))
+            )}
           />
         </div>
         {translated && (
@@ -489,8 +550,15 @@ function AnswerPanel({ result, onFocus, onAskLive }: { result: Result; onFocus: 
           />
         )}
       </div>
+      {live?.exception_check && <ExceptionCheckNote check={live.exception_check} labels={labels} />}
       {live?.citation_check && <AnswerCheckPanel check={live.citation_check} />}
       <AnswerMeta result={result} />
+      {live && (
+        <>
+          <ConditionsChecklist support={support} cited={cited} extraPid={live.exception_check?.candidate_pid} labels={labels} />
+          <RuleContextPanel support={support} cited={cited} labels={labels} />
+        </>
+      )}
     </section>
   )
 }
@@ -644,6 +712,66 @@ function TrailSkeleton() {
           <Skeleton className="h-3.5 w-3/4" />
         </div>
       ))}
+    </div>
+  )
+}
+
+
+const EXCEPTION_TITLE: Record<ExceptionCheck["status"], string> = {
+  added: "Exception check: a limiting rule was added",
+  already_supplied: "Exception check: the limiting rule was already read",
+  none_found: "Exception check: no limiting rule found",
+  not_run: "Exception check did not run",
+}
+
+/** What the opt-in exception check did before the answer was written. */
+function ExceptionCheckNote({ check, labels }: { check: ExceptionCheck; labels: Map<string, string> }) {
+  const pids = [check.anchor_pid, check.candidate_pid, check.displaced_pid].filter((p): p is string => Boolean(p))
+  const [found, setFound] = React.useState<Record<string, string>>({})
+  React.useEffect(() => {
+    let live = true
+    Promise.all(
+      pids.map((pid) =>
+        passageRef(pid)
+          .then((r) => [pid, ruleLabel(r.document_id, r.passage_id)] as const)
+          .catch(() => [pid, ""] as const)
+      )
+    ).then((pairs) => live && setFound(Object.fromEntries(pairs)))
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pids.join(",")])
+  const name = (pid?: string | null) => (pid ? labels.get(pid) || found[pid] || "a rule" : "")
+  const rule = (pid?: string | null) =>
+    pid ? (
+      <Link to={`/rule/${pid}`} className="font-medium text-foreground hover:underline">
+        {name(pid)}
+      </Link>
+    ) : null
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-1 rounded-[10px] border px-4 py-3 text-[0.88rem]",
+        check.status === "added" ? "border-thread/50 bg-thread-soft/40" : "border-border bg-card"
+      )}
+    >
+      <p className="font-medium">{EXCEPTION_TITLE[check.status] ?? `Exception check: ${check.status}`}</p>
+      <p className="text-muted-foreground">
+        {check.status === "added" && (
+          <>
+            {rule(check.candidate_pid)} may limit {rule(check.anchor_pid)}. It was read before the answer was written
+            {check.supplied_tag != null && <> as P{check.supplied_tag}</>}
+            {check.displaced_pid && <>, in place of {rule(check.displaced_pid)}</>}.{" "}
+          </>
+        )}
+        {check.status === "already_supplied" && (
+          <>
+            {rule(check.candidate_pid)}, which may limit {rule(check.anchor_pid)}, was already among the rules read.{" "}
+          </>
+        )}
+        {check.reason}
+      </p>
     </div>
   )
 }
