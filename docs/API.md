@@ -652,3 +652,68 @@ rule and to the rules that cite it within `hops` (1 or 2). Changes are listed fr
   ]
 }
 ```
+
+## Dated answers with `POST /ask`
+
+Set `as_of` to an ISO date to use the rule text in force at midnight UTC on
+that date. Add `known_at` to limit the answer to what the history store knew
+at that instant. It accepts an ISO timestamp and treats a missing time zone
+as UTC. Omit `known_at` to include all recorded amendments, including later
+corrections. Without `as_of`, both options have no effect, the service skips
+history reads and `as_of_check` is null.
+
+Retrieval and the optional exception check still use the current corpus and
+citation graph. The service then looks up the selected passages in the same
+history as the `as-of` and `replay` routes. The answer, citation tags, quotes
+and answer check use the resulting evidence in its original order. A path
+that quotes words missing from the dated source is omitted. The service
+does not rebuild the graph or search again for older rules.
+
+```json
+{
+  "question": "When must the Payment Service Provider refund an unauthorised transaction?",
+  "language": "en",
+  "retriever": "bm25",
+  "as_of": "2026-04-01"
+}
+```
+
+With the **simulated** demo amendment of COBS 19.19.1.(2), the response includes
+this `as_of_check`. The example used the ADGM corpus, embedded history and a
+recording answerer.
+
+```json
+{
+  "as_of": "2026-04-01",
+  "known_at": null,
+  "versions_used": [
+    {
+      "pid": "e11a33b1-6c12-4fab-944f-8408e2a7eb74",
+      "label": "COBS 19.19.1.(2)",
+      "version": 2,
+      "effective_from": "2026-04-01T00:00:00Z",
+      "effective_to": null,
+      "source": "Simulated circular for the demo (not a real ADGM amendment)"
+    }
+  ],
+  "unchanged": 9,
+  "dropped": [],
+  "note": "Retrieval used the current corpus and citation graph."
+}
+```
+
+For `2026-03-01`, the quote for `[P3]` reads “the end of the day following the
+day on which it becomes aware”. On `2026-04-01` the simulated version reads
+“the end of the Business Day on which it becomes aware”. Adding a `known_at`
+from before the amendment was recorded brings back the original wording.
+
+- `versions_used` lists every recorded version supplied for the answer.
+  `effective_to` is exclusive and null when no end was known.
+- `unchanged` counts passages kept from the corpus because no history was
+  recorded by the requested time.
+- `dropped` lists passages with recorded history but no text in force on the
+  requested date. Their places are left unfilled and the remaining tags start
+  at `[P1]`.
+- If any history read fails, all passages keep their current corpus text.
+  `unchanged` counts them all, `degraded` is true and both `degraded_reasons`
+  and `as_of_check.note` explain the fallback.
