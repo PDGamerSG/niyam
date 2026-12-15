@@ -49,6 +49,9 @@ export function settingsToParams(question: string, s: AskSettings) {
   return next
 }
 
+// Retrievers that start from vector search. Without the dense index the API seeds them with keywords.
+const VECTOR_SEEDED = new Set(["vector", "hybrid", "graph_hybrid", "graph_hybrid_adaptive", "graph_hybrid_adaptive_vec"])
+
 const sameSettings = (a: AskSettings, b: AskSettings) =>
   a.retriever === b.retriever && a.language === b.language && a.k === b.k && a.showPaths === b.showPaths
 
@@ -105,10 +108,13 @@ export function AskOptions({
   onChange,
   applied,
   onApply,
+  vectorReady,
   className,
 }: {
   settings: AskSettings
   onChange: (s: AskSettings) => void
+  /** False when the API reports no vector index. Undefined while unknown. */
+  vectorReady?: boolean
   /** The settings the shown answer used. When they differ, offer to ask again. */
   applied?: AskSettings | null
   onApply?: () => void
@@ -155,6 +161,11 @@ export function AskOptions({
                     )}
                   </span>
                   <span className="text-[0.78rem] leading-snug text-muted-foreground">{r.detail}</span>
+                  {vectorReady === false && VECTOR_SEEDED.has(r.id) && (
+                    <span className="text-[0.74rem] leading-snug text-thread-ink dark:text-thread">
+                      Runs with keyword seeds on this server
+                    </span>
+                  )}
                 </span>
               </label>
             )

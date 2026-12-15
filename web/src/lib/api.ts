@@ -183,6 +183,8 @@ export type Health = {
     mean_query_ms: number | null
   } | null
   access?: { write_routes_protected?: boolean; ask_per_minute?: number; ask_daily_limit?: number }
+  /** The dense index behind the vector-seeded retrievers. Without it they seed with keywords. */
+  vector_index?: Check | null
   status: "ok" | "degraded"
   corpus: Check
   graph: Check
