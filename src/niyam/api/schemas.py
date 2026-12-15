@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import os
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from niyam.temporal.dated import AsOfCheck
 from niyam.temporal.models import RuleVersion
 from niyam.types import PathStep, Usage
 
@@ -25,6 +26,8 @@ class AskRequest(BaseModel):
     # Look for one limiting rule the search missed and give it a place before the
     # answer is written. Off by default, so the default answer flow is unchanged.
     check_exceptions: bool = False
+    as_of: date | None = None
+    known_at: datetime | None = None
 
 
 class CitedPassage(BaseModel):
@@ -130,6 +133,7 @@ class AskResponse(BaseModel):
     coverage: Coverage = Field(default_factory=Coverage)
     # Set only when the request asked for `check_exceptions`.
     exception_check: ExceptionCheck | None = None
+    as_of_check: AsOfCheck | None = None
 
 
 class PassageOut(BaseModel):

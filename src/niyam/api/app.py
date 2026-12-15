@@ -46,6 +46,7 @@ from niyam.api.schemas import (
 from niyam.api.security import AccessControl
 from niyam.api.security import describe as describe_access
 from niyam.graph.backend import capture_reads, label_reads, new_correlation_id
+from niyam.temporal.dated import AsOfCheck, DatedEvidence, read_evidence
 from niyam.temporal.history import UnknownRule, impact, to_utc
 from niyam.temporal.models import AmendmentResult, ChangeSet, ImpactedRule, RuleVersion
 from niyam.types import Passage, PathStep, Retrieval
@@ -261,6 +262,28 @@ def _check_exceptions(
     return retrieval, ExceptionCheck(**asdict(result))
 
 
+def _align_exception_check(
+    check: ExceptionCheck, retrieval: Retrieval, dated: DatedEvidence
+) -> None:
+    """Keep the exception check's quote and passage numbers tied to the final evidence."""
+    if not check.candidate_pid or not check.anchor_pid:
+        return
+    hits = {hit.passage.pid: hit for hit in retrieval.passages}
+    candidate = hits.get(check.candidate_pid)
+    anchor = hits.get(check.anchor_pid)
+    if (
+        not candidate
+        or not anchor
+        or not any(check.quote in hit.passage.text for hit in (candidate, anchor))
+    ):
+        check.quote = check.cue = ""
+        check.reason = "The current corpus match could not be confirmed in the dated evidence."
+    elif dated.check.dropped and check.supplied_tag is not None:
+        check.reason = f"[P{candidate.rank}] was selected with its anchor [P{anchor.rank}]."
+    if check.supplied_tag is not None:
+        check.supplied_tag = candidate.rank if candidate else None
+
+
 @app.post("/ask", response_model=AskResponse)
 def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
     from niyam.i18n.sarvam import TranslatorError, UnsupportedLanguage
@@ -304,6 +327,24 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
     notes[:0] = notes_before
     graph_failed = used == FALLBACK_RETRIEVER and request.retriever in ("graph", "graph_hybrid")
 
+    dated: DatedEvidence | None = None
+    as_of_check = None
+    if request.as_of is not None:
+        try:
+            dated = read_evidence(services.history(), retrieval, request.as_of, request.known_at)
+        except Exception:  # noqa: BLE001 - discard partial results if any history read fails
+            warning = "Rule history unavailable. Used current corpus text for all passages."
+            notes.append(warning)
+            as_of_check = AsOfCheck(
+                as_of=request.as_of, known_at=request.known_at, unchanged=len(retrieval.passages)
+            )
+            as_of_check.note += " " + warning
+        else:
+            as_of_check = dated.check
+            retrieval = dated.apply(retrieval)
+            if exception_check is not None:
+                _align_exception_check(exception_check, retrieval, dated)
+
     answerer = services.answerer(request.show_paths)
     try:
         answer = answerer.answer(question, retrieval)
@@ -319,9 +360,14 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
         except TranslatorError as error:
             notes.append(f"answer not translated to {lang} ({error}); returned in English")
 
-    cited = _cited(services, retrieval, answer.cited_pids)
+    cited_pids = answer.cited_pids
+    if dated is not None:
+        # Never let _cited fetch a dropped passage from the current corpus.
+        supplied = set(retrieval.pids)
+        cited_pids = [pid for pid in cited_pids if pid in supplied]
+    cited = _cited(services, retrieval, cited_pids)
     if exception_check is not None and exception_check.status in ("added", "already_supplied"):
-        exception_check.cited = exception_check.candidate_pid in answer.cited_pids
+        exception_check.cited = exception_check.candidate_pid in cited_pids
     pids = [c.pid for c in cited]
     links, connections = [], []
     if not graph_failed and len(pids) > 1:
@@ -337,6 +383,14 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
         if stamp.bookmark is None:
             stamp = extra
     paths = _unique_steps((answer.paths or [step for c in cited for step in c.path]) + links)
+    walk = _walk(retrieval)
+    if dated is not None:
+        paths = [step for step in paths if dated.supports(step)]
+        connections = [path for path in connections if all(map(dated.supports, path))]
+        for decision in walk:
+            source = decision.via if decision.direction == "cited by the seed" else decision.pid
+            if not dated.supports_quote(source, decision.citation):
+                decision.citation = ""
     coverage = _coverage(services, question, notes)
     return AskResponse(
         citation_check=_check_answer(answer.text, retrieval, notes),
@@ -349,7 +403,7 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
         graph_bookmark=None if graph_failed else stamp.bookmark,
         graph_consistency=None if graph_failed else stamp.consistency,
         retriever_used=used,
-        walk=_walk(retrieval),
+        walk=walk,
         degraded=bool(notes),
         degraded_reasons=notes,
         usage=answer.usage,
@@ -358,6 +412,7 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
         graph_reads=[GraphRead(**asdict(read)) for read in reads],
         coverage=coverage,
         exception_check=exception_check,
+        as_of_check=as_of_check,
     )
 
 
