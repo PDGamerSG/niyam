@@ -1,0 +1,25 @@
+{
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "pipeline": "vector",
+      "accuracy": 0.699
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "pipeline": "graph_adaptive",
+      "accuracy": 0.871
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "pipeline": "vector",
+      "accuracy": 0.749
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "pipeline": "graph_adaptive",
+      "accuracy": 0.934
+    }
+  ],
+  "note": "Same answer prompt and the same judge (claude-sonnet-5-5) on all 502 ObliQA-XRef test questions, through the Claude CLI backend, one run each."
+}

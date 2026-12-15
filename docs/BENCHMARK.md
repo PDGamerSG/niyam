@@ -210,3 +210,58 @@ Added by hand from [`test-by-rulebook.json`](../results/test-by-rulebook.json), 
 The graph pipeline has higher accuracy than vector RAG in 18 of the 24 rulebooks, the same in 5 and lower in 1 (CIB, 2 questions); against hybrid search it is higher in 17, the same in 7 and lower in none. 8 rulebooks have fewer than 5 questions, so one answer moves their percentage by 20 points or more: read the rows as a check that the gain is not confined to one rulebook, not as separate results.
 
 Paired on the 502 questions, the graph answers 114 questions correctly that vector RAG gets wrong and loses 19; against hybrid, 87 and 21.
+
+## Cost per question and per correct answer
+
+The graph answered **446 of 502** questions correctly, compared with **351** for vector RAG.
+At the benchmark's list prices, graph cost **5.1% more per question** and **17.3% less
+per correct answer**. Each pipeline sent 10 passages. Their lengths varied, but the
+mean cost per question stayed within 5.3% of vector RAG across all seven pipelines.
+All four graph pipelines used more input tokens on average than vector RAG. Their lower
+cost per correct answer came from answering more questions correctly.
+
+| Pipeline | Correct | Accuracy | USD per question | vs vector | USD per correct answer | vs vector |
+|---|---:|---:|---:|---:|---:|---:|
+| vector | 351 | 69.9% | 0.001519 | baseline | 0.002173 | baseline |
+| bm25 | 368 | 73.3% | 0.001470 | -3.3% | 0.002005 | -7.7% |
+| hybrid | 380 | 75.7% | 0.001537 | +1.2% | 0.002031 | -6.5% |
+| graph | 446 | 88.8% | 0.001597 | +5.1% | 0.001798 | -17.3% |
+| graph_hybrid | 445 | 88.6% | 0.001599 | +5.3% | 0.001804 | -17.0% |
+| graph_adaptive | 437 | 87.1% | 0.001527 | +0.5% | 0.001754 | -19.3% |
+| graph_hybrid_adaptive | 440 | 87.6% | 0.001541 | +1.5% | 0.001759 | -19.1% |
+
+We summed `answer.usage.cost_usd` over all 502 questions, including incorrect answers.
+For cost per question we divided the total by 502. For cost per correct answer we
+divided it by the number of answers the judge marked correct (`grade.correct`). The costs
+use the [benchmark rates](../src/niyam/answer/pricing.py) of $0.10 per million input
+tokens and $0.50 per million output tokens. The CLI run had no per-token bill.
+Each percentage change is relative to the unrounded vector value.
+
+The following counts and times cover the answer call, including CLI overhead.
+They exclude retrieval and grading. Times are in seconds.
+
+| Pipeline | Mean input | vs vector | Median input | Estimated mean prompt | Output mean / median | Time mean / median / p95 |
+|---|---:|---:|---:|---:|---:|---:|
+| vector | 3,526.5 | baseline | 3,266.0 | 2,936 | 2,333.4 / 2,156.5 | 11.94 / 11.25 / 19.69 |
+| bm25 | 3,472.3 | -1.5% | 3,252.5 | 2,882 | 2,244.6 / 2,086.0 | 11.66 / 11.13 / 18.46 |
+| hybrid | 3,520.3 | -0.2% | 3,360.0 | 2,930 | 2,370.5 / 2,248.0 | 12.07 / 11.57 / 19.59 |
+| graph | 3,912.5 | +10.9% | 3,456.0 | 3,322 | 2,411.8 / 2,279.0 | 12.84 / 11.70 / 20.46 |
+| graph_hybrid | 3,822.5 | +8.4% | 3,399.5 | 3,232 | 2,434.5 / 2,298.5 | 12.29 / 11.75 / 20.13 |
+| graph_adaptive | 3,685.8 | +4.5% | 3,320.5 | 3,095 | 2,317.1 / 2,245.5 | 12.90 / 12.38 / 20.75 |
+| graph_hybrid_adaptive | 3,765.5 | +6.8% | 3,393.0 | 3,175 | 2,329.9 / 2,200.5 | 12.66 / 12.28 / 20.16 |
+
+The recorded input means range from 3,472 to 3,912 tokens, below the rough range
+in the earlier run notes. The records contain no separate prompt token count, and
+we had no matching offline tokenizer. We estimated CLI overhead from the
+[separate hybrid API run](../results/test-answers.notes.md) on the same questions.
+The hybrid CLI mean of 3,520.3 minus the API mean of 2,930 gives about **590 extra
+input tokens per call**. We subtracted that constant from each pipeline's input
+mean and median to estimate prompt size. Costs still use the recorded counts.
+The API run averaged $0.00067 per hybrid question with different thinking settings.
+The input adjustment alone cannot predict API cost or latency.
+
+[Full results](../results/test-cost.json) include percentage changes for every metric.
+With the recorded JSONL files in `results/runs/test-answers/` and
+`results/runs/test-answers-adaptive/`, run `uv run python scripts/measure_cost.py`
+to regenerate both JSON files offline. Use `--runs` and `--adaptive-runs` to point
+to those directories in separate checkouts.

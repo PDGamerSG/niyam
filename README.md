@@ -99,6 +99,8 @@ On the official test split of [ObliQA-XRef](https://huggingface.co/datasets/RegN
 
 With the same seeds, the walk adds 22.3 points over BM25 (114 questions won, 2 lost, McNemar p = 1.6e-31). Answers were written by `claude-haiku-5-5` and graded against the reference answer by `claude-sonnet-5-5`. On 40 hand-written questions the corpus cannot answer, every pipeline refuses 92 to 98% of the time with the same prompt; the difference is on 40 answerable controls, where the graph pipeline wrongly refused none and vector RAG 5 ([docs/ABSTENTION.md](docs/ABSTENTION.md)). By rulebook, the graph pipeline's answer accuracy is higher than vector RAG's in 18 of the 24 rulebooks with test questions, the same in 5 and lower in 1, and higher than hybrid search's in 17 with none lower ([docs/BENCHMARK.md](docs/BENCHMARK.md#by-rulebook)). The adaptive walk, the general question sets, confidence intervals and the cost per question are in [docs/RESULTS.md](docs/RESULTS.md), [docs/BENCHMARK.md](docs/BENCHMARK.md) and [docs/ADAPTIVE.md](docs/ADAPTIVE.md).
 
+With `claude-sonnet-5-5` writing the answers on all 502 test questions, the adaptive walk still leads vector RAG by 18.5 points (93.4% against 74.9%); see [docs/BENCHMARK-MODELS.md](docs/BENCHMARK-MODELS.md).
+
 ## Tech stack
 
 | Component | Purpose | License |
