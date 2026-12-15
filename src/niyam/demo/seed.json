@@ -1,0 +1,548 @@
+{
+  "about": "Fictional demo data for the hosted Niyam service. The firm, the reviewers, the assessments, the review notes and the amendments are invented and labelled. The rules and the obligation quotes are real ADGM passages from the corpus.",
+  "firm": "Example Pay Ltd (fictional demo firm)",
+  "firm_profile": "An ADGM payment services and e-money firm with no retail investment business.",
+  "assessments": [
+    {
+      "pid": "d859b24c-b454-4cca-8232-b0e14a19c403",
+      "rule": "COBS 19.7.4",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay holds Relevant Money for its Payment Service Users, so it must keep records of all Relevant Money segregated under Rule 19.7.2."
+    },
+    {
+      "pid": "9737150b-4443-4e85-ba81-14ab8a6e775c",
+      "rule": "COBS 19.7.5",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. The rule asks for organisational arrangements against loss of Relevant Money \"through fraud, misuse, negligence or poor administration\". Example Pay safeguards wallet balances, so this applies in full."
+    },
+    {
+      "pid": "4b86169a-20a4-4c56-91de-63c79ec98663",
+      "rule": "COBS 19.7.1",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay is a Payment Service Provider, so it may not accept or pay out banknotes and coins and must safeguard Relevant Money in Payment Accounts. Its app is card and transfer only."
+    },
+    {
+      "pid": "1773e49f-4972-49bc-b5a6-5bb2ae9631e9",
+      "rule": "COBS 19.15.5.(1)",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay issues Stored Value (its e-money wallet), so it must issue Stored Value at par value on receipt of Money and redeem it at par at any time on request."
+    },
+    {
+      "pid": "9b7f4145-302e-4637-80ab-e13cb649432b",
+      "rule": "COBS 19.15.5.(7)",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. As a Stored Value issuer Example Pay must not award interest or any benefit tied to how long a user holds Stored Value. The planned wallet cashback must not depend on holding time."
+    },
+    {
+      "pid": "215a567f-e901-401b-8118-b708241c4ce6",
+      "rule": "COBS 19.16.1.(1)",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Users of Example Pay access Payment Accounts online and initiate Electronic Remote Payment Transactions, both listed in the rule, so Strong Customer Authentication is required."
+    },
+    {
+      "pid": "e11a33b1-6c12-4fab-944f-8408e2a7eb74",
+      "rule": "COBS 19.19.1.(2)",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay executes Payment Transactions for users, so refunds of unauthorised transactions are due no later than the end of the day after it becomes aware of them."
+    },
+    {
+      "pid": "a5add7b8-e93a-4747-b412-5a611cdfaefb",
+      "rule": "COBS 19.22.1.(2)",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Complaints from Example Pay Payment Service Users must be recorded, investigated and resolved \"at the latest fifteen days\" after receipt. The complaints desk works to this limit."
+    },
+    {
+      "pid": "dda2fac9-69ef-435f-b704-850f0be19dc0",
+      "rule": "COBS 19.23.2.(1)",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay is a Payment Service Provider, so a major operational or security incident must be notified to the Regulator without undue delay."
+    },
+    {
+      "pid": "2ba71b1a-1aef-4f1f-b3e3-8949733bd8b2",
+      "rule": "COBS 14.2.1",
+      "verdict": "applies",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay holds customer money, so the Client Money Rules and the duty to keep it identifiable and secure apply."
+    },
+    {
+      "pid": "e26ca08e-5397-4da6-bc33-13c0bdc73939",
+      "rule": "COBS 19.5.2",
+      "verdict": "partly",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay does not act as a Payment Initiation Service Provider, but it accepts Payment Orders initiated through one. For those orders it must obtain and disclose the reference from the provider."
+    },
+    {
+      "pid": "1784e0a2-1d85-4966-8efb-05606ef968e5",
+      "rule": "COBS 14.10.1",
+      "verdict": "does_not_apply",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. The rule covers an Authorised Person \"conducting Investment Business\". Example Pay has no investment business, so client statements under this rule are not due. Payment users get reports under Chapter 19."
+    },
+    {
+      "pid": "5f13c9f2-74d4-4dab-9d01-bfbdbb4e8f46",
+      "rule": "COBS 6.12.1",
+      "verdict": "does_not_apply",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. The rule is about Clients \"to whom it provides prime brokerage services\". Example Pay provides no prime brokerage."
+    },
+    {
+      "pid": "154a27c0-08bc-44c6-adb9-532f64f1689e",
+      "rule": "AML 4.1.1.(4)",
+      "verdict": "applies",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay is a Relevant Person under the AML Rulebook, so it must review the effectiveness of its AML/TFS policies, procedures, systems and controls at least annually."
+    },
+    {
+      "pid": "57e36c28-3a78-445b-aa08-68e1334f8590",
+      "rule": "AML 4.6.1",
+      "verdict": "applies",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. As a Relevant Person Example Pay must file the AML Return by the end of April each year, covering 1 January to 31 December of the year before."
+    },
+    {
+      "pid": "2b04ff42-efe2-4dec-902c-320732738225",
+      "rule": "AML 7.1.1.(1)",
+      "verdict": "applies",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay onboards wallet customers, so each customer needs a risk-based assessment and a risk rating proportionate to the money laundering risks."
+    },
+    {
+      "pid": "30f805d6-67fb-470f-8203-1aa25f7fb51d",
+      "rule": "AML 7.2.2",
+      "verdict": "applies",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay keeps correspondent and settlement accounts with banks, so it must not establish or maintain a business relationship with a Shell Bank."
+    },
+    {
+      "pid": "7f5d3d48-b019-4674-bde8-4e7352ac3709",
+      "rule": "FEES 3.9.3",
+      "verdict": "applies",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay holds a Financial Services Permission for Providing Money Services (Payment Services), so the annual supervision fee in the table applies, at the Payment Services rate."
+    },
+    {
+      "pid": "38fa522c-bc6f-416d-b0a5-aed42b37958b",
+      "rule": "PRU 3.6A.6.(1)",
+      "verdict": "applies",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay issues Stored Value, so its Variable Capital Requirement is 2.5% of the average daily outstanding Stored Value over the preceding six months."
+    },
+    {
+      "pid": "7593338e-8695-47bb-ad6a-b441de562eb4",
+      "rule": "PRU 3.6A.4",
+      "verdict": "applies",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay provides Payment Accounts, so it must also calculate the Payment Account Provider Variable Capital Requirement from monthly payment volume."
+    },
+    {
+      "pid": "b1b3ae34-d42b-4c08-83fb-9ddac72f228c",
+      "rule": "PRU 3.6A.2",
+      "verdict": "applies",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. First reading: Example Pay moves money between users, so the Money Remitter Variable Capital Requirement was taken to apply."
+    },
+    {
+      "pid": "1a1f7062-7bb4-41ac-9910-6772a34c3791",
+      "rule": "PRU 3.5.5",
+      "verdict": "does_not_apply",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. The rule covers an Authorised Person managing a Profit Sharing Investment Account. Example Pay manages no such account and does no Islamic finance business."
+    },
+    {
+      "pid": "deca5412-a926-4297-b917-79ccba2a5d50",
+      "rule": "GEN 2.2.8",
+      "verdict": "does_not_apply",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Principle 8 is about \"the suitability of its Advice and discretionary decisions\". Example Pay gives no Advice and makes no discretionary decisions for customers."
+    },
+    {
+      "pid": "27d3191b-2bf8-4623-8e63-93445f4afc4f",
+      "rule": "GEN 2.2.9",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Example Pay controls money belonging to Customers that it must safeguard, so Principle 9 requires proper protection for it."
+    },
+    {
+      "pid": "6f83c3c2-989d-47c2-952e-b1d8c7fb6c21",
+      "rule": "GEN 3.3.4",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Every Authorised Person, Example Pay included, must keep risk management systems and controls to identify, assess, mitigate, control and monitor its risks."
+    }
+  ],
+  "watchlist": [
+    {
+      "pid": "a5add7b8-e93a-4747-b412-5a611cdfaefb",
+      "rule": "COBS 19.22.1.(2)",
+      "reviewer": "Asha Rao (demo)"
+    },
+    {
+      "pid": "e11a33b1-6c12-4fab-944f-8408e2a7eb74",
+      "rule": "COBS 19.19.1.(2)",
+      "reviewer": "Asha Rao (demo)"
+    },
+    {
+      "pid": "9737150b-4443-4e85-ba81-14ab8a6e775c",
+      "rule": "COBS 19.7.5",
+      "reviewer": "Asha Rao (demo)"
+    },
+    {
+      "pid": "38fa522c-bc6f-416d-b0a5-aed42b37958b",
+      "rule": "PRU 3.6A.6.(1)",
+      "reviewer": "Omar Haddad (demo)"
+    },
+    {
+      "pid": "b1b3ae34-d42b-4c08-83fb-9ddac72f228c",
+      "rule": "PRU 3.6A.2",
+      "reviewer": "Omar Haddad (demo)"
+    },
+    {
+      "pid": "a5add7b8-e93a-4747-b412-5a611cdfaefb",
+      "rule": "COBS 19.22.1.(2)",
+      "reviewer": "Omar Haddad (demo)"
+    }
+  ],
+  "obligations": [
+    {
+      "pid": "d859b24c-b454-4cca-8232-b0e14a19c403",
+      "rule": "COBS 19.7.4",
+      "model": "claude-haiku-5-5",
+      "items": [
+        {
+          "actor": "Payment Service Provider",
+          "modality": "must",
+          "action": "keep records of all Relevant Money segregated in accordance with Rule 19.7.2",
+          "condition": "",
+          "deadline": "",
+          "quote": "The Payment Service Provider must keep records of all Relevant Money segregated in accordance with Rule 19.7.2."
+        }
+      ]
+    },
+    {
+      "pid": "9737150b-4443-4e85-ba81-14ab8a6e775c",
+      "rule": "COBS 19.7.5",
+      "model": "claude-haiku-5-5",
+      "items": [
+        {
+          "actor": "Payment Service Provider",
+          "modality": "must",
+          "action": "maintain organisational arrangements sufficient to minimise the risk of any loss of Relevant Money through fraud, misuse, negligence or poor administration",
+          "condition": "",
+          "deadline": "",
+          "quote": "A Payment Service Provider must maintain organisational arrangements sufficient to minimise the risk of any loss of Relevant Money through fraud, misuse, negligence or poor administration."
+        }
+      ]
+    },
+    {
+      "pid": "9b7f4145-302e-4637-80ab-e13cb649432b",
+      "rule": "COBS 19.15.5.(7)",
+      "model": "claude-haiku-5-5",
+      "items": [
+        {
+          "actor": "Payment Service Provider",
+          "modality": "must not",
+          "action": "award interest in respect of the holding of Stored Value",
+          "condition": "issues Stored Value",
+          "deadline": "",
+          "quote": "A Payment Service Provider which issues Stored Value must not award:"
+        },
+        {
+          "actor": "Payment Service Provider",
+          "modality": "must not",
+          "action": "award any other benefit, monetary or otherwise, related to the length of time during which a Payment Service User holds Stored Value",
+          "condition": "issues Stored Value",
+          "deadline": "",
+          "quote": "A Payment Service Provider which issues Stored Value must not award:"
+        }
+      ]
+    },
+    {
+      "pid": "e11a33b1-6c12-4fab-944f-8408e2a7eb74",
+      "rule": "COBS 19.19.1.(2)",
+      "model": "claude-haiku-5-5",
+      "items": [
+        {
+          "actor": "Payment Service Provider",
+          "modality": "must",
+          "action": "provide a refund under (1) as soon as practicable",
+          "condition": "after the Payment Service Provider becomes aware of the unauthorised Payment Transaction",
+          "deadline": "no later than the end of the day following the day on which it becomes aware of the unauthorised Payment Transaction",
+          "quote": "The Payment Service Provider must provide a refund under (1) as soon as practicable, and in any event no later than the end of the day following the day on which it becomes aware of the unauthorised Payment Transaction."
+        }
+      ]
+    },
+    {
+      "pid": "a5add7b8-e93a-4747-b412-5a611cdfaefb",
+      "rule": "COBS 19.22.1.(2)",
+      "model": "claude-haiku-5-5",
+      "items": [
+        {
+          "actor": "Payment Service Provider",
+          "modality": "must",
+          "action": "record, investigate and resolve all complaints within an adequate timeframe",
+          "condition": "upon receipt of a complaint",
+          "deadline": "at the latest fifteen days after the day on which the Payment Service Provider received the complaint",
+          "quote": "All complaints must be recorded, investigated and resolved within an adequate timeframe and at the latest fifteen days after the day on which the Payment Service Provider received the complaint."
+        }
+      ]
+    },
+    {
+      "pid": "dda2fac9-69ef-435f-b704-850f0be19dc0",
+      "rule": "COBS 19.23.2.(1)",
+      "model": "claude-haiku-5-5",
+      "items": [
+        {
+          "actor": "Payment Service Provider",
+          "modality": "must",
+          "action": "notify the Regulator",
+          "condition": "if the Payment Service Provider becomes aware of a major operational or security incident",
+          "deadline": "without undue delay",
+          "quote": "the Payment Service Provider must, without undue delay, notify the Regulator"
+        }
+      ]
+    },
+    {
+      "pid": "154a27c0-08bc-44c6-adb9-532f64f1689e",
+      "rule": "AML 4.1.1.(4)",
+      "model": "claude-haiku-5-5",
+      "items": [
+        {
+          "actor": "Relevant Person",
+          "modality": "must",
+          "action": "review the effectiveness of its AML/TFS policies, procedures, systems and controls",
+          "condition": "",
+          "deadline": "at least annually",
+          "quote": "must review the effectiveness of its AML/TFS policies, procedures, systems and controls at least annually"
+        }
+      ]
+    },
+    {
+      "pid": "57e36c28-3a78-445b-aa08-68e1334f8590",
+      "rule": "AML 4.6.1",
+      "model": "claude-haiku-5-5",
+      "items": [
+        {
+          "actor": "Relevant Person",
+          "modality": "must",
+          "action": "complete the prescribed AML Return form and submit it to the Regulator",
+          "condition": "",
+          "deadline": "by the end of April each year",
+          "quote": "A Relevant Person must complete the prescribed AML Return form and submit it to the Regulator by the end of April each year."
+        },
+        {
+          "actor": "AML Return",
+          "modality": "must",
+          "action": "cover the period from 1 January to 31 December of the preceding year",
+          "condition": "",
+          "deadline": "",
+          "quote": "The AML Return must cover the period from 1 January to 31 December of the preceding year."
+        }
+      ]
+    },
+    {
+      "pid": "30f805d6-67fb-470f-8203-1aa25f7fb51d",
+      "rule": "AML 7.2.2",
+      "model": "claude-haiku-5-5",
+      "items": [
+        {
+          "actor": "Relevant Person",
+          "modality": "must not",
+          "action": "establish or maintain a business relationship with a Shell Bank",
+          "condition": "",
+          "deadline": "",
+          "quote": "A Relevant Person must not establish or maintain a business relationship with a Shell Bank."
+        }
+      ]
+    },
+    {
+      "pid": "38fa522c-bc6f-416d-b0a5-aed42b37958b",
+      "rule": "PRU 3.6A.6.(1)",
+      "model": "claude-haiku-5-5",
+      "items": [
+        {
+          "actor": "Stored Value Provider",
+          "modality": "must",
+          "action": "calculate its Variable Capital Requirement as 2.5% of the average daily outstanding Stored Value",
+          "condition": "Subject to (2)",
+          "deadline": "on the first Business Day of each calendar month, using outstanding Stored Value at the end of each calendar day over the preceding six calendar months",
+          "quote": "a Stored Value Provider must calculate its Variable Capital Requirement as 2.5% of the average daily outstanding Stored Value, calculated on the first Business Day of each calendar month and using the outstanding Stored Value at the end of each calendar day over the preceding six calendar months."
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "from_pid": "0268701a-3088-41d8-b336-5ebe01239c50",
+      "to_pid": "bd35fb2d-4de6-48fb-ab3c-baead722854f",
+      "citation": "the AML Rulebook",
+      "rule": "AML 2.Guidance.6. -> AML 1.",
+      "decision": "approve",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"the AML Rulebook\" names the AML Rulebook. The link points at the opening passage of that rulebook (AML 1.), which stands for the whole rulebook."
+    },
+    {
+      "from_pid": "03cfb4a4-6771-4b96-9897-9a480183aa25",
+      "to_pid": "569200ab-64bc-4358-84cd-bd40fbca66f6",
+      "citation": "the PRU Rulebook",
+      "rule": "IFR 5.4.2 -> PRU 1",
+      "decision": "approve",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"the PRU Rulebook\" names the PRU Rulebook. The link points at the opening passage of that rulebook (PRU 1), which stands for the whole rulebook."
+    },
+    {
+      "from_pid": "0a30f2bf-7d37-4046-a1d3-0a54dfa4964e",
+      "to_pid": "9a0b63f0-cb8d-417d-8e6b-489dc8700a64",
+      "citation": "Glossary Rulebook",
+      "rule": "Guidance on Mining 6) -> GLO 1.",
+      "decision": "approve",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"Glossary Rulebook\" names the Glossary. The link points at the opening passage of that rulebook (GLO 1.), which stands for the whole rulebook."
+    },
+    {
+      "from_pid": "15e3dd34-a082-447e-b81e-ef1b412b5549",
+      "to_pid": "89ef0722-5caf-421a-b653-b5e818d78abe",
+      "citation": "Conduct of Business Rulebook",
+      "rule": "COBS 17.1.2 -> COBS 1",
+      "decision": "approve",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"Conduct of Business Rulebook\" names the Conduct of Business Rulebook. The link points at the opening passage of that rulebook (COBS 1), which stands for the whole rulebook."
+    },
+    {
+      "from_pid": "180edda8-db12-4969-97d5-182435bdf094",
+      "to_pid": "895c4ad9-c6e6-4fa8-8fc1-e66aa39a53da",
+      "citation": "the MIR rulebook",
+      "rule": "COBS 8.2.1 -> MIR 1",
+      "decision": "approve",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"the MIR rulebook\" names the Market Infrastructure Rulebook. The link points at the opening passage of that rulebook (MIR 1), which stands for the whole rulebook."
+    },
+    {
+      "from_pid": "45b6f68a-4f9e-47c6-9057-386c05b70038",
+      "to_pid": "8af5df70-9400-444f-a9f2-6ca64ffe76e6",
+      "citation": "the FEES Rulebook",
+      "rule": "PRU 2.3.8.(1) -> FEES 1.",
+      "decision": "approve",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"the FEES Rulebook\" names the FEES Rulebook. The link points at the opening passage of that rulebook (FEES 1.), which stands for the whole rulebook."
+    },
+    {
+      "from_pid": "1f97b2d1-8f94-4ab0-9e4c-6f12f6cabe78",
+      "to_pid": "89ef0722-5caf-421a-b653-b5e818d78abe",
+      "citation": "The COBS Rulebook",
+      "rule": "IFR 3.8.Guidance -> COBS 1",
+      "decision": "approve",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"The COBS Rulebook\" names the COBS Rulebook. The link points at the opening passage of that rulebook (COBS 1), which stands for the whole rulebook."
+    },
+    {
+      "from_pid": "022b2605-8596-4e80-aa0c-63d3fba8ef4e",
+      "to_pid": "8972deca-2f1d-48b9-9427-6684b001f196",
+      "citation": "Rule 7.3",
+      "rule": "MKT 7.4.3.(2) -> MKT 7.3",
+      "decision": "approve",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"a Connected Person under Rule 7.3\" names Rule 7.3, and the link points at section 7.3 of the same rulebook."
+    },
+    {
+      "from_pid": "022b2605-8596-4e80-aa0c-63d3fba8ef4e",
+      "to_pid": "687dd473-df27-4946-9848-e28aa969dabb",
+      "citation": "Rule 7.3",
+      "rule": "MKT 7.4.3.(2) -> MKT 7.3.1",
+      "decision": "reject",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"a Connected Person under Rule 7.3\" names section 7.3, not Rule 7.3.1. The link to section 7.3 already covers it."
+    },
+    {
+      "from_pid": "01e0aad6-805e-4a33-ac77-66a5d6eb6d5a",
+      "to_pid": "7ea6895a-17b1-4172-ab27-560fefbb0ddb",
+      "citation": "COBS Rule 17.3",
+      "rule": "Document 19, 32) -> COBS 17.3",
+      "decision": "approve",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"When applying COBS Rule 17.3\" names COBS 17.3, and the link points at that section."
+    },
+    {
+      "from_pid": "01e0aad6-805e-4a33-ac77-66a5d6eb6d5a",
+      "to_pid": "d4ca8a8d-63fd-46ef-ae6a-80b030c0e248",
+      "citation": "COBS Rule 17.3",
+      "rule": "Document 19, 32) -> COBS 17.3.1",
+      "decision": "reject",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"When applying COBS Rule 17.3\" names section 17.3 as a whole, not Rule 17.3.1 alone."
+    },
+    {
+      "from_pid": "08f1c511-64ec-4932-91fc-812b5aa776a2",
+      "to_pid": "9e2255b5-edd4-423b-ac1a-4e356eec2c9f",
+      "citation": "Rule 12.12",
+      "rule": "FUNDS 17.1.4 Guidance 1 -> FUNDS 12.12",
+      "decision": "approve",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"Rule 12.12 governs the delegation of activities\" names Rule 12.12, and the link points at section 12.12 of the Fund Rules."
+    },
+    {
+      "from_pid": "08f1c511-64ec-4932-91fc-812b5aa776a2",
+      "to_pid": "9665fbe7-149a-44fb-8c9f-0860c644440e",
+      "citation": "Rule 12.12",
+      "rule": "FUNDS 17.1.4 Guidance 1 -> FUNDS 12.12.1",
+      "decision": "reject",
+      "reviewer": "Priya Nair (demo)",
+      "note": "Demo review, not a real decision. The evidence \"Rule 12.12 governs the delegation of activities\" names section 12.12, not its first rule 12.12.1."
+    }
+  ],
+  "amendments": [
+    {
+      "pid": "a5add7b8-e93a-4747-b412-5a611cdfaefb",
+      "rule": "COBS 19.22.1.(2)",
+      "effective_date": "2026-07-01",
+      "source": "Simulated circular for the demo (not a real ADGM amendment)",
+      "text": "All complaints must be recorded, investigated and resolved within an adequate timeframe and at the latest ten Business Days after the day on which the Payment Service Provider received the complaint."
+    },
+    {
+      "pid": "e11a33b1-6c12-4fab-944f-8408e2a7eb74",
+      "rule": "COBS 19.19.1.(2)",
+      "effective_date": "2026-04-01",
+      "source": "Simulated circular for the demo (not a real ADGM amendment)",
+      "text": "The Payment Service Provider must provide a refund under (1) as soon as practicable, and in any event no later than the end of the Business Day on which it becomes aware of the unauthorised Payment Transaction."
+    },
+    {
+      "pid": "b1b3ae34-d42b-4c08-83fb-9ddac72f228c",
+      "rule": "PRU 3.6A.2",
+      "effective_date": "2026-09-01",
+      "source": "Simulated circular for the demo (not a real ADGM amendment)",
+      "text": "Money Remitters. A Money Remitter must calculate its Variable Capital Requirement as the sum of the following: (a) 1.5% of the first $10 million of monthly payment volume; (b) 0.5% of the next $90 million of monthly payment volume; (c) 0.25% of the next $150 million of monthly payment volume; and (d) 0.125% of any remaining monthly payment volume."
+    }
+  ],
+  "reassessments": [
+    {
+      "pid": "2ba71b1a-1aef-4f1f-b3e3-8949733bd8b2",
+      "rule": "COBS 14.2.1",
+      "verdict": "partly",
+      "reviewer": "Omar Haddad (demo)",
+      "rationale": "Demo data, not a real assessment. Replaces the earlier reading. Example Pay holds Relevant Money under Chapter 19, not Client Money from investment business. COBS 14.13.6 Guidance 5 treats Relevant Money like Client Money only for segregation and distribution, so this rule applies in part."
+    },
+    {
+      "pid": "e11a33b1-6c12-4fab-944f-8408e2a7eb74",
+      "rule": "COBS 19.19.1.(2)",
+      "verdict": "applies",
+      "reviewer": "Asha Rao (demo)",
+      "rationale": "Demo data, not a real assessment. Reviewed after the simulated demo circular. The refund deadline in the new text still applies to Example Pay; the operations runbook was updated to the new limit."
+    }
+  ],
+  "withdrawals": [
+    {
+      "pid": "b1b3ae34-d42b-4c08-83fb-9ddac72f228c",
+      "rule": "PRU 3.6A.2",
+      "reviewer": "Omar Haddad (demo)",
+      "reason": "Demo data, not a real assessment. Withdrawn: Example Pay does not carry on Money Remittance. Transfers stay between its own Payment Accounts, which PRU 3.6A.4 covers."
+    }
+  ]
+}
