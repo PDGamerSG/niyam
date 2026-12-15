@@ -15,8 +15,18 @@ niyam data download
 
 # Load the regulation graph when HydraDB is up. The API answers /health in the
 # meantime and /ask falls back to keyword search until the graph is there.
+# With NIYAM_SEED_DEMO=1, write the labelled demo records after the build (see
+# docs/TRUST.md). It runs even if the build stopped early: records whose rule is not
+# in the graph yet are skipped, and stored ones are not written again. A failure only
+# goes to its log; HydraDB and the API keep running.
+seed_demo() {
+  if [ "${NIYAM_SEED_DEMO:-0}" = "1" ]; then
+    niyam demo seed > /var/niyam/demo-seed.log 2>&1 \
+      || echo "demo seed failed; see /var/niyam/demo-seed.log" >&2
+  fi
+}
 if [ "${NIYAM_BUILD_GRAPH_ON_START:-1}" = "1" ]; then
-  (niyam graph wait && niyam graph build) > /var/niyam/graph-build.log 2>&1 &
+  ( (niyam graph wait && niyam graph build) > /var/niyam/graph-build.log 2>&1; seed_demo ) &
 fi
 
 # Optionally build the dense index in the background at low priority. Off by default:
