@@ -1,0 +1,54 @@
+{
+  "pipelines": [
+    {
+      "pipeline": "vector",
+      "input_tokens_mean": 3526.53187250996,
+      "cost_per_question_usd": 0.0015193474103585656,
+      "cost_per_correct_usd": 0.0021729698005698004,
+      "accuracy": 0.6992031872509961
+    },
+    {
+      "pipeline": "bm25",
+      "input_tokens_mean": 3472.328685258964,
+      "cost_per_question_usd": 0.0014695266932270917,
+      "cost_per_correct_usd": 0.0020046260869565216,
+      "accuracy": 0.7330677290836654
+    },
+    {
+      "pipeline": "hybrid",
+      "input_tokens_mean": 3520.2788844621514,
+      "cost_per_question_usd": 0.0015372958167330676,
+      "cost_per_correct_usd": 0.0020308486842105264,
+      "accuracy": 0.7569721115537849
+    },
+    {
+      "pipeline": "graph",
+      "input_tokens_mean": 3912.4780876494024,
+      "cost_per_question_usd": 0.0015971661354581674,
+      "cost_per_correct_usd": 0.0017977071748878923,
+      "accuracy": 0.8884462151394422
+    },
+    {
+      "pipeline": "graph_hybrid",
+      "input_tokens_mean": 3822.537848605578,
+      "cost_per_question_usd": 0.0015994888446215138,
+      "cost_per_correct_usd": 0.001804367191011236,
+      "accuracy": 0.8864541832669323
+    },
+    {
+      "pipeline": "graph_adaptive",
+      "input_tokens_mean": 3685.7569721115538,
+      "cost_per_question_usd": 0.001527101593625498,
+      "cost_per_correct_usd": 0.0017542448512585813,
+      "accuracy": 0.8705179282868526
+    },
+    {
+      "pipeline": "graph_hybrid_adaptive",
+      "input_tokens_mean": 3765.46015936255,
+      "cost_per_question_usd": 0.001541495219123506,
+      "cost_per_correct_usd": 0.0017587059090909093,
+      "accuracy": 0.8764940239043825
+    }
+  ],
+  "note": "Claude CLI answer calls only, including CLI overhead. Costs use the benchmark's list prices and exclude grading. Cost per correct answer includes the cost of wrong answers. Each pipeline sent 10 passages per question."
+}
