@@ -118,6 +118,7 @@ Checked on the local node with read-only probes or in the HydraDB source, 15 Dec
 | Reading at an old sequence (time travel) | Not available | source: `read_epoch` is refused; bookmarks give causal reads only |
 | Change feed | Not found | no route or procedure in the source |
 | Explicit transactions | Not available | probe: "explicit transactions are not supported; use auto-commit RUN queries" |
+| Writes to a local-directory store after a restart | Not available | hosted service logs: `PutMode::Update not yet implemented by LocalFileSystem`. Reads work; the hosted service rebuilds the store on each start |
 
 Dated reads in Niyam ("the rule as of a date", "as the firm knew it") come from SelfGraph's effective time and knowledge time, not from HydraDB.
 

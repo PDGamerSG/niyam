@@ -223,6 +223,7 @@ There was no second populated database available to test.
 
 ## Limits we hit
 
+- On a local directory store, HydraDB 0.5.0 accepts writes only while the node that created the store runs. After a restart, every write fails (`object store error: Operation put_opts with mode PutMode::Update not yet implemented by LocalFileSystem`; Bolt reports "internal query execution error"), while reads keep working. The hosted service therefore empties the store on each start and rebuilds the graph, about 10 minutes including the demo seed ([DEPLOY.md](DEPLOY.md)). Object storage was not tried.
 - SelfGraph uses `RELATES` for many logical types. Of nine incoming paths
   to 20.11, six included `PART_OF`. The procedures select candidates before
   Niyam checks each hop for namespace, current status and `REFERS_TO`.
