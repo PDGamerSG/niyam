@@ -14,6 +14,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { DemoBadge, isDemo } from "@/components/demo-badge"
 
 export type LinkEnd = { pid: string; document_id: number | null; passage_id: string }
 
@@ -146,6 +147,7 @@ export function CitationLinkDialog({
                 <ol className="flex flex-col gap-2">
                   {data.reviews.map((r) => (
                     <li key={r.decision_id} className="text-[0.86rem]">
+                      {isDemo(r.reviewer) && <DemoBadge className="mr-1.5" />}
                       <span className="font-medium">{r.reviewer}</span>{" "}
                       {r.decision === "approve" ? "approved" : "rejected"} it on {r.at.slice(0, 10)}
                       {r.note && <span className="text-muted-foreground">: {r.note}</span>}

@@ -7,9 +7,9 @@ import { DOCUMENTS, evidenceQuote, ruleLabel, ruleNumber } from "@/lib/rules"
 import { useResource } from "@/lib/use-resource"
 import { cn } from "@/lib/utils"
 import { StaleBadge, VERDICT_LABEL, VerdictBadge } from "@/components/applicability"
+import { DemoBadge, isDemo } from "@/components/demo-badge"
 import { CitationLinkDialog, StatusBadge, type LinkEnd } from "@/components/citation-link"
 import { Marked } from "@/components/rule-text"
-import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 import { Unavailable } from "@/pages/rule"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -21,12 +21,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export function ReviewPage() {
-  // The applicability tab appears once the API has the register route.
-  const probe = useResource("appl-probe", () => api.applicabilityRegister({}))
-  const hasRegister = Boolean(probe.data) || (probe.error ? probe.error.status !== 404 || Boolean(probe.error.dependency) : false)
   return (
     <>
-      <SiteHeader />
       <main id="main" className="mx-auto w-full max-w-[1100px] px-4 pt-6 sm:px-6 sm:pt-10">
         <div className="mb-8 flex max-w-2xl flex-col gap-2">
           <h1 className="heading text-[clamp(1.8rem,3vw,2.4rem)]">Review</h1>
@@ -39,7 +35,6 @@ export function ReviewPage() {
           <TabsList>
             <TabsTrigger value="links">Uncertain links</TabsTrigger>
             <TabsTrigger value="duties">Obligations register</TabsTrigger>
-            {hasRegister && <TabsTrigger value="applies">Applicability</TabsTrigger>}
           </TabsList>
           <TabsContent value="links" className="pt-6">
             <LinkQueue />
@@ -47,14 +42,8 @@ export function ReviewPage() {
           <TabsContent value="duties" className="pt-6">
             <Register />
           </TabsContent>
-          {hasRegister && (
-            <TabsContent value="applies" className="pt-6">
-              <ApplicabilityRegisterView />
-            </TabsContent>
-          )}
         </Tabs>
       </main>
-      <SiteFooter />
     </>
   )
 }
@@ -302,7 +291,7 @@ const VERDICTS = [
   { id: "does_not_apply", label: VERDICT_LABEL.does_not_apply },
 ]
 
-function ApplicabilityRegisterView() {
+export function ApplicabilityRegisterView() {
   const [verdict, setVerdict] = React.useState("any")
   const [reviewerInput, setReviewerInput] = React.useState("")
   const [reviewer, setReviewer] = React.useState("")
@@ -405,7 +394,14 @@ function ApplicabilityRegisterView() {
         </div>
       </div>
 
-      {reg.error && !reg.data ? (
+      {reg.error?.status === 404 && !reg.error.dependency ? (
+        <Empty className="border border-dashed py-14">
+          <EmptyHeader>
+            <EmptyTitle>The register is not on this server yet</EmptyTitle>
+            <EmptyDescription>Once the API records applicability, every call made on a rule page appears here.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : reg.error && !reg.data ? (
         <Unavailable error={reg.error} what="the applicability register" />
       ) : !reg.data ? (
         <Skeleton className="h-32 w-full rounded-[14px]" />
@@ -432,6 +428,7 @@ function ApplicabilityRegisterView() {
                   <div className="flex flex-wrap items-center gap-2">
                     <VerdictBadge verdict={a.verdict} />
                     {a.stale && <StaleBadge />}
+                    {isDemo(a.reviewer) && <DemoBadge />}
                   </div>
                   <p className="line-clamp-2 text-[0.88rem] text-muted-foreground">{a.rationale}</p>
                 </div>

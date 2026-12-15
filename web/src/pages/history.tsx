@@ -7,7 +7,6 @@ import { api, ApiError, apiKey, describeError, type Change, type SearchHit } fro
 import { ruleLabel } from "@/lib/rules"
 import { useResource } from "@/lib/use-resource"
 import { cn } from "@/lib/utils"
-import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 import { Unavailable } from "@/pages/rule"
 import { Button } from "@/components/ui/button"
 import {
@@ -26,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { DemoBadge, isDemo } from "@/components/demo-badge"
 
 const today = () => new Date().toISOString().slice(0, 10)
 const yearAgo = () => {
@@ -46,7 +46,6 @@ export function HistoryPage() {
 
   return (
     <>
-      <SiteHeader />
       <main id="main" className="mx-auto w-full max-w-[1100px] px-4 pt-6 sm:px-6 sm:pt-10">
         <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="flex max-w-2xl flex-col gap-2">
@@ -106,7 +105,6 @@ export function HistoryPage() {
           </ol>
         )}
       </main>
-      <SiteFooter />
     </>
   )
 }
@@ -123,7 +121,8 @@ function ChangeCard({ change }: { change: Change }) {
             version {change.previous_version ?? "–"} to {change.version}
           </span>
         </div>
-        <span className="text-[0.86rem] text-muted-foreground">
+        <span className="flex items-center gap-2 text-[0.86rem] text-muted-foreground">
+          {isDemo(change.source) && <DemoBadge />}
           {change.source}, effective {change.effective_date.slice(0, 10)}
         </span>
       </div>

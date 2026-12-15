@@ -1,6 +1,8 @@
 import * as React from "react"
 import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router"
 
+import { AppShell } from "@/components/app-shell"
+
 import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -15,13 +17,25 @@ const RulePage = React.lazy(() =>
 const BenchmarkPage = React.lazy(() =>
   import("@/pages/benchmark").then((m) => ({ default: m.BenchmarkPage }))
 )
-const InsightPage = React.lazy(() => import("@/pages/insight").then((m) => ({ default: m.InsightPage })))
-const ReviewPage = React.lazy(() => import("@/pages/review").then((m) => ({ default: m.ReviewPage })))
+const InsightPage = React.lazy(() =>
+  import("@/pages/insight").then((m) => ({ default: m.InsightPage }))
+)
+const ReviewPage = React.lazy(() =>
+  import("@/pages/review").then((m) => ({ default: m.ReviewPage }))
+)
+const DashboardPage = React.lazy(() =>
+  import("@/pages/dashboard").then((m) => ({ default: m.DashboardPage }))
+)
+const RegisterPage = React.lazy(() =>
+  import("@/pages/register").then((m) => ({ default: m.RegisterPage }))
+)
 const HistoryPage = React.lazy(() =>
   import("@/pages/history").then((m) => ({ default: m.HistoryPage }))
 )
 
 const TITLES: [RegExp, string][] = [
+  [/^\/dashboard/, "Overview"],
+  [/^\/register/, "Register"],
   [/^\/q/, "Ask"],
   [/^\/rule\//, "Rule"],
   [/^\/benchmark/, "Benchmark"],
@@ -55,8 +69,11 @@ function NotFound() {
           The address may be mistyped. Search for a rule with ⌘K, or start from
           a question.
         </p>
-        <Link to="/q" className="font-medium text-primary hover:underline">
-          Ask a question
+        <Link
+          to="/dashboard"
+          className="font-medium text-primary hover:underline"
+        >
+          Open the dashboard
         </Link>
       </main>
       <SiteFooter />
@@ -78,12 +95,16 @@ export function App() {
         <React.Suspense fallback={<div className="min-h-svh" />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/q" element={<WorkspacePage />} />
-            <Route path="/rule/:pid" element={<RulePage />} />
-            <Route path="/benchmark" element={<BenchmarkPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-          <Route path="/review" element={<ReviewPage />} />
-          <Route path="/insight" element={<InsightPage />} />
+            <Route element={<AppShell />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/q" element={<WorkspacePage />} />
+              <Route path="/rule/:pid" element={<RulePage />} />
+              <Route path="/insight" element={<InsightPage />} />
+              <Route path="/review" element={<ReviewPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/benchmark" element={<BenchmarkPage />} />
+            </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
         </React.Suspense>

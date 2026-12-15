@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { DemoBadge, isDemo } from "@/components/demo-badge"
 
 export const VERDICT_LABEL: Record<ApplicabilityVerdict, string> = {
   applies: "Applies to us",
@@ -163,6 +164,7 @@ export function ApplicabilityCard({ pid }: { pid: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <VerdictBadge verdict={current.verdict} />
             {current.stale && <StaleBadge />}
+            {isDemo(current.reviewer) && <DemoBadge />}
           </div>
           <p className="text-[0.9rem]">{current.rationale}</p>
           <p className="text-[0.8rem] text-muted-foreground">
@@ -309,6 +311,7 @@ export function ApplicabilityCard({ pid }: { pid: string }) {
                       {STATUS_LABEL[a.status]}, {a.reviewer}, {date(a.made_at)}
                     </span>
                     {a.stale && a.status === "active" && <StaleBadge />}
+                    {isDemo(a.reviewer) && <DemoBadge />}
                   </div>
                   <p className="text-[0.84rem] text-muted-foreground">{a.rationale}</p>
                 </li>
