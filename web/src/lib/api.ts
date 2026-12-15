@@ -36,6 +36,9 @@ export type AskRequest = {
   show_paths?: boolean
   /** Look for one limiting rule before answering. Off unless asked. */
   check_exceptions?: boolean
+  /** Answer from the rule text in force on this date (YYYY-MM-DD). */
+  as_of?: string
+  known_at?: string
 }
 
 export type CitationCheck = {
@@ -75,6 +78,38 @@ export type GraphRead = {
 }
 
 export type Coverage = { missing_terms: string[]; note: string }
+
+/** Which version of each cited rule an "as of" answer read. */
+export type AsOfCheck = {
+  as_of: string
+  known_at?: string | null
+  versions_used: {
+    pid: string
+    label: string
+    version: number
+    effective_from: string | null
+    effective_to: string | null
+    source: string
+  }[]
+  unchanged: number
+  dropped: number | string[]
+  note: string
+}
+
+/** A dry run: citations and defined terms found in pasted rule text. Nothing is stored. */
+export type Extraction = {
+  mentions: {
+    citation: string
+    start: number
+    end: number
+    resolved: boolean
+    targets: { pid: string; label: string; quote: string; confidence: number; resolver: string }[]
+    reason: string
+  }[]
+  defined_terms: { term: string; start: number; end: number; defined_here: boolean; defining_pids: string[] }[]
+  counts: { mentions: number; resolved: number; unresolved: number }
+  note: string
+}
 
 /** A: one limiting rule the API looked for before the answer was written. */
 export type ExceptionCheck = {
@@ -146,6 +181,8 @@ export type AskResponse = {
   coverage?: Coverage | null
   /** Present when the question asked for check_exceptions. */
   exception_check?: ExceptionCheck | null
+  /** Present when the question asked for as_of. */
+  as_of_check?: AsOfCheck | null
   retriever_used: string
   degraded: boolean
   degraded_reasons: string[]
@@ -530,6 +567,9 @@ export const api = {
   replay: (pid: string, effective: string, knownAt?: string) =>
     request<Replay>(`/passages/${encodeURIComponent(pid)}/replay${q({ effective, known_at: knownAt })}`),
   timeline: (pid: string) => request<TimelineEntry[]>(`/passages/${encodeURIComponent(pid)}/timeline`),
+
+  extract: (body: { text: string; document?: string }, signal?: AbortSignal) =>
+    request<Extraction>("/extract", { method: "POST", body: JSON.stringify(body), signal }),
 
   // Answer support: context and conditions for the cited rules
   ruleContext: (pids: string[], signal?: AbortSignal) =>

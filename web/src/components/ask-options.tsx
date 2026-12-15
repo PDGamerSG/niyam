@@ -26,13 +26,22 @@ export const LANGUAGES = [
   { id: "ml", label: "Malayalam" },
 ]
 
-export type AskSettings = { retriever: string; language: string; k: number; showPaths: boolean; checkExceptions: boolean }
+export type AskSettings = {
+  retriever: string
+  language: string
+  k: number
+  showPaths: boolean
+  checkExceptions: boolean
+  /** Answer from the rule text in force on this date (YYYY-MM-DD). Empty when off. */
+  asOf: string
+}
 export const DEFAULT_SETTINGS: AskSettings = {
   retriever: "graph_adaptive",
   language: "auto",
   k: 10,
   showPaths: true,
   checkExceptions: false,
+  asOf: "",
 }
 
 /** Settings from the address, so a shared link asks the same way. */
@@ -44,6 +53,7 @@ export function settingsFromParams(params: URLSearchParams): AskSettings {
     k: Number.isInteger(k) && k >= 1 && k <= 50 ? k : DEFAULT_SETTINGS.k,
     showPaths: params.get("paths") !== "off",
     checkExceptions: params.get("exceptions") === "on",
+    asOf: /^\d{4}-\d{2}-\d{2}$/.test(params.get("as_of") ?? "") ? params.get("as_of")! : "",
   }
 }
 
@@ -54,6 +64,7 @@ export function settingsToParams(question: string, s: AskSettings) {
   if (s.k !== DEFAULT_SETTINGS.k) next.set("k", String(s.k))
   if (!s.showPaths) next.set("paths", "off")
   if (s.checkExceptions) next.set("exceptions", "on")
+  if (s.asOf) next.set("as_of", s.asOf)
   return next
 }
 
@@ -65,7 +76,8 @@ const sameSettings = (a: AskSettings, b: AskSettings) =>
   a.language === b.language &&
   a.k === b.k &&
   a.showPaths === b.showPaths &&
-  a.checkExceptions === b.checkExceptions
+  a.checkExceptions === b.checkExceptions &&
+  a.asOf === b.asOf
 
 // Share of test questions with both rules in the top 10, where the benchmark measured it.
 const BOTH = Object.fromEntries(
@@ -248,6 +260,31 @@ export function AskOptions({
           className="mt-0.5"
         />
       </label>
+
+      <div className="flex flex-col gap-2">
+        <label className="flex cursor-pointer items-start justify-between gap-3">
+          <span className="flex flex-col gap-0.5">
+            <span className="text-[0.84rem] font-semibold">As of a date</span>
+            <span className="text-[0.74rem] text-muted-foreground">
+              Answer from the rule text in force on that date, using recorded amendments.
+            </span>
+          </span>
+          <Switch
+            checked={Boolean(settings.asOf)}
+            onCheckedChange={(v) => set({ asOf: v ? new Date().toISOString().slice(0, 10) : "" })}
+            className="mt-0.5"
+          />
+        </label>
+        {settings.asOf && (
+          <input
+            type="date"
+            value={settings.asOf}
+            onChange={(e) => e.target.value && set({ asOf: e.target.value })}
+            aria-label="Answer as of this date"
+            className="h-9 rounded-lg border border-input bg-card px-2.5 text-[0.88rem]"
+          />
+        )}
+      </div>
 
       {changed && onApply && (
         <Button onClick={onApply} variant="outline" className="w-full">
