@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from niyam.api.deps import DependencyUnavailable, Services, get_services
 from niyam.api.schemas import CitationPaths
-from niyam.graph import analytics
+from niyam.graph import analytics, rule_context
 from niyam.temporal.models import ImpactedRule
 
 router = APIRouter()
@@ -77,3 +77,30 @@ def most_cited(
 def document_citations(services: ServicesDep) -> analytics.DocumentCitations:
     with _graph(services) as backend:
         return analytics.document_citations(backend, services.settings)
+
+
+@router.get("/rule-context")
+def rule_context_view(
+    services: ServicesDep,
+    pid: Annotated[list[str], Query(min_length=1)],
+) -> rule_context.RuleContextResponse:
+    """Parent passage and term definitions for one to ten rules. Read only.
+
+    Follows `PART_OF`, `USES_TERM` and the reverse of `DEFINES`, then looks up exact
+    names in the Glossary table. A failed graph read gives a partial response.
+    """
+    pids = list(dict.fromkeys(pid))
+    if len(pids) > rule_context.MAX_PIDS:
+        raise HTTPException(
+            status_code=422, detail=f"give at most {rule_context.MAX_PIDS} distinct pids"
+        )
+    passages = services.passages()
+    for item in pids:
+        if item not in passages:
+            raise HTTPException(status_code=404, detail=f"unknown passage {item!r}")
+    backend, error = None, ""
+    try:
+        backend = services.backend()
+    except DependencyUnavailable as exc:
+        error = exc.reason
+    return rule_context.rule_context(pids, passages, backend, graph_error=error)
