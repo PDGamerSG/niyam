@@ -128,7 +128,7 @@ make web                   # build the web app once
 make api                   # http://localhost:8080, the web app and the API
 ```
 
-`make eval` runs the benchmark on the test split (it needs a model backend and Docker; see [docs/BENCHMARK.md](docs/BENCHMARK.md#how-to-reproduce)), and `make eval-smoke` runs 25 questions first. `make trust-demo` shows rule history and audit replay on an embedded graph with no server and no key. `make mcp` serves the graph to MCP clients. `make web-dev` runs the web app with hot reload on http://localhost:5180 next to `make api`.
+`make eval` reruns every published number from scratch into `results/rerun/` and prints each committed number next to the rerun number. It needs Docker and one model credential: `ANTHROPIC_API_KEY`, or a logged-in Claude CLI with `NIYAM_LLM_BACKEND=claude-cli` (see [docs/BENCHMARK.md](docs/BENCHMARK.md#how-to-reproduce)). `make eval LIMIT=25` sends the first 25 questions of each split through the same path first. `make trust-demo` shows rule history and audit replay on an embedded graph with no server and no key. `make mcp` serves the graph to MCP clients. `make web-dev` runs the web app with hot reload on http://localhost:5180 next to `make api`.
 
 ### Checks
 
@@ -161,7 +161,7 @@ The live site runs on Render from `render.yaml`: one web service built from `dep
 | `src/niyam/temporal` | Rule versions, as-of queries, what changed and replay |
 | `src/niyam/i18n` | Indian-language questions and answers through Sarvam |
 | `web/` | The web app (Vite, React, shadcn/ui) |
-| `tests/` | 346 pytest tests, run without HydraDB or an API key |
+| `tests/` | 353 pytest tests, run without HydraDB or an API key |
 | `results/` | Committed benchmark results that the docs and the web app read |
 | `scripts/` | Web data export, adaptive walk fitting, measurement scripts, `verify.sh` |
 | `deploy/`, `Dockerfile`, `docker-compose.yml`, `render.yaml` | Local HydraDB, the API image and the Render deployment |

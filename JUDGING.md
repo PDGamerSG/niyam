@@ -8,7 +8,7 @@ Each judging area of *Prove It*, the HydraDB hackathon, with the command or file
 | --- | --- | --- |
 | 1 minute | Open [niyam.pallabdas.me](https://niyam.pallabdas.me/) and pick a sample question | The answer beside the two rules it uses, with the citation that joins them drawn in the graph |
 | 1 minute | `curl -s https://niyam.pallabdas.me/api/health` | `"status":"ok"`, the corpus at `13015 passages` and the graph `reachable` |
-| About 10 minutes | `scripts/verify.sh` | Ruff, 346 pytest tests, the web lint and build, and the Docker image serving `/health`, ending with `All checks passed.` |
+| About 10 minutes | `scripts/verify.sh` | Ruff, 353 pytest tests, the web lint and build, and the Docker image serving `/health`, ending with `All checks passed.` |
 
 `scripts/verify.sh` needs Python 3.12 with uv, Node 22 with pnpm 10, and Docker. `SKIP_DOCKER=1 scripts/verify.sh` skips the image.
 
@@ -21,7 +21,7 @@ Each judging area of *Prove It*, the HydraDB hackathon, with the command or file
 | A public benchmark with an official test split | ObliQA-XRef (RegNLP): 502 test questions over 13,015 ADGM passages, pinned and hash-checked | [`src/niyam/data/sources.py`](src/niyam/data/sources.py), [`docs/BENCHMARK.md`](docs/BENCHMARK.md) | Settings tuned on dev, test run once afterwards |
 | Beat vector RAG on the same text with the same model | Every pipeline reads the same passages, returns 10 and uses the same answer model, prompt and judge | [`docs/RESULTS.md`](docs/RESULTS.md), [`results/test-answers.json`](results/test-answers.json) | Answer accuracy 88.8% for the graph against 69.9% for vector RAG; both rules in the top 10 for 96.4% against 72.3% |
 | Accuracy, cost and latency per question | Accuracy with 95% intervals, cost through the Anthropic API, retrieval and total latency | [`docs/RESULTS.md`](docs/RESULTS.md#answer-accuracy-cost-and-latency) | $0.00067 per answer, 4.0 s median total latency, 24.8 ms median graph retrieval |
-| `make eval` reruns the numbers | The benchmark runner and the report generators | `make eval`, [`docs/BENCHMARK.md`](docs/BENCHMARK.md#how-to-reproduce) | Needs Docker and a model backend; the retrieval tables need no model |
+| `make eval` reruns the numbers | The benchmark runner, the report generators and `scripts/compare_eval.py` | `make eval` (or `make eval LIMIT=25` first), [`docs/BENCHMARK.md`](docs/BENCHMARK.md#how-to-reproduce) | Every published run is redone into `results/rerun/`, and each committed number is printed next to the rerun number. Retrieval scores match exactly; answer accuracy moves by a point or two. Needs Docker and one model credential |
 
 ## Engineering
 
@@ -30,7 +30,7 @@ Each judging area of *Prove It*, the HydraDB hackathon, with the command or file
 | A real gain over a fair baseline | Matched controls: the same seeds with and without the walk | [`docs/RESULTS.md`](docs/RESULTS.md) | +22.3 points over BM25 (114 won, 2 lost, McNemar p = 1.6e-31) and +17.7 over hybrid |
 | The graph does work a vector index cannot | Citation walk, shortest paths, three-hop dependents, PageRank and betweenness over citation edges | [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md), [`docs/CENTRALITY.md`](docs/CENTRALITY.md) | `GET /api/passages/{pid}/dependents` and the Insight page on the live site |
 | Honest limits | The plain walk costs recall on non-citation questions; the adaptive walk recovers it | [`docs/ADAPTIVE.md`](docs/ADAPTIVE.md), [`docs/BENCHMARK-GENERAL.md`](docs/BENCHMARK-GENERAL.md) | ObliQA: 68.3% adaptive against 68.4% BM25 |
-| Tests | Unit tests for every package, run without HydraDB or a key | `make test` | 346 passed, 9 deselected (the deselected tests need a live HydraDB) |
+| Tests | Unit tests for every package, run without HydraDB or a key | `make test` | 353 passed, 10 deselected (the deselected tests need a live HydraDB) |
 | Frontend | ESLint, TypeScript and the Vite build | `cd web && pnpm lint && pnpm build` | Both succeed |
 | Deployment | Docker image, Render blueprint, example environment | [`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml), [`.env.example`](.env.example) | `docker run --env-file .env.example -p 8080:8080` serves `/health` with `13015 passages`; status is `degraded` until HydraDB and a model key are set |
 | CI | Every push to `main` and every pull request | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | `test` (ruff, pytest), `web` (lint, build), `docker` (build, `/health`) |
