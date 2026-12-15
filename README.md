@@ -99,6 +99,8 @@ On the official test split of [ObliQA-XRef](https://huggingface.co/datasets/RegN
 
 With the same seeds, the walk adds 22.3 points over BM25 (114 questions won, 2 lost, McNemar p = 1.6e-31). Answers were written by `claude-haiku-5-5` and graded against the reference answer by `claude-sonnet-5-5`. The adaptive walk, the general question sets, confidence intervals and the cost per question are in [docs/RESULTS.md](docs/RESULTS.md), [docs/BENCHMARK.md](docs/BENCHMARK.md) and [docs/ADAPTIVE.md](docs/ADAPTIVE.md).
 
+With `claude-sonnet-5-5` writing the answers (a partial run: 160 test questions, vector and graph_adaptive only), the adaptive walk still leads vector RAG by 19.4 points; see [docs/BENCHMARK-MODELS.md](docs/BENCHMARK-MODELS.md).
+
 ## Tech stack
 
 | Component | Purpose | License |
