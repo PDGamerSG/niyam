@@ -161,7 +161,7 @@ The live site runs on Render from `render.yaml`: one web service built from `dep
 | `src/niyam/temporal` | Rule versions, as-of queries, what changed and replay |
 | `src/niyam/i18n` | Indian-language questions and answers through Sarvam |
 | `web/` | The web app (Vite, React, shadcn/ui) |
-| `tests/` | 349 pytest tests, run without HydraDB or an API key |
+| `tests/` | 353 pytest tests, run without HydraDB or an API key |
 | `results/` | Committed benchmark results that the docs and the web app read |
 | `scripts/` | Web data export, adaptive walk fitting, measurement scripts, `verify.sh` |
 | `deploy/`, `Dockerfile`, `docker-compose.yml`, `render.yaml` | Local HydraDB, the API image and the Render deployment |
