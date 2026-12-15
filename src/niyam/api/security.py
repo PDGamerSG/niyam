@@ -31,7 +31,7 @@ ASK_DAILY_LIMIT_ENV = "NIYAM_ASK_DAILY_LIMIT"
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 # POST routes that only read and compute. They do not change stored state.
-OPEN_POST_PATHS = frozenset({"/ask", "/answers/check"})
+OPEN_POST_PATHS = frozenset({"/ask", "/answers/check", "/extract"})
 DEFAULT_ASK_PER_MINUTE = 20
 
 

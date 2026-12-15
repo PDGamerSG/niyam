@@ -541,6 +541,7 @@ OPTIONAL_ROUTERS = (
     "niyam.api.routes_insight",
     "niyam.api.routes_reports",
     "niyam.api.routes_applicability",
+    "niyam.api.routes_extract",
     "niyam.api.routes_web",
 )
 for _module in OPTIONAL_ROUTERS:
