@@ -1,4 +1,5 @@
-"""Report routes: the change impact report of one rule, as JSON or a Markdown memo.
+"""Report routes: the change impact report of one rule, as JSON or a Markdown memo,
+and the review checklist of conditions for a set of rules.
 
 `niyam.api.app` includes `router` when this module exists. The routes only read.
 """
@@ -12,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import PlainTextResponse
 
 from niyam.api.deps import DependencyUnavailable, Services, get_services
-from niyam.trust import impact
+from niyam.trust import conditions, impact
 from niyam.trust.service import TrustService, get_trust
 
 router = APIRouter(tags=["reports"])
@@ -86,3 +87,34 @@ def get_impact_report(
             headers={"Content-Disposition": f'attachment; filename="{name}"'},
         )
     return report
+
+
+@router.get("/conditions", response_model=conditions.Conditions)
+def get_conditions(
+    services: ServicesDep,
+    trust: TrustDep,
+    pid: Annotated[list[str], Query(min_length=1)],
+    obligations: bool = True,
+) -> conditions.Conditions:
+    """Conditions and exceptions quoted from the given rules (1 to 10 pids) and from the
+    rules one citation away from them, for a reviewer to check.
+
+    A text search for six phrases such as "subject to" and "does not apply". Each item
+    is an exact slice of the source text with its offsets. When the graph cannot be
+    read, only the given rules are checked and `warnings` says so. With `obligations`,
+    obligations already stored for the given rules are added; none are extracted."""
+    pids = list(dict.fromkeys(p.strip() for p in pid if p.strip()))
+    if not 1 <= len(pids) <= conditions.MAX_PIDS:
+        detail = f"give 1 to {conditions.MAX_PIDS} distinct pids, got {len(pids)}"
+        raise HTTPException(status_code=422, detail=detail)
+    passages = services.passages()
+    unknown = [p for p in pids if p not in passages]
+    if unknown:
+        raise HTTPException(status_code=404, detail=f"unknown passage {unknown[0]!r}")
+    return conditions.build(
+        pids,
+        passages=passages,
+        backend=services.backend,
+        trust_graph=trust.graph if obligations else None,
+        trust_lock=trust.lock,
+    )
