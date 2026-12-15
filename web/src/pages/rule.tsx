@@ -21,7 +21,6 @@ import { ApplicabilityCard } from "@/components/applicability"
 import { CitationLinkDialog, type LinkEnd } from "@/components/citation-link"
 import { ImpactReportButton } from "@/components/impact-report"
 import { Marked, RuleText } from "@/components/rule-text"
-import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -31,6 +30,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { DemoBadge, isDemo } from "@/components/demo-badge"
 
 export function RulePage() {
   const { pid = "" } = useParams()
@@ -44,7 +44,6 @@ export function RulePage() {
 
   return (
     <>
-      <SiteHeader />
       <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pt-6 sm:px-6 sm:pt-10">
         {passage.error ? (
           <Unavailable error={passage.error} what="this rule" />
@@ -101,7 +100,6 @@ export function RulePage() {
           </div>
         )}
       </main>
-      <SiteFooter />
     </>
   )
 }
@@ -451,6 +449,7 @@ function Version({ v, changed }: { v: RuleVersion; changed: boolean }) {
           {from}
           {until}. {v.source}
         </span>
+        {isDemo(v.source) && <DemoBadge />}
       </div>
       {changed && <p className="mt-2 line-clamp-3 font-serif text-[0.94rem] text-foreground/80">{v.text}</p>}
     </li>

@@ -1,7 +1,6 @@
 import bench from "@/data/benchmark.json"
 import { formatMs, pct } from "@/lib/rules"
 import { cn } from "@/lib/utils"
-import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -38,7 +37,6 @@ const ci = (id: PipelineId, key: string) =>
 export function BenchmarkPage() {
   return (
     <>
-      <SiteHeader />
       <main id="main" className="mx-auto w-full max-w-[1100px] px-4 pt-6 sm:px-6 sm:pt-10">
         <div className="flex max-w-3xl flex-col gap-3">
           <h1 className="heading text-[clamp(1.9rem,3.4vw,2.7rem)]">Benchmark results</h1>
@@ -193,7 +191,6 @@ export function BenchmarkPage() {
           </p>
         </section>
       </main>
-      <SiteFooter />
     </>
   )
 }

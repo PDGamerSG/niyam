@@ -21,7 +21,7 @@ import {
 import { AnswerText, buildEvidence, EvidenceMap, EvidenceTrail, type Evidence } from "@/components/evidence"
 import { RunSteps, WalkDecisions, type Run } from "@/components/hydra-run"
 import { MemoExport } from "@/components/memo-export"
-import { SiteFooter, SiteHeader, useHealth } from "@/components/site-chrome"
+import { useHealth } from "@/components/site-chrome"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -179,11 +179,10 @@ export function WorkspacePage() {
 
   return (
     <>
-      <SiteHeader />
-      <main id="main" className="mx-auto grid w-full max-w-[1440px] gap-8 px-4 pt-4 sm:px-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10 lg:pt-6">
+      <main id="main" className="mx-auto grid w-full max-w-[1440px] gap-8 px-4 pt-4 sm:px-6 xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-10 xl:pt-6">
         <aside
           aria-label="Question options"
-          className="hidden lg:sticky lg:top-4 lg:block lg:max-h-[calc(100svh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-1 lg:pb-8"
+          className="hidden xl:sticky xl:top-[4.5rem] xl:block xl:max-h-[calc(100svh-5.5rem)] xl:self-start xl:overflow-y-auto xl:pr-1 xl:pb-8"
         >
           {options}
         </aside>
@@ -209,7 +208,7 @@ export function WorkspacePage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="shrink-0 border-white/15 bg-white/5 text-night-ink hover:bg-white/10 hover:text-night-ink lg:hidden"
+                        className="shrink-0 border-white/15 bg-white/5 text-night-ink hover:bg-white/10 hover:text-night-ink xl:hidden"
                       />
                     }
                   >
@@ -294,7 +293,6 @@ export function WorkspacePage() {
           </div>
         </div>
       </main>
-      <SiteFooter />
     </>
   )
 }
@@ -310,7 +308,7 @@ function OptionChips({ settings, onOpen }: { settings: AskSettings; onOpen: () =
     <button
       type="button"
       onClick={onOpen}
-      className="flex min-w-0 flex-wrap items-center gap-1.5 rounded-lg text-left lg:pointer-events-none"
+      className="flex min-w-0 flex-wrap items-center gap-1.5 rounded-lg text-left xl:pointer-events-none"
       aria-label="Change the question options"
     >
       {chips.map((c) => (

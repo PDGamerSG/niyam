@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Link, NavLink, useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { MoonIcon, SearchIcon, SunIcon } from "lucide-react"
 
 import { api, type Health, type SearchHit } from "@/lib/api"
@@ -45,15 +45,8 @@ export function Wordmark({ className, tone = "ink" }: { className?: string; tone
   )
 }
 
-const NAV = [
-  { to: "/q", label: "Ask", short: "Ask" },
-  { to: "/insight", label: "Insight", short: "Insight" },
-  { to: "/review", label: "Review", short: "Review" },
-  { to: "/history", label: "Rule changes", short: "Changes" },
-  { to: "/benchmark", label: "Benchmark", short: "Results" },
-]
-
-export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+/** Search, API key, health and theme: the tools every header carries. */
+export function HeaderTools({ overlay = false, compact = false }: { overlay?: boolean; compact?: boolean }) {
   const [open, setOpen] = React.useState(false)
   const health = useHealth()
   React.useEffect(() => {
@@ -70,76 +63,60 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [])
+  return (
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Find a rule"
+        className={cn(
+          "flex h-8 items-center gap-2 rounded-lg border px-2.5 text-[0.86rem] transition-colors",
+          overlay
+            ? "border-white/12 bg-white/5 text-night-ink/70 hover:bg-white/10"
+            : "border-border bg-card text-muted-foreground hover:text-foreground"
+        )}
+      >
+        <SearchIcon className="size-3.5" aria-hidden />
+        {!compact && <span className="hidden sm:inline">Find a rule</span>}
+        {!compact && <Kbd className={cn("hidden sm:inline-flex", overlay && "bg-white/10 text-night-ink/70")}>⌘K</Kbd>}
+      </button>
+      <ApiKeyButton
+        overlay={overlay}
+        protectedRoutes={health && health !== "offline" ? health.access?.write_routes_protected : undefined}
+      />
+      <HealthStatus overlay={overlay} health={health} />
+      <ThemeToggle overlay={overlay} />
+      <SearchDialog open={open} onOpenChange={setOpen} />
+    </div>
+  )
+}
 
+/** The public header: the brand, the tools and one way into the app. No app navigation. */
+export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   return (
     <header
       className={cn(
-        "relative z-30 mx-auto flex h-16 w-full max-w-[1320px] items-center gap-6 px-4 sm:px-6",
+        "relative z-30 mx-auto flex h-16 w-full max-w-[1320px] items-center gap-4 px-4 sm:px-6",
         overlay && "text-night-ink"
       )}
     >
       <Link to="/" aria-label="Niyam home" className="rounded-md">
         <Wordmark tone={overlay ? "night" : "ink"} />
       </Link>
-      <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-        {NAV.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              cn(
-                "rounded-md px-3 py-1.5 text-[0.92rem] transition-colors",
-                overlay
-                  ? "text-night-ink/70 hover:text-night-ink"
-                  : "text-muted-foreground hover:text-foreground",
-                isActive && (overlay ? "text-night-ink" : "text-foreground")
-              )
-            }
-          >
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
-      <div className="ml-auto flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
+      <div className="ml-auto flex items-center gap-2">
+        <div className="hidden sm:block">
+          <HeaderTools overlay={overlay} />
+        </div>
+        <Link
+          to="/dashboard"
           className={cn(
-            "flex h-8 items-center gap-2 rounded-lg border px-2.5 text-[0.86rem] transition-colors",
-            overlay
-              ? "border-white/12 bg-white/5 text-night-ink/70 hover:bg-white/10"
-              : "border-border bg-card text-muted-foreground hover:text-foreground"
+            "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[0.88rem] font-semibold transition-colors",
+            overlay ? "bg-thread text-night hover:bg-[#f6bb57]" : "bg-primary text-primary-foreground hover:bg-primary/90"
           )}
         >
-          <SearchIcon className="size-3.5" aria-hidden />
-          <span className="hidden sm:inline">Find a rule</span>
-          <Kbd className={cn("hidden sm:inline-flex", overlay && "bg-white/10 text-night-ink/70")}>⌘K</Kbd>
-        </button>
-        <ApiKeyButton
-          overlay={overlay}
-          protectedRoutes={health && health !== "offline" ? health.access?.write_routes_protected : undefined}
-        />
-        <HealthStatus overlay={overlay} health={health} />
-        <ThemeToggle overlay={overlay} />
+          Open the dashboard
+        </Link>
       </div>
-      <SearchDialog open={open} onOpenChange={setOpen} />
-      <nav aria-label="Main, small screens" className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-xl border border-border bg-card/95 p-1 shadow-lg backdrop-blur md:hidden">
-        {[{ to: "/", label: "Home" }, ...NAV.map((n) => ({ to: n.to, label: n.short }))].map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end
-            className={({ isActive }) =>
-              cn(
-                "flex-1 rounded-lg px-2 py-2 text-center text-[0.82rem] text-muted-foreground",
-                isActive && "bg-secondary text-foreground"
-              )
-            }
-          >
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
     </header>
   )
 }
@@ -169,20 +146,31 @@ const PARTS: { key: keyof Pick<Health, "corpus" | "graph" | "llm" | "translator"
   { key: "translator", label: "Indian languages (Sarvam)", needed: "English works without it" },
 ]
 
+// One poll of /health for the whole page, shared by every component that reads it.
+type HealthState = Health | null | "offline"
+let healthState: HealthState = null
+let healthTimer: number | undefined
+const healthListeners = new Set<(h: HealthState) => void>()
+
+function pollHealth() {
+  api
+    .health()
+    .then((h) => (healthState = h))
+    .catch(() => (healthState = "offline"))
+    .finally(() => healthListeners.forEach((l) => l(healthState)))
+}
+
 export function useHealth() {
-  const [health, setHealth] = React.useState<Health | null | "offline">(null)
+  const [health, setHealth] = React.useState<HealthState>(healthState)
   React.useEffect(() => {
-    let live = true
-    const load = () =>
-      api
-        .health()
-        .then((h) => live && setHealth(h))
-        .catch(() => live && setHealth("offline"))
-    load()
-    const id = window.setInterval(load, 30000)
+    healthListeners.add(setHealth)
+    if (healthListeners.size === 1) {
+      pollHealth()
+      healthTimer = window.setInterval(pollHealth, 30000)
+    }
     return () => {
-      live = false
-      window.clearInterval(id)
+      healthListeners.delete(setHealth)
+      if (healthListeners.size === 0) window.clearInterval(healthTimer)
     }
   }, [])
   return health
@@ -364,7 +352,7 @@ function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto mt-24 w-full max-w-[1320px] px-4 pb-28 sm:px-6 md:pb-12">
+    <footer className="mx-auto mt-24 w-full max-w-[1320px] px-4 pb-12 sm:px-6">
       <div className="flex flex-col gap-8 border-t border-border pt-8 md:flex-row md:items-start md:justify-between">
         <div className="flex max-w-md flex-col gap-3">
           <Wordmark />
@@ -373,12 +361,8 @@ export function SiteFooter() {
             the rules that rule cites.
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-x-12 gap-y-2 text-[0.9rem] sm:grid-cols-3">
-          <Link className="text-muted-foreground hover:text-foreground" to="/q">Ask</Link>
-          <Link className="text-muted-foreground hover:text-foreground" to="/benchmark">Benchmark</Link>
-          <Link className="text-muted-foreground hover:text-foreground" to="/review">Review</Link>
-          <Link className="text-muted-foreground hover:text-foreground" to="/insight">Insight</Link>
-          <Link className="text-muted-foreground hover:text-foreground" to="/history">Rule changes</Link>
+        <div className="grid grid-cols-2 gap-x-12 gap-y-2 text-[0.9rem]">
+          <Link className="text-muted-foreground hover:text-foreground" to="/dashboard">Dashboard</Link>
           <a className="text-muted-foreground hover:text-foreground" href="/api/docs">API reference</a>
           <a className="text-muted-foreground hover:text-foreground" href="https://github.com/hydra-db/hydradb">HydraDB</a>
           <a className="text-muted-foreground hover:text-foreground" href="https://huggingface.co/datasets/RegNLP/ObliQA-XRef">ObliQA-XRef</a>
