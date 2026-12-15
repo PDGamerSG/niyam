@@ -16,7 +16,7 @@ from niyam.api.deps import Services, get_services
 from niyam.config import Settings
 from niyam.graph.backend import DEFAULT_RELATIONS, active_read
 from niyam.graph.citations import Edge
-from niyam.graph.qualifiers import apply_check
+from niyam.graph.qualifiers import _sibling, apply_check
 from niyam.types import Answer, Passage, PathStep, Retrieval, RetrievedPassage, Usage
 
 COBS = 3
@@ -48,6 +48,12 @@ TEXTS = {
         "19.19.1.(5)",
         "Where an unauthorised Payment Transaction was initiated through a Payment Initiation "
         "Service Provider, the account servicing Payment Service Provider must comply with (1).",
+    ),
+    # Names (2), but its "except where" limits this clause, not (2).
+    "c6": (
+        "19.19.1.(6)",
+        "Subject to (2), except where the Payer has acted fraudulently, the Payer is not "
+        "liable for any losses incurred in respect of an unauthorised Payment Transaction.",
     ),
     # Same parent, another rule: names "(1)" in limiting words, but not 19.19.1's clause.
     "d1": (
@@ -93,7 +99,10 @@ CORPUS = [
 BY_PID = {p.pid: p for p in CORPUS}
 
 EDGES = [
-    *[(f"passage:{c}", "PART_OF", "passage:p-1919", {}) for c in ("c1", "c2", "c3", "c4", "c5")],
+    *[
+        (f"passage:{c}", "PART_OF", "passage:p-1919", {})
+        for c in ("c1", "c2", "c3", "c4", "c5", "c6")
+    ],
     ("passage:d1", "PART_OF", "passage:p-1919", {}),
     *[(f"passage:{t}", "PART_OF", "document:3", {}) for t in ("t1", "t2", "t3", "s1", "s2")],
     *[(f"passage:{f}", "PART_OF", "document:7", {}) for f in FILLER],
@@ -352,3 +361,9 @@ def test_short_retrieval_appends_without_displacing():
     assert result.status == "added" and result.displaced_pid is None
     assert out.pids == ["c2", "f0", "c3"] and [p.rank for p in out.passages] == [1, 2, 3]
     assert out.meta["exception_check"]["baseline_pids"] == ["c2", "f0"]
+
+
+def test_a_sibling_must_limit_the_anchor_clause_itself():
+    assert _sibling(BY_PID["c3"], BY_PID["c2"], 1).cue == "does not apply"
+    assert _sibling(BY_PID["c6"], BY_PID["c2"], 1) is None
+    assert _sibling(BY_PID["d1"], BY_PID["c1"], 1) is None

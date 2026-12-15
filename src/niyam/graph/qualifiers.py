@@ -14,7 +14,8 @@ A candidate must be one of these, in this order of priority:
    example "the timeframe in Rule 20.12.2 does not apply where ...".
 3. "sibling clause": a clause of the same numbered rule, under the same parent, whose
    text names the anchor's clause in limiting words, for example "The requirement in
-   (2) does not apply where ...". A shared parent alone is never enough.
+   (2) does not apply where ...". A shared parent alone is never enough, and neither
+   is "Subject to (2), except where ...", which limits the sibling, not the anchor.
 
 Ties go to the better-ranked anchor, then to the smaller passage id. Only explicit
 graph edges are read. No REFERS_TO edge is invented: a candidate reached by an
@@ -64,12 +65,6 @@ _LIMIT_BEFORE = re.compile(
 # Words after a citation, in the same sentence, that switch the cited rule off.
 _LIMIT_AFTER = re.compile(
     r"^[^.;]{0,80}?\b((?:does|do|shall|will) not apply|(?:is|are) not required|need not)\b",
-    re.I,
-)
-# Limiting words anywhere in the sentence that names a sibling's clause.
-_LIMIT_SENTENCE = re.compile(
-    r"\b((?:does|do|shall|will) not apply|(?:is|are) not required|need not|"
-    r"notwithstanding|except where|except that|unless|provided that)\b",
     re.I,
 )
 _CLAUSE = re.compile(r"^(?P<stem>.+?)\.?(?P<clause>\([0-9a-z]+\))$", re.I)
@@ -188,15 +183,19 @@ def _sibling(sibling: Passage, anchor: Passage, rank: int) -> Candidate | None:
     clause = re.escape(mine["clause"])
     named = re.compile(rf"(?:(?<![\w.)])|{re.escape(mine['stem'])}\.?){clause}", re.I)
     for match in named.finditer(sibling.text):
-        sentence = _sentence(sibling.text, match.start(), match.end())
-        if cue := _LIMIT_SENTENCE.search(sentence):
+        # The limiting words must be about the anchor's clause, for example
+        # "(2) does not apply". "Subject to (2), except where ..." limits the sibling.
+        start, end = match.start(), match.end()
+        cue = _LIMIT_BEFORE.search(sibling.text[max(0, start - 80) : start])
+        cue = cue or _LIMIT_AFTER.search(sibling.text[end:])
+        if cue:
             return Candidate(
                 pid=sibling.pid,
                 anchor_pid=anchor.pid,
                 anchor_rank=rank,
                 link=LINK_SIBLING,
                 cue=cue[1],
-                quote=sentence,
+                quote=_sentence(sibling.text, start, end),
             )
     return None
 
