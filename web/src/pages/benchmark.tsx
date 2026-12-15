@@ -1,4 +1,5 @@
 import bench from "@/data/benchmark.json"
+import { CostCard } from "@/components/cost-card"
 import { ResultsSummary } from "@/components/results-summary"
 import { formatMs, pct } from "@/lib/rules"
 import { cn } from "@/lib/utils"
@@ -52,6 +53,8 @@ export function BenchmarkPage() {
         <div className="mt-14">
           <ResultsSummary />
         </div>
+
+        <CostCard />
 
         <section aria-labelledby="both" className="mt-16">
           <h2 id="both" className="text-[1.25rem] font-semibold tracking-[-0.015em]">
