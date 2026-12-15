@@ -26,8 +26,14 @@ export const LANGUAGES = [
   { id: "ml", label: "Malayalam" },
 ]
 
-export type AskSettings = { retriever: string; language: string; k: number; showPaths: boolean }
-export const DEFAULT_SETTINGS: AskSettings = { retriever: "graph_adaptive", language: "auto", k: 10, showPaths: true }
+export type AskSettings = { retriever: string; language: string; k: number; showPaths: boolean; checkExceptions: boolean }
+export const DEFAULT_SETTINGS: AskSettings = {
+  retriever: "graph_adaptive",
+  language: "auto",
+  k: 10,
+  showPaths: true,
+  checkExceptions: false,
+}
 
 /** Settings from the address, so a shared link asks the same way. */
 export function settingsFromParams(params: URLSearchParams): AskSettings {
@@ -37,6 +43,7 @@ export function settingsFromParams(params: URLSearchParams): AskSettings {
     language: params.get("language") ?? DEFAULT_SETTINGS.language,
     k: Number.isInteger(k) && k >= 1 && k <= 50 ? k : DEFAULT_SETTINGS.k,
     showPaths: params.get("paths") !== "off",
+    checkExceptions: params.get("exceptions") === "on",
   }
 }
 
@@ -46,6 +53,7 @@ export function settingsToParams(question: string, s: AskSettings) {
   if (s.language !== DEFAULT_SETTINGS.language) next.set("language", s.language)
   if (s.k !== DEFAULT_SETTINGS.k) next.set("k", String(s.k))
   if (!s.showPaths) next.set("paths", "off")
+  if (s.checkExceptions) next.set("exceptions", "on")
   return next
 }
 
@@ -53,7 +61,11 @@ export function settingsToParams(question: string, s: AskSettings) {
 const VECTOR_SEEDED = new Set(["vector", "hybrid", "graph_hybrid", "graph_hybrid_adaptive", "graph_hybrid_adaptive_vec"])
 
 const sameSettings = (a: AskSettings, b: AskSettings) =>
-  a.retriever === b.retriever && a.language === b.language && a.k === b.k && a.showPaths === b.showPaths
+  a.retriever === b.retriever &&
+  a.language === b.language &&
+  a.k === b.k &&
+  a.showPaths === b.showPaths &&
+  a.checkExceptions === b.checkExceptions
 
 // Share of test questions with both rules in the top 10, where the benchmark measured it.
 const BOTH = Object.fromEntries(
@@ -220,6 +232,21 @@ export function AskOptions({
           <span className="text-[0.74rem] text-muted-foreground">Each rule it reads is labelled with how the walk reached it.</span>
         </span>
         <Switch checked={settings.showPaths} onCheckedChange={(v) => set({ showPaths: v })} className="mt-0.5" />
+      </label>
+
+      <label className="flex cursor-pointer items-start justify-between gap-3">
+        <span className="flex flex-col gap-0.5">
+          <span className="text-[0.84rem] font-semibold">Check for a missing exception</span>
+          <span className="text-[0.74rem] text-muted-foreground">
+            Before answering, look for one rule that limits a top result. It can replace the last rule
+            read. Runs with the adaptive walk and 10 rules.
+          </span>
+        </span>
+        <Switch
+          checked={settings.checkExceptions}
+          onCheckedChange={(v) => set({ checkExceptions: v })}
+          className="mt-0.5"
+        />
       </label>
 
       {changed && onApply && (
