@@ -34,6 +34,7 @@ from niyam.api.schemas import (
     CheckResult,
     CitedPassage,
     Coverage,
+    ExceptionCheck,
     GraphRead,
     HealthResponse,
     HistoryResponse,
@@ -222,6 +223,44 @@ def _check_answer(text: str, retrieval: Retrieval, notes: list[str]) -> dict | N
         return None
 
 
+# The one setup `check_exceptions` supports for now.
+EXCEPTION_CHECK_RETRIEVER = "graph_adaptive"
+EXCEPTION_CHECK_K = 10
+
+
+def _check_exceptions(
+    services: Services,
+    retrieval: Retrieval,
+    asked: str,
+    used: str,
+    k: int,
+    notes: list[str],
+) -> tuple[Retrieval, ExceptionCheck]:
+    """Give one limiting rule the search missed a place in the evidence, if one is found.
+
+    Runs only for the graph_adaptive retriever with ten passages. On a failed graph
+    read the original evidence is kept and the reason is shown.
+    """
+    from niyam.graph.qualifiers import apply_check, not_run
+
+    if asked != EXCEPTION_CHECK_RETRIEVER or used != EXCEPTION_CHECK_RETRIEVER:
+        result = not_run(
+            f"runs only with the {EXCEPTION_CHECK_RETRIEVER} retriever; "
+            f"asked for {asked}, used {used}"
+        )
+    elif k != EXCEPTION_CHECK_K:
+        result = not_run(f"runs only with k={EXCEPTION_CHECK_K}; asked for k={k}")
+    else:
+        try:
+            retrieval, result = apply_check(retrieval, services.backend(), services.passages(), k)
+        except Exception as error:  # noqa: BLE001 - never lose an answer over the check
+            text = str(error).strip() or type(error).__name__
+            warning = f"exception check unavailable ({text})"
+            notes.append(warning)
+            result = not_run("the graph read for the check failed", warning)
+    return retrieval, ExceptionCheck(**asdict(result))
+
+
 @app.post("/ask", response_model=AskResponse)
 def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
     from niyam.i18n.sarvam import TranslatorError, UnsupportedLanguage
@@ -256,6 +295,11 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
     request_id = new_correlation_id()
     with capture_reads(request_id) as stamp, label_reads(subject="the search results"):
         retrieval, used, notes = _retrieve(services, name, question, request.k)
+        exception_check = None
+        if request.check_exceptions:
+            retrieval, exception_check = _check_exceptions(
+                services, retrieval, request.retriever, used, request.k, notes
+            )
     reads = list(stamp.reads)
     notes[:0] = notes_before
     graph_failed = used == FALLBACK_RETRIEVER and request.retriever in ("graph", "graph_hybrid")
@@ -276,6 +320,8 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
             notes.append(f"answer not translated to {lang} ({error}); returned in English")
 
     cited = _cited(services, retrieval, answer.cited_pids)
+    if exception_check is not None and exception_check.status in ("added", "already_supplied"):
+        exception_check.cited = exception_check.candidate_pid in answer.cited_pids
     pids = [c.pid for c in cited]
     links, connections = [], []
     if not graph_failed and len(pids) > 1:
@@ -311,6 +357,7 @@ def ask(request: AskRequest, services: ServicesDep) -> AskResponse:
         request_id=request_id,
         graph_reads=[GraphRead(**asdict(read)) for read in reads],
         coverage=coverage,
+        exception_check=exception_check,
     )
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -21,6 +22,9 @@ class AskRequest(BaseModel):
     k: int = Field(default=10, ge=1, le=50)
     # Passed to the answer model: show graph paths as labels on the passages it receives.
     show_paths: bool = True
+    # Look for one limiting rule the search missed and give it a place before the
+    # answer is written. Off by default, so the default answer flow is unchanged.
+    check_exceptions: bool = False
 
 
 class CitedPassage(BaseModel):
@@ -67,6 +71,38 @@ class Coverage(BaseModel):
     note: str = ""
 
 
+class ExceptionCheck(BaseModel):
+    """The result of `check_exceptions` on POST /ask.
+
+    `status` is "added" (the candidate took the last place in the evidence),
+    "already_supplied" (the candidate was already in the evidence), "none_found"
+    (no limiting rule was found next to the top results) or "not_run" (the check
+    did not run, `reason` says why).
+    """
+
+    status: Literal["added", "already_supplied", "not_run", "none_found"]
+    anchor_pid: str | None = None
+    candidate_pid: str | None = None
+    reason: str = ""
+    # The candidate's [P<n>] number in the evidence the answer model received.
+    supplied_tag: int | None = None
+    # The passage that gave up its place to the candidate.
+    displaced_pid: str | None = None
+    # How the candidate is linked to the anchor: "cites the anchor" (an incoming
+    # REFERS_TO edge), "cited by the anchor" (outgoing REFERS_TO) or "sibling clause"
+    # (same parent by PART_OF, and its text names the anchor's clause).
+    link: str = ""
+    # The limiting words found in the candidate or the anchor, as quoted from the text.
+    cue: str = ""
+    quote: str = ""
+    # Whether the answer cites the candidate. None when nothing was added or found.
+    cited: bool | None = None
+    candidates_checked: int = 0
+    # True when the scan stopped at its cap before every neighbour was checked.
+    clipped: bool = False
+    warnings: list[str] = Field(default_factory=list)
+
+
 class AskResponse(BaseModel):
     answer: str
     language: str
@@ -92,6 +128,8 @@ class AskResponse(BaseModel):
     # Every HydraDB read made for this answer. Empty when no graph read ran.
     graph_reads: list[GraphRead] = Field(default_factory=list)
     coverage: Coverage = Field(default_factory=Coverage)
+    # Set only when the request asked for `check_exceptions`.
+    exception_check: ExceptionCheck | None = None
 
 
 class PassageOut(BaseModel):
