@@ -1,4 +1,4 @@
-.PHONY: setup data data-general hydradb graph index eval eval-general eval-smoke api mcp mcp-http trust-demo web web-dev web-data test lint clean
+.PHONY: setup data data-general hydradb graph index eval eval-answers eval-general eval-general-run eval-compare eval-smoke api mcp mcp-http trust-demo web web-dev web-data test lint clean
 
 PY := uv run
 
@@ -25,21 +25,44 @@ graph: data hydradb ## turn the corpus into the regulation graph in HydraDB
 index: data       ## build the vector index used by the vector RAG baseline
 	$(PY) niyam index build
 
-eval: graph index ## rerun every number in results/ on the official test split
-	$(PY) niyam eval run --split test
-	$(PY) niyam eval report
-	$(MAKE) eval-general
-
+# `make eval` calls the answer model and the judge again for every question. It writes into
+# EVAL_DIR, not results/, so the committed numbers stay as they are and the two can be compared.
+# The runner resumes a tag from EVAL_DIR/runs/<tag>/, so an interrupted run picks up where it stopped.
+# `make eval EVAL_DIR=results` would instead resume from the committed run files and call nothing.
+EVAL_DIR ?= results/rerun
+EVAL := NIYAM_RESULTS_DIR=$(EVAL_DIR) $(PY) niyam eval
+# LIMIT=25 runs the first 25 questions of each split through the same path, as a sample.
+LIMIT ?=
+LIMIT_FLAG := $(if $(LIMIT),--limit $(LIMIT))
+ANSWER_RETRIEVERS := vector,bm25,hybrid,graph,graph_hybrid
 GENERAL_RETRIEVERS := bm25,vector,hybrid,graph,graph_hybrid,graph_adaptive,graph_hybrid_adaptive
 
-eval-general: data-general graph index ## retrieval on the ObliQA-XRef, ObliQA and ObliQA-MP test splits
-	$(PY) niyam eval general --dataset obliqa-xref --split test --retrievers $(GENERAL_RETRIEVERS)
-	$(PY) niyam eval general --dataset obliqa --split test --retrievers $(GENERAL_RETRIEVERS)
-	$(PY) niyam eval general --dataset obliqa-mp --split test --retrievers $(GENERAL_RETRIEVERS)
-	$(PY) niyam eval general-report
+eval: data-general graph index ## rerun every number in results/ from scratch into $(EVAL_DIR), then compare
+	$(MAKE) eval-answers eval-general-run EVAL_DIR=$(EVAL_DIR) LIMIT=$(LIMIT)
+	$(PY) python scripts/compare_eval.py results $(EVAL_DIR)
 
-eval-smoke: graph index ## 25-question run to check the pipeline end to end
-	$(PY) niyam eval run --split test --limit 25 --tag smoke
+eval-answers:     ## answer runs on the 502 test questions (needs HydraDB, the graph and the index)
+	$(EVAL) run --split dev --tag dev-retrieval --retrievers vector,bm25,hybrid --no-answers $(LIMIT_FLAG)
+	$(EVAL) run --split test --tag test-retrieval --retrievers $(ANSWER_RETRIEVERS) --no-answers $(LIMIT_FLAG)
+	$(EVAL) run --split test --tag test-answers --retrievers $(ANSWER_RETRIEVERS) $(LIMIT_FLAG)
+	$(EVAL) run --split test --tag test-answers-adaptive --retrievers graph_adaptive,graph_hybrid_adaptive $(LIMIT_FLAG)
+	$(EVAL) run --split test --tag test-answers-adaptive-vec --retrievers graph_hybrid_adaptive_vec $(LIMIT_FLAG)
+	$(EVAL) report --tag test-answers --output $(EVAL_DIR)/BENCHMARK.md
+
+eval-general-run: ## retrieval-only runs on three test sets (needs HydraDB, the graph and the index)
+	$(EVAL) general --dataset obliqa-xref --split test --retrievers $(GENERAL_RETRIEVERS) $(LIMIT_FLAG)
+	$(EVAL) general --dataset obliqa --split test --retrievers $(GENERAL_RETRIEVERS) $(LIMIT_FLAG)
+	$(EVAL) general --dataset obliqa-mp --split test --retrievers $(GENERAL_RETRIEVERS) $(LIMIT_FLAG)
+	$(EVAL) general-report --output $(EVAL_DIR)/BENCHMARK-GENERAL.md
+
+eval-general: data-general graph index ## retrieval on the ObliQA-XRef, ObliQA and ObliQA-MP test splits
+	$(MAKE) eval-general-run EVAL_DIR=$(EVAL_DIR)
+
+eval-compare:     ## compare a finished or partial rerun in EVAL_DIR with the committed numbers
+	$(PY) python scripts/compare_eval.py results $(EVAL_DIR)
+
+eval-smoke: graph index ## 25-question run to check the pipeline end to end, into EVAL_DIR
+	$(EVAL) run --split test --limit 25 --tag smoke --retrievers $(ANSWER_RETRIEVERS)
 
 api:              ## serve the HTTP API
 	$(PY) uvicorn niyam.api.app:app --reload --port 8080

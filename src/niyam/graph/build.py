@@ -7,6 +7,7 @@ from contextlib import closing
 from typing import Any
 
 from selfgraph import HydraDBStore, SelfGraph
+from selfgraph.errors import StoreError
 from selfgraph.ids import evidence_id, relation_id
 
 from niyam.config import Settings
@@ -26,13 +27,32 @@ EVIDENCE_LABEL = "Evidence"
 EVIDENCE_BATCH = 256
 
 
+# A loaded node shortens its query deadline, and a large batch can then run out of
+# time. Such a batch is split in half and sent again, down to this size. Writing a
+# fact again with the same properties changes nothing, so a retry is safe.
+SMALLEST_BATCH = 50
+
+
+async def insert(graph: SelfGraph, kind: str, batch: list[dict]) -> list[str]:
+    """Insert one batch, splitting it on a query timeout. Returns the warnings."""
+    try:
+        result = await graph.insert.facts({kind: batch})
+    except StoreError as exc:
+        if "timeout" not in str(exc).lower() or len(batch) <= SMALLEST_BATCH:
+            raise
+        half = len(batch) // 2
+        print(f"{kind}: query timeout on {len(batch)} rows, retrying in two halves", flush=True)
+        return await insert(graph, kind, batch[:half]) + await insert(graph, kind, batch[half:])
+    return list(result.warnings or [])
+
+
 async def write(graph: SelfGraph, facts: Facts, batch_size: int = 1500):
     for kind, rows in (("entities", facts.entities), ("relations", facts.relations)):
         for start in range(0, len(rows), batch_size):
             batch = rows[start : start + batch_size]
-            result = await graph.insert.facts({kind: batch})
-            if result.warnings:
-                print(result.warnings[0], flush=True)
+            warnings = await insert(graph, kind, batch)
+            if warnings:
+                print(warnings[0], flush=True)
             print(f"{kind} {start + len(batch)}/{len(rows)}", flush=True)
 
 

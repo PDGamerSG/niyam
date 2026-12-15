@@ -113,6 +113,8 @@ uv run niyam eval report --tag test-answers
 
 Completed questions resume from `results/runs/test-answers/`. Use a fresh tag to remeasure latency or after changing retrieval code or prompts. Timing varies by host.
 
+`make eval` runs every published run from scratch into `results/rerun/` (set `EVAL_DIR` to change it), leaves the committed files in `results/` as they are, and prints each committed number next to the rerun number. `make eval LIMIT=25` sends the first 25 questions of each split through the same path.
+
 ## Notes on this run
 
 **Model backend.** The answers and the judgements in this run were made through the Claude Code command-line backend (`NIYAM_LLM_BACKEND=claude-cli`), with the same answer model (`claude-haiku-5-5`), prompt and passage budget for every pipeline. So the accuracy comparison is like for like.

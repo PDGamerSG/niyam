@@ -234,6 +234,11 @@ def render(summary: dict) -> str:
         f"Completed questions resume from `results/runs/{tag}/`. Use a fresh tag to "
         "remeasure latency or after changing retrieval code or prompts. Timing varies by host.",
         "",
+        "`make eval` runs every published run from scratch into `results/rerun/` (set "
+        "`EVAL_DIR` to change it), leaves the committed files in `results/` as they are, and "
+        "prints each committed number next to the rerun number. `make eval LIMIT=25` sends "
+        "the first 25 questions of each split through the same path.",
+        "",
     ]
     return "\n".join(lines)
 

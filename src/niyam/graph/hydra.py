@@ -31,6 +31,8 @@ from niyam.graph.schema import NAMESPACE
 from niyam.types import PathStep
 
 BATCH_TIMEOUT = 30.0
+# The smallest batch `scan` splits a timed-out read down to.
+SMALLEST_SCAN = 16
 
 
 def database_name() -> str | None:
@@ -229,7 +231,17 @@ class HydraBackend:
         """Bound server memory while reading properties or counting outgoing edges."""
         for start in range(0, len(entities), 256):
             ids = [row["iid"] for row in entities[start : start + 256]]
-            yield from self.query(query, ids=ids, timeout=BATCH_TIMEOUT, label="batch scan")
+            yield from self._scan_batch(query, ids)
+
+    def _scan_batch(self, query, ids):
+        """Read one batch. On a timeout from a loaded node, read it again in two halves."""
+        try:
+            return self.query(query, ids=ids, timeout=BATCH_TIMEOUT, label="batch scan")
+        except RuntimeError as exc:
+            if "timeout" not in str(exc).lower() or len(ids) <= SMALLEST_SCAN:
+                raise
+            half = len(ids) // 2
+            return self._scan_batch(query, ids[:half]) + self._scan_batch(query, ids[half:])
 
     def counts(self):
         nodes = self.entity_index()
