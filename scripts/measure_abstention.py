@@ -133,48 +133,55 @@ def cmd_run(args) -> None:
     RAW.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()
 
+    streams = {}
+    retrievers = {}
+    pending = {}
     for name in args.retrievers:
         path = RAW / f"{name}.jsonl"
         done = {r["id"] for r in _read(path)} if path.exists() else set()
-        pending = [r for r in rows if r["id"] not in done]
-        if not pending:
-            continue
-        retriever = build_retriever(name, passages)
-        with path.open("a", encoding="utf-8") as stream, ThreadPoolExecutor(
-            settings.llm_concurrency
-        ) as pool:
+        pending[name] = [r for r in rows if r["id"] not in done]
+        if pending[name]:
+            retrievers[name] = build_retriever(name, passages)
+            streams[name] = path.open("a", encoding="utf-8")
 
-            def work(row, retrieval, name=name, stream=stream):
-                answer = answerer.answer(row["question"], retrieval)
-                label = classify_text(answer.text, answer.abstained)
-                judged = label == "ambiguous"
-                if judged:
-                    label = _judge(client, settings, row["question"], answer.text)
-                missing = missing_terms(row["question"], words)
-                record = {
-                    "retriever": name,
-                    "id": row["id"],
-                    "kind": row["kind"],
-                    "pids": retrieval.pids,
-                    "answer": answer.text[:1500],
-                    "parsed_abstained": answer.abstained,
-                    "label": label,
-                    "judged": judged,
-                    "missing_terms": missing,
-                    "coverage_note": note(missing),
-                }
-                with lock:
-                    stream.write(json.dumps(record, ensure_ascii=False) + "\n")
-                    stream.flush()
+    def work(name, row, retrieval):
+        answer = answerer.answer(row["question"], retrieval)
+        label = classify_text(answer.text, answer.abstained)
+        judged = label == "ambiguous"
+        if judged:
+            label = _judge(client, settings, row["question"], answer.text)
+        missing = missing_terms(row["question"], words)
+        record = {
+            "retriever": name,
+            "id": row["id"],
+            "kind": row["kind"],
+            "pids": retrieval.pids,
+            "answer": answer.text[:1500],
+            "parsed_abstained": answer.abstained,
+            "label": label,
+            "judged": judged,
+            "missing_terms": missing,
+            "coverage_note": note(missing),
+        }
+        with lock:
+            streams[name].write(json.dumps(record, ensure_ascii=False) + "\n")
+            streams[name].flush()
 
-            futures = []
-            for row in pending:
-                retrieval = retriever.retrieve(row["question"], k=K)
-                futures.append(pool.submit(work, row, retrieval))
-            for future in as_completed(futures):
-                if error := future.exception():
-                    print(f"{name}: {error}", file=sys.stderr)
-        print(f"{name}: done", file=sys.stderr)
+    # Questions go round the retrievers in turn, so a stopped run leaves every
+    # retriever with about the same number of answers. One shared pool of workers.
+    with ThreadPoolExecutor(settings.llm_concurrency) as pool:
+        futures = []
+        for index in range(len(rows)):
+            for name in retrievers:
+                if index < len(pending[name]):
+                    row = pending[name][index]
+                    retrieval = retrievers[name].retrieve(row["question"], k=K)
+                    futures.append(pool.submit(work, name, row, retrieval))
+        for future in as_completed(futures):
+            if error := future.exception():
+                print(f"error: {error}", file=sys.stderr)
+    for stream in streams.values():
+        stream.close()
 
 
 def _rate(n: int, d: int) -> float | None:
@@ -228,8 +235,9 @@ def main() -> None:
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check").set_defaults(func=cmd_check)
     run = sub.add_parser("run")
-    run.add_argument("--retrievers", nargs="+", default=["vector", "hybrid", "graph",
-                                                          "graph_adaptive"])
+    run.add_argument(
+        "--retrievers", nargs="+", default=["vector", "hybrid", "graph", "graph_adaptive"]
+    )
     run.set_defaults(func=cmd_run)
     sub.add_parser("summary").set_defaults(func=cmd_summary)
     args = parser.parse_args()
