@@ -21,7 +21,7 @@ import {
 import { AnswerText, buildEvidence, EvidenceMap, EvidenceTrail, type Evidence } from "@/components/evidence"
 import { RunSteps, WalkDecisions, type Run } from "@/components/hydra-run"
 import { MemoExport } from "@/components/memo-export"
-import { SiteFooter, SiteHeader } from "@/components/site-chrome"
+import { SiteFooter, SiteHeader, useHealth } from "@/components/site-chrome"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -164,6 +164,8 @@ export function WorkspacePage() {
     window.setTimeout(() => setFocused((f) => (f === pid ? null : f)), 1800)
   }
 
+  const health = useHealth()
+  const vectorReady = health && health !== "offline" && health.vector_index ? health.vector_index.ok : undefined
   const applied = result?.kind === "live" ? result.settings : null
   const options = (
     <AskOptions
@@ -171,6 +173,7 @@ export function WorkspacePage() {
       onChange={setSettings}
       applied={applied}
       onApply={result ? () => submit(result.question) : undefined}
+      vectorReady={vectorReady}
     />
   )
 
