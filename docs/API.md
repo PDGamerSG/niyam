@@ -652,3 +652,44 @@ rule and to the rules that cite it within `hops` (1 or 2). Changes are listed fr
   ]
 }
 ```
+
+## Citation extraction playground
+
+`POST /extract` previews the links a pasted rule would create. It uses the graph
+builder's citation resolver and definition pattern against the passage corpus.
+It makes no model call, opens no database and saves nothing. It works without a
+write key, including when `NIYAM_API_KEY` is set.
+
+Send `text` (1 to 6,000 characters). For local references, give the source
+rulebook as `document` (for example `"COBS"`, any case) or `document_id` (for
+example `3`). Without either, named references such as `section 58 of FSMR`
+and the resolver's usual FSMR fallback still work. A relative clause such as
+`paragraph (2)` lacks an enclosing rule number in the playground.
+
+```bash
+curl -s localhost:8080/extract -H 'content-type: application/json' \
+  -d '{"document":"COBS","text":"Subject to Rule 19.17.1 and section 58 of FSMR."}'
+```
+
+In the ADGM corpus this gives two resolved mentions. The first points to COBS
+19.17.1. The second points to the heading and both clauses of FSMR section 58.
+
+- `mentions` gives each `citation` with `start`, `end`, `resolved` and `targets`.
+  An unresolved mention has an empty target list and a `reason`.
+- Each target gives the passage's `pid`, `label` (book and passage number),
+  `quote` (first 300 characters), `confidence` and `resolver`.
+- `defined_terms` gives each exact `term` with `start` and `end`. `defined_here`
+  marks the occurrence that defines the term. `defining_pids` lists the corpus
+  passages that define it. A term defined only in the pasted text has an empty list.
+- `counts` gives totals for `mentions`, `resolved` and `unresolved`. Each number
+  in a list or range counts separately. They share the original phrase and offsets.
+- `note` says this is a dry run.
+
+Offsets count Unicode characters from zero. The end is exclusive, so Python's
+`text[start:end]` gives the exact citation or term, including any internal spaces.
+
+Invalid text length, unknown books, conflicting document fields and range numbers
+too large for the resolver return `422`.
+The per-client limit uses `NIYAM_ASK_PER_MINUTE` (default 20, zero disables it).
+Exceeding it returns `429`. Extractions have their own counter and use none of
+the daily question allowance.
