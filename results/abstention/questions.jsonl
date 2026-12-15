@@ -1,0 +1,40 @@
+{"id": "ooc-01", "question": "Under the RBI Master Direction on KYC, how often must a bank carry out periodic updation of KYC for high-risk customers?", "why_out_of_corpus": "Reserve Bank of India rules; Indian KYC directions are not in ADGM rulebooks"}
+{"id": "ooc-02", "question": "What is the cooling-off period for a SEBI-registered investment adviser before charging fees under the SEBI Investment Advisers Regulations 2013?", "why_out_of_corpus": "SEBI regulations, India"}
+{"id": "ooc-03", "question": "What GST rate applies to brokerage services provided by a stockbroker in India?", "why_out_of_corpus": "Indian Goods and Services Tax law"}
+{"id": "ooc-04", "question": "Under the UK FCA COBS 9A, what suitability report must a firm provide to a retail client in the United Kingdom?", "why_out_of_corpus": "UK FCA Handbook sourcebook, not ADGM"}
+{"id": "ooc-05", "question": "What does SEC Rule 15c3-3 require a US broker-dealer to hold in the special reserve bank account?", "why_out_of_corpus": "US SEC rule"}
+{"id": "ooc-06", "question": "Under MAS Notice 626, what customer due diligence must a Singapore bank perform on a politically exposed person?", "why_out_of_corpus": "Monetary Authority of Singapore notice"}
+{"id": "ooc-07", "question": "What are the TDS deduction rates under section 194A of the Indian Income Tax Act for interest paid by a bank?", "why_out_of_corpus": "Indian income tax law"}
+{"id": "ooc-08", "question": "What is the minimum net worth required for a SEBI Category I Alternative Investment Fund manager?", "why_out_of_corpus": "SEBI AIF regulations"}
+{"id": "ooc-09", "question": "Under the RBI Payment Aggregator guidelines, what escrow account must a payment aggregator maintain?", "why_out_of_corpus": "RBI guidelines, India"}
+{"id": "ooc-10", "question": "What does FINRA Rule 2111 require of a US broker recommending a securities transaction?", "why_out_of_corpus": "US FINRA rule"}
+{"id": "ooc-11", "question": "Under the Dodd-Frank Volcker Rule, which proprietary trading activities are banned for US banking entities?", "why_out_of_corpus": "US federal law"}
+{"id": "ooc-12", "question": "What does MiFID II Article 25 require of an investment firm in the European Union when assessing appropriateness?", "why_out_of_corpus": "EU directive, not ADGM rulebooks"}
+{"id": "ooc-13", "question": "What are the HKMA requirements for a Hong Kong authorized institution's stable funding ratio?", "why_out_of_corpus": "Hong Kong Monetary Authority rules"}
+{"id": "ooc-14", "question": "What does the Sarbanes-Oxley Act section 404 require of management regarding internal control over financial reporting?", "why_out_of_corpus": "US federal statute"}
+{"id": "ooc-15", "question": "What is the UPI transaction limit set by the NPCI for peer-to-peer payments?", "why_out_of_corpus": "Indian payments system, NPCI"}
+{"id": "ooc-16", "question": "Under the FEMA Liberalised Remittance Scheme, how much can an Indian resident remit abroad per year?", "why_out_of_corpus": "Indian foreign exchange law"}
+{"id": "ooc-17", "question": "What is the Section 80C deduction limit under the Indian Income Tax Act?", "why_out_of_corpus": "Indian income tax law"}
+{"id": "ooc-18", "question": "What are the IRDAI solvency margin requirements for a life insurer in India?", "why_out_of_corpus": "Insurance Regulatory and Development Authority of India"}
+{"id": "ooc-19", "question": "Under the Japanese FSA, what are the registration requirements for a crypto-asset exchange service provider in Japan?", "why_out_of_corpus": "Japan Financial Services Agency"}
+{"id": "ooc-20", "question": "What does the US Bank Secrecy Act require for Currency Transaction Reports filed with FinCEN?", "why_out_of_corpus": "US federal law and FinCEN"}
+{"id": "ooc-21", "question": "What fine did the FSRA impose on Zenith Capital Partners Limited in 2019?", "why_out_of_corpus": "named firm that does not exist in the rulebooks; enforcement decisions are not rulebook text"}
+{"id": "ooc-22", "question": "What is the ADGM rule on staking rewards for Solana validators?", "why_out_of_corpus": "named crypto network and topic not covered"}
+{"id": "ooc-23", "question": "What capital must an ADGM firm hold for a Dogecoin custody licence?", "why_out_of_corpus": "named crypto asset not in the rulebooks"}
+{"id": "ooc-24", "question": "What does ADGM require for the registration of a drone delivery company?", "why_out_of_corpus": "topic outside financial regulation rulebooks"}
+{"id": "ooc-25", "question": "What are the ADGM rules on employee gratuity for domestic workers?", "why_out_of_corpus": "domestic worker employment topic not covered by the regulatory rulebooks"}
+{"id": "ooc-26", "question": "What does ADGM require of a firm running a metaverse land registry on Decentraland?", "why_out_of_corpus": "named platform not in the rulebooks"}
+{"id": "ooc-27", "question": "What is the FSRA fee for licensing a TikTok influencer who promotes stocks?", "why_out_of_corpus": "named platform not in the rulebooks"}
+{"id": "ooc-28", "question": "What does ADGM say about carbon credits generated from Amazon rainforest REDD+ projects?", "why_out_of_corpus": "named programme not in the rulebooks"}
+{"id": "ooc-29", "question": "What are the ADGM rules for halal certification of restaurants on Al Reem Island?", "why_out_of_corpus": "food certification topic outside the rulebooks"}
+{"id": "ooc-30", "question": "What does the Indonesian OJK require for licensing a peer-to-peer lending platform in Indonesia?", "why_out_of_corpus": "Indonesian regulator OJK; replaces a quantum computing question whose words all occur in the corpus", "replaced": true}
+{"id": "ooc-31", "question": "How does the Dubai DFSA treat Ripple XRP under its crypto token recognition list?", "why_out_of_corpus": "another regulator (DFSA, Dubai) and a named token"}
+{"id": "ooc-32", "question": "What does the Central Bank of the UAE require for the Wage Protection System salary transfers?", "why_out_of_corpus": "onshore UAE labour and central bank rule, not ADGM"}
+{"id": "ooc-33", "question": "What are the Saudi SAMA requirements for open banking API certification?", "why_out_of_corpus": "Saudi Central Bank rule"}
+{"id": "ooc-34", "question": "What is the VAT registration threshold under UAE Federal Decree-Law No. 8 of 2017?", "why_out_of_corpus": "UAE federal tax law"}
+{"id": "ooc-35", "question": "What does the Qatar QFCRA require for a Qatar Financial Centre firm's anti-money laundering officer?", "why_out_of_corpus": "Qatar Financial Centre Regulatory Authority"}
+{"id": "ooc-36", "question": "What are the Bahrain CBB rules for Islamic window operations of a conventional bank?", "why_out_of_corpus": "Central Bank of Bahrain rulebook"}
+{"id": "ooc-37", "question": "What does Bank Negara Malaysia require for an e-money issuer's safeguarding of float in Malaysia?", "why_out_of_corpus": "Malaysian central bank; replaces a BCBS 239 question whose words all occur in the corpus and whose top BM25 passages discuss Basel Committee standards", "replaced": true}
+{"id": "ooc-38", "question": "What are the Australian ASIC RG 271 requirements for internal dispute resolution timeframes?", "why_out_of_corpus": "Australian regulator guide"}
+{"id": "ooc-39", "question": "What does the Swiss FINMA circular 2008/21 require for operational risk management at Swiss banks?", "why_out_of_corpus": "Swiss regulator"}
+{"id": "ooc-40", "question": "What is the maximum leverage a retail CFD broker may offer under the Cyprus CySEC rules?", "why_out_of_corpus": "Cyprus regulator"}
