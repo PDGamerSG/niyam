@@ -6,7 +6,7 @@ import pytest
 from selfgraph import Schema
 
 from niyam.graph.backend import GraphBackend
-from niyam.graph.build import write
+from niyam.graph.build import SMALLEST_BATCH, write
 from niyam.graph.hydra import HydraBackend, open_backend
 from niyam.graph.schema import SCHEMA, extract
 from niyam.types import Passage
@@ -49,6 +49,36 @@ async def test_write_entities_before_relations():
     assert [list(c.args[0]) for c in calls] == [["entities"], ["entities"], ["relations"]]
 
 
+async def test_write_splits_a_batch_that_times_out():
+    from selfgraph.errors import StoreError
+
+    sizes = []
+
+    async def facts(payload):
+        (rows,) = payload.values()
+        sizes.append(len(rows))
+        if len(rows) > 2 * SMALLEST_BATCH:
+            raise StoreError("HydraDB query failed: client_query_runtime exceeded query timeout")
+        return SimpleNamespace(warnings=[])
+
+    graph = MagicMock()
+    graph.insert.facts = facts
+    rows = [{"id": str(i)} for i in range(4 * SMALLEST_BATCH)]
+    await write(graph, SimpleNamespace(entities=rows, relations=[]), batch_size=len(rows))
+    assert sizes == [4 * SMALLEST_BATCH, 2 * SMALLEST_BATCH, 2 * SMALLEST_BATCH]
+
+
+async def test_write_raises_other_store_errors():
+    from selfgraph.errors import StoreError
+
+    graph = MagicMock()
+    graph.insert.facts = AsyncMock(side_effect=StoreError("schema violation"))
+    rows = [{"id": str(i)} for i in range(4 * SMALLEST_BATCH)]
+    with pytest.raises(StoreError):
+        await write(graph, SimpleNamespace(entities=rows, relations=[]))
+    assert graph.insert.facts.call_count == 1
+
+
 def test_bolt_batch_decodes_selfgraph_properties():
     driver = MagicMock()
     run = driver.session.return_value.__enter__.return_value.run
@@ -70,6 +100,21 @@ def test_bolt_batch_decodes_selfgraph_properties():
     assert edge.from_pid == "a" and edge.to_pid == "b"
     assert backend.in_edges(["b"]) == [edge]
     assert run.call_count == 2
+
+
+def test_scan_splits_a_read_that_times_out():
+    backend = HydraBackend(MagicMock())
+    sizes = []
+
+    def query(cypher, *, ids, **_):
+        sizes.append(len(ids))
+        if len(ids) > 64:
+            raise RuntimeError("HydraDB read timeout after 30s")
+        return [{"iid": i} for i in ids]
+
+    backend.query = query
+    rows = list(backend.scan([{"iid": str(i)} for i in range(256)], "MATCH"))
+    assert len(rows) == 256 and sizes == [256, 128, 64, 64, 128, 64, 64]
 
 
 @pytest.mark.live
