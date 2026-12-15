@@ -1,0 +1,36 @@
+{
+ "questions": 40,
+ "refused": 38,
+ "rate": 0.95,
+ "note": "40 hand-written questions the ADGM corpus cannot answer and 40 answerable DEV questions as controls; same answer model (claude-haiku-5-5) and prompt for every pipeline; one run, CLI backend. Top-line figures are for graph_adaptive, the live default. See docs/ABSTENTION.md.",
+ "pipelines": [
+  {
+   "pipeline": "vector",
+   "refused_out_of_corpus": 39,
+   "out_of_corpus": 40,
+   "false_refusals": 5,
+   "controls": 40
+  },
+  {
+   "pipeline": "hybrid",
+   "refused_out_of_corpus": 37,
+   "out_of_corpus": 40,
+   "false_refusals": 4,
+   "controls": 40
+  },
+  {
+   "pipeline": "graph",
+   "refused_out_of_corpus": 38,
+   "out_of_corpus": 40,
+   "false_refusals": 0,
+   "controls": 40
+  },
+  {
+   "pipeline": "graph_adaptive",
+   "refused_out_of_corpus": 38,
+   "out_of_corpus": 40,
+   "false_refusals": 3,
+   "controls": 40
+  }
+ ]
+}
