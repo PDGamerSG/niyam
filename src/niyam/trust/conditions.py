@@ -15,11 +15,16 @@ any graph.
 from __future__ import annotations
 
 import re
-from typing import Literal
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from contextlib import nullcontext
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from niyam.graph.aliases import ALIASES
+from niyam.graph.backend import GraphBackend, capture_reads, label_reads
 from niyam.trust.models import Obligation
+from niyam.types import Passage, PathStep
 
 MAX_PIDS = 10
 # Linked rules read per input rule, in each direction.
@@ -102,3 +107,210 @@ class Conditions(BaseModel):
         "Phrases found by a text search. Each is a question for a reviewer, "
         "not a finding that a duty applies or does not apply."
     )
+
+
+def rule_label(passage: Passage | None, pid: str = "") -> str:
+    """A short name such as "COBS 19.19.1(2)", or the pid when the rule is unknown."""
+    if passage is None:
+        return pid
+    number = re.sub(r"\.(?=\()", "", passage.passage_id)
+    names = ALIASES.get(passage.document_id)
+    if names:
+        return f"{names[0]} {number}"
+    return f"Document {passage.document_id}, {number}"
+
+
+def _clause(text: str, start: int, end: int) -> tuple[int, int]:
+    """The clause around `text[start:end]`.
+
+    A clause ends at a line break, a semicolon or a full stop followed by a space or
+    the end of the text, so dotted addresses such as "Rule 20.12.2" stay whole.
+    """
+    left = 0
+    for match in re.finditer(r"\n|;|\.(?=\s)", text[:start]):
+        left = match.end()
+    right = len(text)
+    stop = re.compile(r"\n|;|\.(?=\s|$)").search(text, end)
+    if stop:
+        right = stop.start() if stop.group() == "\n" else stop.end()
+    while left < start and text[left].isspace():
+        left += 1
+    while right > end and text[right - 1].isspace():
+        right -= 1
+    return left, right
+
+
+def find_cues(text: str) -> list[tuple[str, int, int, int, int, bool]]:
+    """Every cue in `text`: (cue, cue start, cue end, quote start, quote end, clipped)."""
+    found = []
+    for match in _CUE.finditer(text):
+        left, right = _clause(text, match.start(), match.end())
+        clipped = False
+        if right - left > MAX_QUOTE:
+            # Keep the phrase and what follows it, which usually names the condition.
+            left = max(left, match.start() - MAX_QUOTE // 3)
+            right = min(right, left + MAX_QUOTE)
+            clipped = True
+        cue = " ".join(match.group().lower().split())
+        found.append((cue, match.start(), match.end(), left, right, clipped))
+    return found
+
+
+def _reason(error: BaseException) -> str:
+    return str(error).strip() or type(error).__name__
+
+
+def _targets(quote: str, edges: Iterable[PathStep]) -> tuple[list[str], str]:
+    """Rules cited inside `quote`, by the citation text stored on each edge."""
+    pids: dict[str, None] = {}
+    citations: dict[str, None] = {}
+    for edge in edges:
+        citation = getattr(edge, "citation", "") or ""
+        if citation and citation in quote:
+            pids.setdefault(edge.to_pid)
+            citations.setdefault(citation)
+    return list(pids), "; ".join(citations)
+
+
+def _read(backend: GraphBackend, call: str, pids: Sequence[str]) -> list[PathStep]:
+    if not pids:
+        return []
+    with label_reads(subject="the rules in the checklist"):
+        return getattr(backend, call)(list(pids), ("REFERS_TO",))
+
+
+def build(
+    pids: Sequence[str],
+    *,
+    passages: Mapping[str, Passage],
+    backend: Callable[[], GraphBackend] | None = None,
+    trust_graph: Callable[[], Any] | None = None,
+    trust_lock: Any = None,
+) -> Conditions:
+    """The review checklist for `pids`.
+
+    `backend` returns the graph that gives the citation links. Without it, or when
+    the read fails, only the input rules are scanned and a warning says so.
+    `trust_graph` gives stored obligations for the input rules. It is only read.
+    """
+    order = list(dict.fromkeys(pids))
+    result = Conditions(pids=order)
+    known = [pid for pid in order if pid in passages]
+
+    graph: GraphBackend | None = None
+    outgoing: list[PathStep] = []
+    incoming: list[PathStep] = []
+    if backend is None:
+        result.warnings.append("Graph not configured: only the given rules were checked.")
+    else:
+        try:
+            graph = backend()
+            with capture_reads():
+                outgoing = _read(graph, "out_edges", known)
+                incoming = _read(graph, "in_edges", known)
+            result.graph_checked = True
+        except Exception as error:  # noqa: BLE001 - down, timeout or driver error
+            graph = None
+            result.warnings.append(
+                f"Graph unavailable ({_reason(error)}): only the given rules were checked, "
+                "and no quote is linked to a cited rule."
+            )
+
+    # Scan plan: the input rules first, then linked rules, at most MAX_NEIGHBOURS per
+    # input rule in each direction.
+    plan: list[tuple[str, str, Direction]] = [(pid, pid, "self") for pid in known]
+    planned = set(known)
+    skipped: set[str] = set()
+    for origin in known:
+        for direction, linked in (
+            ("incoming", {e.from_pid for e in incoming if e.to_pid == origin}),
+            ("outgoing", {e.to_pid for e in outgoing if e.from_pid == origin}),
+        ):
+            linked.discard(origin)
+            readable = sorted(pid for pid in linked if pid in passages)
+            for pid in readable[:MAX_NEIGHBOURS]:
+                plan.append((origin, pid, direction))
+                planned.add(pid)
+            skipped.update(set(linked) - set(readable[:MAX_NEIGHBOURS]))
+    skipped -= planned
+
+    # What the linked rules cite, so a quote in them can name its own target.
+    cites: dict[str, list[PathStep]] = {}
+    for edge in outgoing:
+        cites.setdefault(edge.from_pid, []).append(edge)
+    others = [pid for pid in dict.fromkeys(source for _, source, _ in plan) if pid not in known]
+    if graph is not None and others:
+        try:
+            with capture_reads():
+                for edge in _read(graph, "out_edges", others):
+                    cites.setdefault(edge.from_pid, []).append(edge)
+        except Exception as error:  # noqa: BLE001
+            result.warnings.append(
+                f"Links of nearby rules could not be read ({_reason(error)}): their "
+                "quotes are matched only against the citation of the given rule."
+            )
+            for edge in incoming:
+                cites.setdefault(edge.from_pid, []).append(edge)
+
+    by_span: dict[tuple[str, int, int], Condition] = {}
+    scanned: dict[str, None] = {}
+    for origin, source, direction in plan:
+        scanned.setdefault(source)
+        passage = passages[source]
+        text = passage.text
+        for cue, cue_start, cue_end, start, end, clipped in find_cues(text):
+            quote = text[start:end]
+            cited, citation = _targets(quote, cites.get(source, []))
+            if direction == "incoming" and origin not in cited:
+                # Keep a phrase in a citing rule only when its clause names the input rule.
+                continue
+            key = (source, start, end)
+            if key in by_span:
+                item = by_span[key]
+                if origin != item.origin_pid and origin not in item.also_for:
+                    item.also_for.append(origin)
+                continue
+            target = cited[0] if len(cited) == 1 else None
+            by_span[key] = Condition(
+                origin_pid=origin,
+                source_pid=source,
+                rule_label=rule_label(passage, source),
+                direction=direction,
+                cue=cue,
+                quote=quote,
+                start=start,
+                end=end,
+                target_pid=target,
+                target_label=rule_label(passages.get(target), target) if target else "",
+                target_pids=cited,
+                citation=citation,
+                cue_start=cue_start,
+                cue_end=cue_end,
+                negation=bool(_NEGATION.search(quote)),
+                clipped=clipped,
+            )
+
+    result.items = list(by_span.values())
+    result.checked_pids = list(scanned)
+    result.checked = len(scanned)
+    result.skipped = len(skipped)
+    if skipped:
+        result.warnings.append(
+            f"{len(skipped)} linked rule(s) were not checked: over the limit of "
+            f"{MAX_NEIGHBOURS} per rule in each direction, or not in the corpus."
+        )
+    if not result.items:
+        result.message = NO_MATCH
+
+    if trust_graph is not None and known:
+        from niyam.trust.impact import stored_obligations
+
+        try:
+            with trust_lock or nullcontext():
+                found = stored_obligations(trust_graph(), known)
+            result.obligations = found
+            result.obligations_status = "stored" if found else "none stored"
+        except Exception as error:  # noqa: BLE001 - store missing or unreachable
+            result.obligations_status = "unavailable"
+            result.warnings.append(f"Stored obligations could not be read ({_reason(error)}).")
+    return result
