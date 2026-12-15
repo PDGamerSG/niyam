@@ -1,0 +1,339 @@
+{
+ "split": "test",
+ "questions": 502,
+ "source": "results/runs/test-answers (the published answer run, docs/BENCHMARK.md)",
+ "paired": [
+  {
+   "control": "vector",
+   "walk": "graph",
+   "both_right": 332,
+   "walk_only": 114,
+   "control_only": 19,
+   "both_wrong": 37
+  },
+  {
+   "control": "hybrid",
+   "walk": "graph",
+   "both_right": 359,
+   "walk_only": 87,
+   "control_only": 21,
+   "both_wrong": 35
+  },
+  {
+   "control": "bm25",
+   "walk": "graph",
+   "both_right": 348,
+   "walk_only": 98,
+   "control_only": 20,
+   "both_wrong": 36
+  }
+ ],
+ "rulebook_tally": [
+  {
+   "walk": "graph",
+   "control": "vector",
+   "rulebooks": 24,
+   "won": 18,
+   "tied": 5,
+   "lost": 1
+  },
+  {
+   "walk": "graph",
+   "control": "hybrid",
+   "rulebooks": 24,
+   "won": 17,
+   "tied": 7,
+   "lost": 0
+  }
+ ],
+ "by_rulebook": [
+  {
+   "document_id": 13,
+   "rulebook": "PRU",
+   "questions": 116,
+   "accuracy": {
+    "vector": 0.6637931034482759,
+    "bm25": 0.6896551724137931,
+    "hybrid": 0.6810344827586207,
+    "graph": 0.853448275862069,
+    "graph_hybrid": 0.8448275862068966
+   }
+  },
+  {
+   "document_id": 11,
+   "rulebook": "MKT",
+   "questions": 107,
+   "accuracy": {
+    "vector": 0.7850467289719626,
+    "bm25": 0.8130841121495327,
+    "hybrid": 0.8411214953271028,
+    "graph": 0.8691588785046729,
+    "graph_hybrid": 0.897196261682243
+   }
+  },
+  {
+   "document_id": 3,
+   "rulebook": "COBS",
+   "questions": 70,
+   "accuracy": {
+    "vector": 0.7571428571428571,
+    "bm25": 0.7142857142857143,
+    "hybrid": 0.8,
+    "graph": 0.8857142857142857,
+    "graph_hybrid": 0.8571428571428571
+   }
+  },
+  {
+   "document_id": 10,
+   "rulebook": "MIR",
+   "questions": 30,
+   "accuracy": {
+    "vector": 0.7333333333333333,
+    "bm25": 0.7666666666666667,
+    "hybrid": 0.7666666666666667,
+    "graph": 0.9333333333333333,
+    "graph_hybrid": 0.9333333333333333
+   }
+  },
+  {
+   "document_id": 1,
+   "rulebook": "AML",
+   "questions": 23,
+   "accuracy": {
+    "vector": 0.782608695652174,
+    "bm25": 0.6521739130434783,
+    "hybrid": 0.8260869565217391,
+    "graph": 0.9130434782608695,
+    "graph_hybrid": 0.9565217391304348
+   }
+  },
+  {
+   "document_id": 4,
+   "rulebook": "FEES",
+   "questions": 22,
+   "accuracy": {
+    "vector": 0.6363636363636364,
+    "bm25": 0.7272727272727273,
+    "hybrid": 0.7272727272727273,
+    "graph": 0.8636363636363636,
+    "graph_hybrid": 0.7727272727272727
+   }
+  },
+  {
+   "document_id": 5,
+   "rulebook": "Fund Passporting Rules",
+   "questions": 20,
+   "accuracy": {
+    "vector": 0.4,
+    "bm25": 0.75,
+    "hybrid": 0.7,
+    "graph": 1.0,
+    "graph_hybrid": 0.95
+   }
+  },
+  {
+   "document_id": 34,
+   "rulebook": "Doc 34",
+   "questions": 17,
+   "accuracy": {
+    "vector": 0.6470588235294118,
+    "bm25": 0.8235294117647058,
+    "hybrid": 0.8235294117647058,
+    "graph": 0.8823529411764706,
+    "graph_hybrid": 0.9411764705882353
+   }
+  },
+  {
+   "document_id": 19,
+   "rulebook": "Doc 19",
+   "questions": 16,
+   "accuracy": {
+    "vector": 0.6875,
+    "bm25": 0.875,
+    "hybrid": 0.8125,
+    "graph": 0.875,
+    "graph_hybrid": 0.9375
+   }
+  },
+  {
+   "document_id": 27,
+   "rulebook": "GPM",
+   "questions": 14,
+   "accuracy": {
+    "vector": 0.8571428571428571,
+    "bm25": 0.8571428571428571,
+    "hybrid": 0.8571428571428571,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 6,
+   "rulebook": "FUNDS",
+   "questions": 10,
+   "accuracy": {
+    "vector": 0.8,
+    "bm25": 0.8,
+    "hybrid": 0.7,
+    "graph": 0.9,
+    "graph_hybrid": 0.9
+   }
+  },
+  {
+   "document_id": 22,
+   "rulebook": "CMC",
+   "questions": 10,
+   "accuracy": {
+    "vector": 0.8,
+    "bm25": 1.0,
+    "hybrid": 1.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 33,
+   "rulebook": "Doc 33",
+   "questions": 10,
+   "accuracy": {
+    "vector": 0.5,
+    "bm25": 0.6,
+    "hybrid": 0.7,
+    "graph": 0.9,
+    "graph_hybrid": 0.9
+   }
+  },
+  {
+   "document_id": 29,
+   "rulebook": "Doc 29",
+   "questions": 6,
+   "accuracy": {
+    "vector": 0.0,
+    "bm25": 0.16666666666666666,
+    "hybrid": 0.16666666666666666,
+    "graph": 0.8333333333333334,
+    "graph_hybrid": 0.8333333333333334
+   }
+  },
+  {
+   "document_id": 23,
+   "rulebook": "Confidentiality Policy",
+   "questions": 5,
+   "accuracy": {
+    "vector": 0.8,
+    "bm25": 0.4,
+    "hybrid": 0.8,
+    "graph": 0.8,
+    "graph_hybrid": 0.8
+   }
+  },
+  {
+   "document_id": 28,
+   "rulebook": "Guidance on Continuous Disclosure",
+   "questions": 5,
+   "accuracy": {
+    "vector": 0.8,
+    "bm25": 0.8,
+    "hybrid": 0.6,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 30,
+   "rulebook": "Guidance on Mining",
+   "questions": 4,
+   "accuracy": {
+    "vector": 0.0,
+    "bm25": 0.25,
+    "hybrid": 0.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 39,
+   "rulebook": "Doc 39",
+   "questions": 4,
+   "accuracy": {
+    "vector": 0.25,
+    "bm25": 0.5,
+    "hybrid": 0.5,
+    "graph": 1.0,
+    "graph_hybrid": 0.5
+   }
+  },
+  {
+   "document_id": 9,
+   "rulebook": "IFR",
+   "questions": 3,
+   "accuracy": {
+    "vector": 0.6666666666666666,
+    "bm25": 0.6666666666666666,
+    "hybrid": 0.6666666666666666,
+    "graph": 0.6666666666666666,
+    "graph_hybrid": 0.6666666666666666
+   }
+  },
+  {
+   "document_id": 12,
+   "rulebook": "PIN",
+   "questions": 3,
+   "accuracy": {
+    "vector": 0.6666666666666666,
+    "bm25": 0.3333333333333333,
+    "hybrid": 1.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 2,
+   "rulebook": "CIB",
+   "questions": 2,
+   "accuracy": {
+    "vector": 1.0,
+    "bm25": 0.5,
+    "hybrid": 0.5,
+    "graph": 0.5,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 14,
+   "rulebook": "Bank Recovery and Resolution Regulations",
+   "questions": 2,
+   "accuracy": {
+    "vector": 1.0,
+    "bm25": 1.0,
+    "hybrid": 1.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 35,
+   "rulebook": "Doc 35",
+   "questions": 2,
+   "accuracy": {
+    "vector": 1.0,
+    "bm25": 1.0,
+    "hybrid": 1.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 7,
+   "rulebook": "GEN",
+   "questions": 1,
+   "accuracy": {
+    "vector": 1.0,
+    "bm25": 0.0,
+    "hybrid": 0.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  }
+ ]
+}
