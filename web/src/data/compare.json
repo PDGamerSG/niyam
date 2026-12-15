@@ -1,0 +1,581 @@
+{
+ "split": "test",
+ "questions": 502,
+ "source": "results/runs/test-answers (the published answer run, docs/BENCHMARK.md)",
+ "paired": [
+  {
+   "control": "vector",
+   "walk": "graph",
+   "both_right": 332,
+   "walk_only": 114,
+   "control_only": 19,
+   "both_wrong": 37
+  },
+  {
+   "control": "hybrid",
+   "walk": "graph",
+   "both_right": 359,
+   "walk_only": 87,
+   "control_only": 21,
+   "both_wrong": 35
+  },
+  {
+   "control": "bm25",
+   "walk": "graph",
+   "both_right": 348,
+   "walk_only": 98,
+   "control_only": 20,
+   "both_wrong": 36
+  }
+ ],
+ "rulebook_tally": [
+  {
+   "walk": "graph",
+   "control": "vector",
+   "rulebooks": 24,
+   "won": 18,
+   "tied": 5,
+   "lost": 1
+  },
+  {
+   "walk": "graph",
+   "control": "hybrid",
+   "rulebooks": 24,
+   "won": 17,
+   "tied": 7,
+   "lost": 0
+  }
+ ],
+ "by_rulebook": [
+  {
+   "document_id": 13,
+   "rulebook": "PRU",
+   "questions": 116,
+   "accuracy": {
+    "vector": 0.6637931034482759,
+    "bm25": 0.6896551724137931,
+    "hybrid": 0.6810344827586207,
+    "graph": 0.853448275862069,
+    "graph_hybrid": 0.8448275862068966
+   }
+  },
+  {
+   "document_id": 11,
+   "rulebook": "MKT",
+   "questions": 107,
+   "accuracy": {
+    "vector": 0.7850467289719626,
+    "bm25": 0.8130841121495327,
+    "hybrid": 0.8411214953271028,
+    "graph": 0.8691588785046729,
+    "graph_hybrid": 0.897196261682243
+   }
+  },
+  {
+   "document_id": 3,
+   "rulebook": "COBS",
+   "questions": 70,
+   "accuracy": {
+    "vector": 0.7571428571428571,
+    "bm25": 0.7142857142857143,
+    "hybrid": 0.8,
+    "graph": 0.8857142857142857,
+    "graph_hybrid": 0.8571428571428571
+   }
+  },
+  {
+   "document_id": 10,
+   "rulebook": "MIR",
+   "questions": 30,
+   "accuracy": {
+    "vector": 0.7333333333333333,
+    "bm25": 0.7666666666666667,
+    "hybrid": 0.7666666666666667,
+    "graph": 0.9333333333333333,
+    "graph_hybrid": 0.9333333333333333
+   }
+  },
+  {
+   "document_id": 1,
+   "rulebook": "AML",
+   "questions": 23,
+   "accuracy": {
+    "vector": 0.782608695652174,
+    "bm25": 0.6521739130434783,
+    "hybrid": 0.8260869565217391,
+    "graph": 0.9130434782608695,
+    "graph_hybrid": 0.9565217391304348
+   }
+  },
+  {
+   "document_id": 4,
+   "rulebook": "FEES",
+   "questions": 22,
+   "accuracy": {
+    "vector": 0.6363636363636364,
+    "bm25": 0.7272727272727273,
+    "hybrid": 0.7272727272727273,
+    "graph": 0.8636363636363636,
+    "graph_hybrid": 0.7727272727272727
+   }
+  },
+  {
+   "document_id": 5,
+   "rulebook": "Fund Passporting Rules",
+   "questions": 20,
+   "accuracy": {
+    "vector": 0.4,
+    "bm25": 0.75,
+    "hybrid": 0.7,
+    "graph": 1.0,
+    "graph_hybrid": 0.95
+   }
+  },
+  {
+   "document_id": 34,
+   "rulebook": "Doc 34",
+   "questions": 17,
+   "accuracy": {
+    "vector": 0.6470588235294118,
+    "bm25": 0.8235294117647058,
+    "hybrid": 0.8235294117647058,
+    "graph": 0.8823529411764706,
+    "graph_hybrid": 0.9411764705882353
+   }
+  },
+  {
+   "document_id": 19,
+   "rulebook": "Doc 19",
+   "questions": 16,
+   "accuracy": {
+    "vector": 0.6875,
+    "bm25": 0.875,
+    "hybrid": 0.8125,
+    "graph": 0.875,
+    "graph_hybrid": 0.9375
+   }
+  },
+  {
+   "document_id": 27,
+   "rulebook": "GPM",
+   "questions": 14,
+   "accuracy": {
+    "vector": 0.8571428571428571,
+    "bm25": 0.8571428571428571,
+    "hybrid": 0.8571428571428571,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 6,
+   "rulebook": "FUNDS",
+   "questions": 10,
+   "accuracy": {
+    "vector": 0.8,
+    "bm25": 0.8,
+    "hybrid": 0.7,
+    "graph": 0.9,
+    "graph_hybrid": 0.9
+   }
+  },
+  {
+   "document_id": 22,
+   "rulebook": "CMC",
+   "questions": 10,
+   "accuracy": {
+    "vector": 0.8,
+    "bm25": 1.0,
+    "hybrid": 1.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 33,
+   "rulebook": "Doc 33",
+   "questions": 10,
+   "accuracy": {
+    "vector": 0.5,
+    "bm25": 0.6,
+    "hybrid": 0.7,
+    "graph": 0.9,
+    "graph_hybrid": 0.9
+   }
+  },
+  {
+   "document_id": 29,
+   "rulebook": "Doc 29",
+   "questions": 6,
+   "accuracy": {
+    "vector": 0.0,
+    "bm25": 0.16666666666666666,
+    "hybrid": 0.16666666666666666,
+    "graph": 0.8333333333333334,
+    "graph_hybrid": 0.8333333333333334
+   }
+  },
+  {
+   "document_id": 23,
+   "rulebook": "Confidentiality Policy",
+   "questions": 5,
+   "accuracy": {
+    "vector": 0.8,
+    "bm25": 0.4,
+    "hybrid": 0.8,
+    "graph": 0.8,
+    "graph_hybrid": 0.8
+   }
+  },
+  {
+   "document_id": 28,
+   "rulebook": "Guidance on Continuous Disclosure",
+   "questions": 5,
+   "accuracy": {
+    "vector": 0.8,
+    "bm25": 0.8,
+    "hybrid": 0.6,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 30,
+   "rulebook": "Guidance on Mining",
+   "questions": 4,
+   "accuracy": {
+    "vector": 0.0,
+    "bm25": 0.25,
+    "hybrid": 0.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 39,
+   "rulebook": "Doc 39",
+   "questions": 4,
+   "accuracy": {
+    "vector": 0.25,
+    "bm25": 0.5,
+    "hybrid": 0.5,
+    "graph": 1.0,
+    "graph_hybrid": 0.5
+   }
+  },
+  {
+   "document_id": 9,
+   "rulebook": "IFR",
+   "questions": 3,
+   "accuracy": {
+    "vector": 0.6666666666666666,
+    "bm25": 0.6666666666666666,
+    "hybrid": 0.6666666666666666,
+    "graph": 0.6666666666666666,
+    "graph_hybrid": 0.6666666666666666
+   }
+  },
+  {
+   "document_id": 12,
+   "rulebook": "PIN",
+   "questions": 3,
+   "accuracy": {
+    "vector": 0.6666666666666666,
+    "bm25": 0.3333333333333333,
+    "hybrid": 1.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 2,
+   "rulebook": "CIB",
+   "questions": 2,
+   "accuracy": {
+    "vector": 1.0,
+    "bm25": 0.5,
+    "hybrid": 0.5,
+    "graph": 0.5,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 14,
+   "rulebook": "Bank Recovery and Resolution Regulations",
+   "questions": 2,
+   "accuracy": {
+    "vector": 1.0,
+    "bm25": 1.0,
+    "hybrid": 1.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 35,
+   "rulebook": "Doc 35",
+   "questions": 2,
+   "accuracy": {
+    "vector": 1.0,
+    "bm25": 1.0,
+    "hybrid": 1.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  },
+  {
+   "document_id": 7,
+   "rulebook": "GEN",
+   "questions": 1,
+   "accuracy": {
+    "vector": 1.0,
+    "bm25": 0.0,
+    "hybrid": 0.0,
+    "graph": 1.0,
+    "graph_hybrid": 1.0
+   }
+  }
+ ],
+ "examples": [
+  {
+   "item_id": "9ccd56182e39140f",
+   "question": "If an Issuer wants to offer Securities to the public in or from ADGM, what makes its message an \u201cOffer of Securities\u201d (and what messages are excluded), and when does it have to publish a Prospectus?",
+   "reference": "If an Issuer wants to make an offer of Securities to the Public in or from ADGM, it needs to decide whether what it is sending out counts as an Offer of Securities, because that is the kind of activity that brings in the Prospectus publication obligation. A message is an Offer of Securities when it is a communication to any person, in any form or by any means, that gives information about the terms of the offer and the securities being offered in a way that lets an investor decide whether to buy or subscribe. But some messages are not treated as an Offer of Securities, including communications linked to trading of securities admitted to trading on a Recognised Investment Exchange, communications made to meet the on going reporting requirements of the Regulator or a Recognised Investment Exchange, and any other communications that are prescribed as exempt. If the Issuer\u2019s communication meets the definition and does not fall within an exclusion, then the requirements for offers include an obligation to publish a Prospectus. [#SRC:d7598df9-aeea-4b2d-b1ef-e4e98bea49dd] [#TGT:35fa228f-ac9c-4d5f-82af-61d001921310]",
+   "citing_rule": {
+    "pid": "d7598df9-aeea-4b2d-b1ef-e4e98bea49dd",
+    "label": "Doc 29 3.5",
+    "quote": "Regulatory treatment of tokens deemed to be Securities. The requirements for Offers of Securities fall under Sections 58 to 71 of FSMR and Chapter 4 of the Markets Rules (\u201cMKT\u201d). When an Issuer wishes to make an Offer of Securities to the Public in or from ADGM, these requirements include, for example, the obligation to publish a Prospectus under Section 61 of FSMR."
+   },
+   "cited_rule": {
+    "pid": "35fa228f-ac9c-4d5f-82af-61d001921310",
+    "label": "FSMR Part 6.Chapter 1.59.",
+    "quote": "General prohibitions and definitions. Definition of an Offer of Securities\nAn Offer of Securities means a communication to any person in any form or by any means, presenting information on the terms of the Offer and the Securities offered, so as to enable an investor to decide to buy or subscribe to those Securities but excluding\u2014\n(a)\tany communication in connection with the trading of Securities admitted to trading on a Recognised Investment Exchange;\n(b)\tany communication made for the purposes of complying with the on going reporting requirements of the Regulator or a Recognised Investment E"
+   },
+   "citation": "Sections 58 to 71 of FSMR",
+   "graph": {
+    "answer": "What makes a message an Offer of Securities:** A message is an Offer of Securities if it is a communication to any person, in any form or by any means, that presents information on the terms of the offer and the Securities offered, so as to enable an investor to decide to buy or subscribe to those Securities [P10].\n\n**Excluded messages:** The following are not Offers of Securities [P10]:\n- (a) any communication in connection with trading of Securities already admitted to trading on a Recognised Investment Exchange;\n- (b) any communication made to comply with the ongoing reporting requirements of the Regulator or a Recognised Investment Exchange;\n- (c) any other communication prescribed as exempt in the Rules. The passages do not list these Rule-based exempt communications.\n\n**When a Prospectus must be published:**\n- A person must not make an Offer of Securities in ADGM unless there is an Approved Prospectus for the relevant Securities [P8]. Issuers making an Offer to the Public in or from ADGM must therefore publish an Approved Prospectus under Section 61 of FSMR, unless the offer is an Exempt Offer [P1][P2].\n- The Prospectus requirement does not apply to an offer that is an exempt offer as prescribed in the Rules, or to exempt Securities admitted to trading on a Recognised Investment Exchange [P7]. The passages do not list which offers or Securities are exempt.\n- A \"Prospectus Offer\" covers both making an Offer of Securities and having Securities admitted to trading on a Recognised Investment Exchange. The \"Offeror\" is the person making a Prospectus Offer [P9].\n- The passages require the Approved Prospectus to be in place before the offer is made [P8], but they do not set a specific publication deadline or time limit.\n\n**Offers into other jurisdictions:** A person making an Offer of Securities from ADGM must notify the Regulator in writing, at the time of filing the Prospectus, of any non-ADGM jurisdiction into which the Offer is to be made. It must also comply with any initial and ongoing obligations that apply in that jurisdiction in relation to the Offer [P3].\n\n**Prospectus content (summary):**\n- The Prospectus must include all required disclosures in MKT Appendix 1, as applicable [P5].\n- If an Issuer considers a disclosure not applicable or relevant, it must request a modification or waiver from the FSRA when it submits the (Draft) Approved Prospectus, with full details [P4].\n- The Issuer or the Offeror remains responsible for all disclosures and for ensuring they are clear and not misleading [P6].\n- For Digital Securities, the Prospectus must be easily analysable and comprehensible to retail investors, and risk factors must be specific rather than generic [P6].",
+    "correct": true,
+    "judge": "The candidate matches the definition of an Offer of Securities, all three exclusions (trading on a Recognised Investment Exchange, ongoing reporting requirements, other prescribed exempt communications), and the obligation to publish an Approved Prospectus (Section 61 FSMR) for offers to the public in or from ADGM. The extra material on exempt offers and other jurisdictions does not contradict the reference.",
+    "found_cited_rule": true,
+    "cited_rule_rank": 10
+   },
+   "vector": {
+    "answer": "INSUFFICIENT: The passages do not set out the criteria in MKT Rule 4.3.1 that define an Exempt Offer, which are the main source of excluded messages, and they give no deadline for publishing the Prospectus.\n\nWhat the passages do say:\n\n**What makes a message an \"Offer of Securities to the Public\":** Under section 59 of FSMR, it is \"a communication to any person in any form or by any means presenting information on the Offer and the Securities offered so as to enable an investor to decide to buy or subscribe to those Securities\" [P8]. The test is whether the message gives enough information to let an investor decide whether to buy or subscribe. The rules apply to all types of Securities, including Digital Securities [P7].\n\n**Rules that apply:** An Issuer making an Offer of Securities to the Public in or from ADGM must comply with all applicable requirements [P1]. These are in Sections 58 to 71 of FSMR and Chapter 4 of the Markets Rules (MKT) [P3][P7]. Section 58(1) of FSMR prohibits an Issuer from making such an offer, or having Securities admitted to trading on a Recognised Investment Exchange, other than in accordance with FSMR and MKT [P5].\n\n**When a Prospectus must be published:** An Issuer must publish an Approved Prospectus under Section 61 of FSMR unless the offer is an Exempt Offer [P1][P6]. The structure and content of the Prospectus are set out in MKT Rule 4.5 [P1]. The passages do not state a deadline for publication, other than tying notification to the time of filing the Prospectus, described below.\n\n**Exempt Offers (exclusions):** A Security offered to the public in ADGM must be accompanied by a Prospectus unless it qualifies as an Exempt Offer under one of the criteria in MKT Rule 4.3.1, read with Rules 4.3.2 and 4.3.3 [P6]. The passages do not reproduce those criteria, so the full list of excluded messages cannot be given. One example is given: where Retail Clients are involved, an offer qualifies as an Exempt Offer if it is directed at no more than 200 Retail Clients and the Securities are offered within a Private Financing Platform (PFP) or Multilateral Trading Facility (MTF) [P6]. In that case, the PFP or MTF Operator must have systems and controls to ensure the Issuer provides a Product Summary Note to Retail Clients under MKT APP 7 [P6].\n\n**Offers into other jurisdictions:** A person making an Offer of Securities from ADGM must notify the Regulator in writing, at the time of filing the Prospectus, of any non-ADGM jurisdiction in which the offer is to be made. It must also comply with the initial and ongoing obligations that apply in that jurisdiction [P2].\n\n**Digital Securities (additional points):** The FSRA generally expects an Issuer offering Digital Securities to be incorporated in ADGM [P4]. Prospectus content guidance for Digital Securities covers plain language, avoiding generic risk disclosures, the Issuer's responsibility for the Prospectus being clear and not misleading, and prominent disclosure of rights such as voting rights [P9].",
+    "correct": false,
+    "judge": "The answer abstained.",
+    "found_cited_rule": false,
+    "found_citing_rule": true
+   }
+  },
+  {
+   "item_id": "2a622a4bdf487626",
+   "question": "If the Regulator wants to treat something that isn\u2019t a Security as a Security, what must be in place for an Offer of Digital Securities, and what happens if the Securities Note information is missing or filled out poorly?",
+   "reference": "The Regulator has the power to treat an investment that is not a Security as a Security for the purposes of the Regulations and the Rules, and it does this by giving written notice and can impose any terms and conditions it thinks are appropriate. [#TGT:95497208-1e94-4b51-8ff3-d9e77f64177c] For an Offer of Digital Securities, the FSRA highlights that the information required in the Securities Note is central to its review when it is considering whether it can use that deeming power. [#SRC:b77f9697-b690-4a8b-9139-913a81e95aed] As a result, the practical requirement is that the Securities Note information must be available and properly completed; otherwise, the FSRA is likely unable to proceed with deeming, even though the Regulator generally can deem a non-Security to be a Security by written notice and on conditions. [#SRC:b77f9697-b690-4a8b-9139-913a81e95aed] [#TGT:95497208-1e94-4b51-8ff3-d9e77f64177c]",
+   "citing_rule": {
+    "pid": "b77f9697-b690-4a8b-9139-913a81e95aed",
+    "label": "Doc 33 31)",
+    "quote": "MARKETS RULES \u2013 OFFERS OF SECURITIES TO THE PUBLIC\nProspectus content for an Offer of Digital Securities\nPlease note that the information required to be submitted as part of a Securities Note will be key information reviewed by the FSRA when considering the use of its power to deem a Security (as referred to in paragraph 16).  If this information is not available, or has not been completed appropriately, it is most likely that the FSRA will not be in a position to utilise its deeming power (under section 58(2)(b) of FSMR)."
+   },
+   "cited_rule": {
+    "pid": "95497208-1e94-4b51-8ff3-d9e77f64177c",
+    "label": "FSMR Part 6.Chapter 1.58.(2)",
+    "quote": "Without limiting the generality of its powers, the Regulator may, by written notice\u2014\n(a)\texclude the application of any requirements; or\n(b)\tdeem any investment which is not a Security to be a Security for the purposes of these Regulations and the Rules made under these Regulations;\nsubject to such terms and conditions as it may consider appropriate."
+   },
+   "citation": "section 58(2)(b) of FSMR",
+   "graph": {
+    "answer": "The Regulator's power to treat a non-Security as a Security comes from Section 58(2)(b) of FSMR. It allows the Regulator, by written notice, to deem any investment that is not a Security to be a Security for the purposes of the Regulations and Rules, subject to any terms and conditions it considers appropriate [P6]. The FSRA applies this case by case. It deems a digital token (a \"Digital Security\") to be a Security only if the token is assessed as having the economic and legal features of a Security. The FSRA takes this approach to protect investors, and the position is not always clear, so it requires FSRA review [P7].\n\nWhat must be in place for an Offer of Digital Securities:\n- The Issuer must give the FSRA the information needed to show that the proposed Digital Security meets the definition of a \"Security\" in FSMR [P4].\n- Where an Approved Prospectus must be submitted, the FSRA uses that approval documentation to decide whether to deem the token a Security under Section 58(2)(b) [P4]. The Securities Note information is key information the FSRA reviews when considering the deeming power, so it must be submitted and properly completed [P1].\n- Where the offer is an Exempt Offer, the Digital Security must still be deemed a Security under Section 58(2)(b) [P3]. The FSRA reviews the Exempt Offer documentation to make that deeming decision, but this is not an approval of the Exempt Offer itself, and the Issuer does not need FSRA approval of the Exempt Offer document [P3][P4].\n- The Exempt Offer document must carry a prominent exempt offer statement on its front page. The statement must say that the document is an Exempt Offer under the FSRA Market Rules and is intended only for persons of the type specified in the Market Rules. It must not be delivered to or relied on by anyone else. It must say that the FSRA has not approved or verified the document and has no responsibility for it. It must warn that the Securities may be illiquid or subject to resale restrictions, and that prospective purchasers should conduct their own due diligence. It must also advise anyone who does not understand the document to consult an authorised financial advisor [P9].\n\nWhat happens if the Securities Note information is missing or poorly completed:\n- If the information is not available, or has not been completed appropriately, the FSRA is most likely not in a position to use its deeming power under Section 58(2)(b) of FSMR [P1]. The passages do not set out any further consequences or remedies.",
+    "correct": true,
+    "judge": "The candidate covers the written-notice deeming power with terms and conditions, that the Securities Note information is key to FSRA's review, and that missing or poorly completed information means the FSRA is likely unable to use its deeming power. Extra details on Exempt Offers do not contradict the reference.",
+    "found_cited_rule": true,
+    "cited_rule_rank": 6
+   },
+   "vector": {
+    "answer": "The passages mostly set out what the FSRA expects rather than firm conditions, so the points below reflect that.\n\n1. **Basis for deeming:** The FSRA can deem a digital token a Security under Section 58(2)(b) of FSMR if the token has the economic and legal features of a Security. This is decided case by case, in line with how it treats conventional Securities [P8]. The Issuer is expected to give the FSRA information showing that the proposed Digital Security meets the FSMR definition of \"Security\" [P5].\n\n2. **Which documents are reviewed:** If an Approved Prospectus must be submitted, the FSRA uses that submission to decide whether to deem the token a Security [P5]. If the offer is an Exempt Offer, the FSRA reviews the Exempt Offer documentation for the deeming decision. That review does not approve the Exempt Offer itself [P5].\n\n3. **Securities Note content:** The information in the Securities Note is key to the FSRA's review [P4]. If the Issuer considers a specific disclosure requirement not applicable, it must request a modification or waiver from the FSRA when submitting the (Draft) Approved Prospectus. The request must be submitted in full detail [P9].\n\n4. **Issuer incorporation:** The FSRA generally expects the Issuer to be incorporated in ADGM [P1].\n\n5. **Early engagement:** Issuers should engage with the FSRA as early as possible in the fund-raising process [P3].\n\n6. **Utility tokens:** An offer of a Utility Token falls outside the FSRA's remit and is not permitted under the Markets Rules, so the deeming route does not apply to them [P7].\n\n7. **Additional requirements:** The Listing Authority may impose extra requirements for risks specific to Digital Securities, or waive or modify Rules where appropriate. This is stated in Listing Authority guidance, not in the FSRA deeming rules [P2].\n\n**If the Securities Note information is missing or poorly completed:** The FSRA is most likely unable to use its deeming power under Section 58(2)(b) [P4]. The passages do not say what other consequences follow, such as enforcement action or penalties.",
+    "correct": false,
+    "judge": "The candidate covers that the Securities Note information is key to the FSRA's review and that missing or poorly completed information likely means the FSRA cannot use its deeming power. It omits the written notice and the power to impose terms and conditions, which the reference states as part of the deeming power, so it is missing that essential element.",
+    "found_cited_rule": false,
+    "found_citing_rule": true
+   }
+  },
+  {
+   "item_id": "7a77039d38c2ab68",
+   "question": "If an Authorised Person wants to count the benefit of a Credit Derivative as CRM because the protection provider is an MDB, what risk weight must it use for CR Exposure to those MDBs, and which MDBs are on the qualifying list?",
+   "reference": "An Authorised Person may recognise the effects of CRM of a Credit Derivative only if the protection is provided by an eligible type of entity, and this includes an MDB that fits within the MDB category referenced for eligibility [#SRC:089417ca-c77d-4879-bc10-8d8138b1853b]. If the exposure is to a qualifying MDB in the Multilateral development bank (MDB) asset class, the Authorised Person must apply a 0% risk weight to any CR Exposure to those qualifying MDBs [#TGT:aed2a764-3ad1-4646-bf24-f6416556ffb4]. The qualifying MDBs are specifically listed as: the World Bank Group (made up of the International Bank for Reconstruction and Development (IBRD), the Multilateral Investment Guarantee Agency (MIGA), and the International Finance Corporation (IFC)); the Asian Development Bank (ADB); the African Development Bank (AfDB); the European Bank for Reconstruction and Development (EBRD); the Inter American Development Bank (IADB); the European Investment Bank (EIB); the European Investment Fund (EIF); the Nordic Investment Bank (NIB); the Caribbean Development Bank (CDB); the Islamic Development Bank (IDB); and the Council of Europe Development Bank (CEDB) [#TGT:aed2a764-3ad1-4646-bf24-f6416556ffb4].",
+   "citing_rule": {
+    "pid": "089417ca-c77d-4879-bc10-8d8138b1853b",
+    "label": "PRU 4.13.11.(1)",
+    "quote": "An Authorised Person may recognise the effects of CRM of a Credit Derivative only if it is provided by any of the following entities:\n(a)\tcentral government or central bank;\n(b)\tMDB referred to in Rules 4.12.7 to 4.12.9;\n(c)\tInternational Organisations referred to in Rule 4.12.9;\n(d)\tPSE;\n(e)\tbanks and Securities firms which qualify for inclusion in bank asset class; or\n(f)\tany other entity that has an external credit assessment from a recognised credit rating agency that maps to a Credit Quality Grade 3 or better."
+   },
+   "cited_rule": {
+    "pid": "aed2a764-3ad1-4646-bf24-f6416556ffb4",
+    "label": "PRU 4.12.8",
+    "quote": "Multilateral development bank (MDB) asset class. An Authorised Person must apply a 0% risk weight to any CR Exposure to the qualifying MDBs set out below:\n(a)\tThe World Bank Group comprised of the International Bank for Reconstruction and Development (IBRD), the Multilateral Investment Guarantee Agency (MIGA), and the International Finance Corporation (IFC);\n(b)\tThe Asian Development Bank (ADB);\n(c)\tThe African Development Bank (AfDB);\n(d)\tThe European Bank for Reconstruction and Development (EBRD);\n(e)\tThe Inter American Development Bank (IADB);\n(f)\tThe European Investment Bank (EIB);\n(g)\tThe"
+   },
+   "citation": "Rules 4.12.8 and 4.12.9",
+   "graph": {
+    "answer": "The Credit Derivative can be recognised as CRM because an MDB is an eligible protection provider under Rule 4.13.11(1)(b), which refers to the MDBs in Rules 4.12.7 to 4.12.9 [P7]. Rule 4.13.11(1)(c) also allows International Organisations referred to in Rule 4.12.9 [P7].\n\nFor CR Exposure to the qualifying MDBs, the Authorised Person must apply a 0% risk weight. The qualifying MDBs are:\n(a) the World Bank Group, comprised of the International Bank for Reconstruction and Development (IBRD), the Multilateral Investment Guarantee Agency (MIGA), and the International Finance Corporation (IFC);\n(b) the Asian Development Bank (ADB);\n(c) the African Development Bank (AfDB);\n(d) the European Bank for Reconstruction and Development (EBRD);\n(e) the Inter American Development Bank (IADB);\n(f) the European Investment Bank (EIB);\n(g) the European Investment Fund (EIF);\n(h) the Nordic Investment Bank (NIB);\n(i) the Caribbean Development Bank (CDB);\n(j) the Islamic Development Bank (IDB); and\n(k) the Council of Europe Development Bank (CEDB) [P4].\n\nExposure to the Bank for International Settlements, the International Monetary Fund, the European Central Bank and the European Commission also carries a 0% risk weight [P5].\n\nThe general MDB table applies only to MDBs not covered by the 0% rules, because it is subject to Rules 4.12.8 and 4.12.9 [P3]. Under that table, the risk weight is 0% for Credit Quality Grade 1, 50% for Grades 2 and 3, 100% for Grades 4 and 5, 150% for Grade 6, and 50% if unrated [P3]. The passages do not say whether an MDB outside the eleven-entity list is itself an eligible protection provider beyond the Rule 4.12.7 to 4.12.9 wording, so that should be confirmed before relying on it as CRM.",
+    "correct": true,
+    "judge": "The candidate states the 0% risk weight for CR Exposure to qualifying MDBs, lists all eleven qualifying MDBs correctly, and ties MDB eligibility as protection provider to the cross-referenced Rules 4.12.7-4.12.9. Its extra statements about the general MDB table and other 0% entities do not contradict the reference.",
+    "found_cited_rule": true,
+    "cited_rule_rank": 4
+   },
+   "vector": {
+    "answer": "INSUFFICIENT: The passages do not list all qualifying MDBs (they name only four organisations), and they omit Rule 4.12.8, which P1 says also governs the MDB risk weights.\n\nBased on the passages provided:\n\n**Eligibility of the MDB as protection provider:** An Authorised Person may recognise the effects of CRM of a Credit Derivative only if the provider is an MDB referred to in Rules 4.12.7 to 4.12.9 [P5]. Other permitted providers (central government or central bank, International Organisations referred to in Rule 4.12.9, PSEs, qualifying banks and securities firms, and entities rated Credit Quality Grade 3 or better) are listed separately in the same passage [P5].\n\n**Qualifying MDBs:** The passages name only the Bank for International Settlements, the International Monetary Fund, the European Central Bank and the European Commission [P2]. They do not identify any other MDBs, so I cannot confirm whether other institutions qualify.\n\n**Risk weight for CR Exposure to those MDBs:**\n- For the BIS, IMF, ECB or European Commission, the risk weight is 0% [P2].\n- For other MDBs, the risk weight depends on Credit Quality Grade: Grade 1 is 0%; Grades 2 and 3 are 50%; Grades 4 and 5 are 100%; Grade 6 is 150%; unrated is 50% [P1]. The passages do not explain how to assign a grade, and P1 is \"subject to Rules 4.12.8 and 4.12.9,\" so Rule 4.12.8 would need to be checked.\n\n**Conditions for recognising a Credit Derivative as CRM:** An Authorised Person must not recognise the effects of CRM of a Credit Derivative unless all of the following apply [P3]:\n- (a) the terms are set out in writing by both the Authorised Person and the protection provider;\n- (b) the derivative is a direct claim on the provider;\n- (c) the extent of cover is clearly defined and incontrovertible;\n- (d) the provider has an irrevocable obligation to pay a predetermined amount on a credit event, except for the Authorised Person's own non-payment of money due under the derivative;\n- (e) the contract has no clause outside the Authorised Person's direct control that (i) lets the provider cancel cover unilaterally, (ii) raises the cost of cover because the underlying's credit quality deteriorates, (iii) could stop timely payout when the obligor fails to pay, or (iv) lets the provider shorten the agreed maturity ex post;\n- (f) the credit events must at minimum cover: failure to pay amounts due (with a grace period closely in line with the underlying's), bankruptcy, insolvency or inability to pay debts and analogous events, and restructuring involving forgiveness or postponement of principal, interest or fees that causes a credit loss event;\n- (g) the derivative must not terminate before the underlying's maturity or expiry of any grace period for a failure-to-pay default;\n- (h) for cash settlement, a robust valuation process must estimate loss reliably, with a clearly specified period for post-credit-event valuations;\n- (i) if transfer of the underlying is needed for settlement, the underlying's terms must say any required consent may not be unreasonably withheld;\n- (j) the parties determining whether a credit event has occurred must be clearly defined, the provider must not be solely responsible for that determination, and the Authorised Person must be able to notify the provider of a credit event;\n- (k) the underlying and reference obligations may differ only if the reference obligation ranks pari passu with or junior to the underlying, and both share the same obligor with legally enforceable cross-default or cross-acceleration clauses in place [P3].\n\n**Multiple CRM or differing maturities:** Where several CRMs cover one Exposure, the Authorised Person must split the Exposure into the portions each covers and calculate each portion's risk-weighted amount separately. The same applies to eligible protection from one provider with differing maturities [P4].",
+    "correct": false,
+    "judge": "The answer abstained.",
+    "found_cited_rule": false,
+    "found_citing_rule": true
+   }
+  },
+  {
+   "item_id": "64aa00f0fc76fd79",
+   "question": "If an RIE is allowed by the FSRA to run a separate MTF or OTF under its Recognition Order (and that venue may use Accepted Spot Commodities), what else must the Recognised Investment Exchange do at the same time about operating a market?",
+   "reference": "If an RIE is permitted by the FSRA to operate a separate MTF or OTF under its Recognition Order, and that MTF or OTF may operate using Accepted Spot Commodities, the firm still has an additional, ongoing requirement tied to being a Recognised Investment Exchange operating an MTF or an OTF. Alongside running the MTF or OTF, the Recognised Investment Exchange must also operate a market that complies with the Recognition Requirements. Put simply, the FSRA permission to run the separate MTF or OTF (including one using Accepted Spot Commodities) does not replace the need to keep a compliant market in operation; it sits on top of it. For compliance planning, this means the firm should ensure it can demonstrate both elements concurrently: (1) that it is operating the separate MTF or OTF under its Recognition Order as permitted, and (2) that it is also operating a market that meets the Recognition Requirements while it operates the MTF or OTF. [#SRC:f02de6b5-6c66-4ad3-94f7-17b588cf93cf] [#TGT:85479490-968f-42f7-baaa-2580214b953d]",
+   "citing_rule": {
+    "pid": "f02de6b5-6c66-4ad3-94f7-17b588cf93cf",
+    "label": "Doc 34 77)",
+    "quote": "REGULATORY REQUIREMENTS - SPOT COMMODITY ACTIVITIES\nRIEs operating an MTF or OTF using Accepted Spot Commodities\nThis means that an RIE (in addition to operating markets relating to the trading of Financial Instruments) can, where permitted by the FSRA and subject to MIR Rule 3.4.2, operate a separate MTF or OTF under its Recognition Order.  This MTF or OTF may operate using Accepted Spot Commodities."
+   },
+   "cited_rule": {
+    "pid": "85479490-968f-42f7-baaa-2580214b953d",
+    "label": "MIR 3.4.2",
+    "quote": "A Recognised Investment Exchange operating an MTF or an OTF, must also operate a market that complies with the Recognition Requirements."
+   },
+   "citation": "MIR Rule 3.4.2",
+   "graph": {
+    "answer": "Where the FSRA permits it and the RIE's Recognition Order includes the required stipulation, the RIE may run a separate MTF or OTF, which may use Accepted Spot Commodities, in addition to its markets for Financial Instruments [P1][P3]. At the same time, the RIE must do the following:\n\n1. It must meet the requirements of the Spot Commodities Framework for operating the MTF or OTF that uses Spot Commodities [P3].\n2. It must run the rest of its operations in compliance with the MIR Rules [P3].\n3. It must also operate a market that complies with the Recognition Requirements [P4].\n4. For the MTF or OTF function only, the specific COBS rules on MTFs and OTFs apply [P6].\n\nThe Recognition Order must include a stipulation permitting the MTF or OTF operation [P3][P6]. If the RIE is licensed to carry out both activities, the Recognition Order will include a stipulation to that effect [P2]. The passages do not set out the content of the Spot Commodities Framework, the Recognition Requirements, or the COBS rules, so their specific requirements cannot be stated from these passages alone.",
+    "correct": true,
+    "judge": "The candidate states that the RIE must also operate a market that complies with the Recognition Requirements, which is the essential point of the reference. The additional items on the Spot Commodities Framework, MIR and COBS go beyond the reference and do not contradict it.",
+    "found_cited_rule": true,
+    "cited_rule_rank": 4
+   },
+   "vector": {
+    "answer": "The RIE must keep meeting the Recognition Requirements for its exchange business. Where the FSRA has granted the stipulation, the RIE must meet the Spot Commodities Framework for the separate MTF or OTF, and the rest of its operations must comply with the MIR Rules [P5]. The Recognition Requirements in MIR Chapters 2 and 3 apply to the RIE before a Recognition Order is granted, since it must show it can meet them [P8]. Once granted, the RIE must keep complying with those requirements on an ongoing basis [P8]. The permission to run the MTF or OTF is itself conditional on a stipulation in the Recognition Order [P3][P5]. Where the RIE is licensed for both activities, the Recognition Order must include that stipulation [P2]. For the MTF or OTF, the entire order book and the functionality of the matching engine are subject to FSRA oversight for a start-up venue [P7]. For an existing platform with an order book or matching engine outside ADGM, the applicant must determine which parts will come under FSRA oversight before applying [P7]. The venue may operate only a Membership model under MIR Rule 2.8 [P9]. It must assess whether each potential Member is adequately regulated in its home jurisdiction, so it can rely on Members for CDD and AML checks. Where Members are not properly regulated, the venue must have additional internal compliance resources and cannot rely on those Members for these purposes [P9].",
+    "correct": false,
+    "judge": "The reference requires the RIE to also operate a market that complies with the Recognition Requirements alongside the MTF/OTF. The candidate says the RIE must keep meeting the Recognition Requirements on an ongoing basis, which broadly covers this, but it frames it as 'exchange business' and adds the Spot Commodities Framework and MIR Rules, Membership model and other details that don't match the reference's core point of operating a compliant market. It does not clearly state the operate-a-market requirement, so the essential element is only loosely captured.",
+    "found_cited_rule": false,
+    "found_citing_rule": true
+   }
+  },
+  {
+   "item_id": "0aa43bdd4fa0aeef",
+   "question": "When an Authorised Person is required to compute its Leverage Ratio using a Capital Measure and an Exposure Measure, what components must be included in the Exposure Measure, and how does that fit into the overall Leverage Ratio calculation?",
+   "reference": "An Authorised Person must compute its Leverage Ratio by dividing its Capital Measure by its Exposure Measure, so the Exposure Measure directly determines the denominator of the ratio. [#SRC:220da97b-3f62-4f06-9964-190f0410661b] The Capital Measure used in that calculation is the Authorised Person\u2019s Tier 1 Capital (as calculated under the referenced Tier 1 Capital methodology), while the Exposure Measure is the value of the Authorised Person\u2019s Exposures calculated under the referenced Exposure rules. [#SRC:220da97b-3f62-4f06-9964-190f0410661b] For purposes of that Exposure Measure, the calculation must be performed by summing two categories of items: (a) on-balance sheet items and (b) off-balance sheet items. [#TGT:7cb04504-3a85-4cd6-9010-652aec3cc07c] Accordingly, to complete the Leverage Ratio computation, the Authorised Person must (i) determine Tier 1 Capital as the Capital Measure and (ii) determine the Exposure Measure as the combined total of on-balance sheet and off-balance sheet items, and then divide the former by the latter. [#SRC:220da97b-3f62-4f06-9964-190f0410661b] [#TGT:7cb04504-3a85-4cd6-9010-652aec3cc07c]",
+   "citing_rule": {
+    "pid": "220da97b-3f62-4f06-9964-190f0410661b",
+    "label": "PRU 3.21.2",
+    "quote": "An Authorised Person must calculate its Leverage Ratio in accordance with the following methodology:\nLeverage Ratio = Capital Measure \u00f7 Exposure Measure\nwhere:\n(a)\t\"Capital Measure\" represents the Tier 1 Capital of the Authorised Person calculated in accordance with Rule 3.9.1; and\n(b)\t\"Exposure Measure\" represents the value of Exposures of the Authorised Person calculated in accordance with Rules 3.21.5 and 3.21.6."
+   },
+   "cited_rule": {
+    "pid": "7cb04504-3a85-4cd6-9010-652aec3cc07c",
+    "label": "PRU 3.21.6",
+    "quote": "The Exposure Measure under Rule 3.21.2(b) must be calculated as the sum of:\n(a)\ton-balance sheet items; and\n(b)\toff-balance sheet items."
+   },
+   "citation": "Rules 3.21.5 and 3.21.6",
+   "graph": {
+    "answer": "The Leverage Ratio is Capital Measure \u00f7 Exposure Measure [P1]. The Capital Measure is the Authorised Person's Tier 1 Capital, which is its CET1 Capital plus its AT1 Capital [P1][P6].\n\nThe Exposure Measure is the value of its Exposures, calculated under Rules 3.21.5 and 3.21.6 [P1]. It is the sum of (a) on-balance sheet items and (b) off-balance sheet items [P4].\n\nUnder Rule 3.21.5, Exposures are valued under IFRS, with these adjustments [P5]:\n- For on-balance sheet, non-Derivative Exposures, the value must be net of specific allowances and valuation adjustments, such as credit valuation adjustments [P5].\n- Physical or financial Collateral, guarantees, or other credit risk mitigation must not be used to reduce the exposure values of assets [P5].\n- Loans must not be netted against Deposits [P5].\n\nFor an Islamic Financial Institution, assets corresponding to Unrestricted PSIAs fall within the Exposure Measure and must be included in the calculation [P3].\n\nReporting frequency: the Leverage Ratio and its components (the Capital Measure and the Exposure Measure) must be disclosed quarterly, not annually [P2].\n\nThe passages do not say how off-balance sheet items are valued or converted into exposure amounts, and they do not state the treatment for Derivative Exposures, which Rule 3.21.5 excludes from its non-Derivative adjustment. Those points need to be checked in the full Rulebook.",
+    "correct": true,
+    "judge": "The candidate covers the Leverage Ratio as Capital Measure divided by Exposure Measure, Tier 1 Capital as the Capital Measure, and the Exposure Measure as the sum of on-balance sheet and off-balance sheet items under the referenced rules. Its extra details (IFRS adjustments, PSIAs, quarterly disclosure) don't contradict the reference.",
+    "found_cited_rule": true,
+    "cited_rule_rank": 4
+   },
+   "vector": {
+    "answer": "INSUFFICIENT: Rule 3.21.6, which the passages say also governs the Exposure Measure, and Rule 3.9.1, which defines Tier 1 Capital, are not among the passages, so the full list of components cannot be confirmed. The available rules are set out below.\n\nThe Leverage Ratio is Capital Measure divided by Exposure Measure [P1]. The Capital Measure is Tier 1 Capital calculated under Rule 3.9.1 [P1]. The Exposure Measure is the value of Exposures calculated under Rules 3.21.5 and 3.21.6 [P1]. Only Rule 3.21.5 is available.\n\nUnder Rule 3.21.5, Exposures are valued under International Financial Reporting Standards, subject to these adjustments [P4]:\n- On-balance sheet, non-Derivative Exposures must be net of specific allowances and valuation adjustments, such as credit valuation adjustments [P4].\n- Physical or financial Collateral, guarantees and other credit risk mitigation must not be used to reduce the exposure values of assets [P4].\n- Loans must not be netted with Deposits [P4].\n\nOther passages add the following:\n- When calculating an Exposure, accrued interest and dividends due must be included [P3].\n- For an Exposure to the Issuer of a Security held in the Non Trading Book, the value is the sum, for each identical instrument, of the net long position (book value of long positions over short positions, where positive) [P8].\n- For an Exposure to the Issuer of a Security held in the Trading Book, the value is the excess of the current market value of all long positions over all short positions in all Securities issued by that Issuer [P9].\n- The passages do not expressly say that P8 and P9 feed into the Exposure Measure. Rule 3.21.5 does not refer to them, so applying them depends on Rule 3.21.6, which is missing.\n\nThe overall calculation is Tier 1 Capital divided by the Exposure Measure [P1]. The risk-weighted ratios, such as the 8.0% T1 Capital to Total Risk Exposure Amount minimum [P6], are separate. The formula in P1 does not use them. The section applies to an Authorised Person required to report its Leverage Ratio under Chapter 2 or to disclose it under Chapter 11 [P7]. No time limits or deadlines for the calculation appear in the passages.",
+    "correct": false,
+    "judge": "The answer abstained.",
+    "found_cited_rule": false,
+    "found_citing_rule": true
+   }
+  },
+  {
+   "item_id": "18daf983ed535883",
+   "question": "When the Directors report in annual and half yearly financial statements that the business is a going concern, what does the Board have to make sure is true about pay structures and pay strategies for the Reporting Entity and for the Listed Entity?",
+   "reference": "Alongside the Directors\u2019 responsibility to report in annual and half yearly financial statements that the business is a going concern (and to include supporting assumptions or qualifications where needed), the Board has a clear duty on remuneration design and oversight. The Board must ensure that the Reporting Entity\u2019s remuneration structures and strategies are aligned with the long-term interests of the entity [#SRC:d6838b84-d2d6-4af0-b095-ee218f977826]. Separately, the Board must ensure that the Listed Entity has remuneration structures and strategies that are aligned with the long-term interests of the Listed Entity [#TGT:ee18ad4b-ba1c-41af-9b9d-96b923115a68]. This means the Board cannot treat remuneration as a short-term incentive exercise; it must ensure the way people are paid and rewarded is set up to support long-term outcomes for the relevant entity. In practice, the Board should be able to demonstrate that remuneration structures and strategies are designed and maintained with long-term interests in mind for both the Reporting Entity and the Listed Entity, while the Directors\u2019 going-concern reporting provides related context about the business\u2019s ongoing viability.",
+   "citing_rule": {
+    "pid": "d6838b84-d2d6-4af0-b095-ee218f977826",
+    "label": "MKT APP 4.63.",
+    "quote": "Other stakeholders. The Directors should report in annual and half yearly financial statements that the business is a going concern, with supporting assumptions or qualifications as necessary.\nPrinciple 7 \u2013 Remuneration\nRule 9.2.9\n\"The Board must ensure that the Reporting Entity has remuneration structures and strategies that are well aligned with the long term interests of the entity.\""
+   },
+   "cited_rule": {
+    "pid": "ee18ad4b-ba1c-41af-9b9d-96b923115a68",
+    "label": "MKT 9.2.9",
+    "quote": "Principle 7 \u2013 Remuneration. The Board must ensure that the Listed Entity has remuneration structures and strategies that are well aligned with the long term interests of the Listed Entity."
+   },
+   "citation": "Rule 9.2.9",
+   "graph": {
+    "answer": "The passages do not link the going concern statement to any pay requirement. The going concern point is a reporting expectation for the Directors: they should state in annual and half yearly financial statements that the business is a going concern, with supporting assumptions or qualifications as necessary [P1]. The pay obligations come from the Corporate Governance Principles, which are prescribed under section 73 of the FSMR [P9].\n\nFor the Reporting Entity, the Board must ensure that the Reporting Entity has remuneration structures and strategies that are well aligned with the long term interests of the entity [P1]. The Board must also be collectively accountable for ensuring that the Reporting Entity's business is managed prudently and soundly [P5].\n\nFor the Listed Entity, the Board must ensure that the Listed Entity has remuneration structures and strategies that are well aligned with the long term interests of the Listed Entity [P4]. The Listed Entity must have an effective Board that is collectively accountable for ensuring that its business is managed prudently and soundly [P3].\n\nThe passages give no exceptions, time limits, or deadlines for these pay obligations. They also do not say what \"well aligned\" means in practice, so any further detail would need to come from other passages.",
+    "correct": true,
+    "judge": "The candidate covers the essential requirement: the Board must ensure both the Reporting Entity and the Listed Entity have remuneration structures and strategies aligned with their long-term interests, and it also restates the going-concern reporting duty. Its claim that the passages don't link going concern to pay doesn't contradict the reference, which treats the going-concern reporting as related context.",
+    "found_cited_rule": true,
+    "cited_rule_rank": 4
+   },
+   "vector": {
+    "answer": "INSUFFICIENT: The passages contain no rule on pay structures or strategies for the Listed Entity, so only the Reporting Entity can be answered.\n\nFor the Reporting Entity, the Board must ensure that the entity has remuneration structures and strategies that are well aligned with its long-term interests [P1]. The passages present this as a separate rule (Rule 9.2.9). They do not say that the going concern statement depends on it. The going concern statement itself is that the Directors should report in the annual and half-yearly financial statements that the business is a going concern, with supporting assumptions or qualifications as necessary [P1].\n\nThe annual report of the Reporting Entity should also contain enough information on its overall remuneration policy and strategy to show that pay, particularly for executive Directors and Senior Management, properly links rewards to corporate and individual performance and outcomes. Any performance-based pay should be structured so that it does not induce inappropriate risk-taking by those individuals [P7]. This is guidance (\"should\") rather than a binding rule.",
+    "correct": false,
+    "judge": "The answer abstained.",
+    "found_cited_rule": false,
+    "found_citing_rule": true
+   }
+  },
+  {
+   "item_id": "efc1c5e4ea6c2db2",
+   "question": "If an issuer wants to run an ICO in or from ADGM, and FSRA looks at the tokens case by case, when can the tokens be treated as Securities and what should the issuer do early on, given that the Regulator can do this by written notice with terms and conditions?",
+   "reference": "For an ICO launched in or from ADGM, FSRA assesses whether the ICO should be regulated on a case-by-case basis, focusing on whether the tokens exhibit the characteristics of a Security [#SRC:1a404f4c-02fd-4447-956b-f17bb7b004dc]. If FSRA assesses that the tokens do have those characteristics, FSRA may deem the tokens to be a Security, meaning they are treated as Digital Securities for regulatory treatment [#SRC:1a404f4c-02fd-4447-956b-f17bb7b004dc]. Separately, the Regulator is permitted to deem an investment that is not a Security to be a Security for the purposes of the Regulations and the Rules, and it may do so by issuing a written notice [#TGT:95497208-1e94-4b51-8ff3-d9e77f64177c]. That written notice can also include any terms and conditions the Regulator considers appropriate, which may affect how the issuer must proceed once the deeming decision is made [#TGT:95497208-1e94-4b51-8ff3-d9e77f64177c]. Because the outcome depends on this case-by-case assessment and may be formalised through such a notice, the issuer should approach FSRA at the earliest opportunity to discuss the token features and potential treatment as Securities [#SRC:1a404f4c-02fd-4447-956b-f17bb7b004dc] [#TGT:95497208-1e94-4b51-8ff3-d9e77f64177c].",
+   "citing_rule": {
+    "pid": "1a404f4c-02fd-4447-956b-f17bb7b004dc",
+    "label": "Doc 29 3.3",
+    "quote": "Regulatory treatment of tokens deemed to be Securities. Whether an ICO is to be regulated under FSMR will be assessed by FSRA on a case-by-case basis.  To this end, if the tokens in an ICO are assessed to exhibit the characteristics of a Security, FSRA may deem the tokens as a Security pursuant to Section 58(2)(b)  of FSMR, hereinafter referred to as \u201cDigital Securities\u201d.  Consequently, an issuer seeking to launch an ICO in or from ADGM should approach FSRA at the earliest opportunity."
+   },
+   "cited_rule": {
+    "pid": "95497208-1e94-4b51-8ff3-d9e77f64177c",
+    "label": "FSMR Part 6.Chapter 1.58.(2)",
+    "quote": "Without limiting the generality of its powers, the Regulator may, by written notice\u2014\n(a)\texclude the application of any requirements; or\n(b)\tdeem any investment which is not a Security to be a Security for the purposes of these Regulations and the Rules made under these Regulations;\nsubject to such terms and conditions as it may consider appropriate."
+   },
+   "citation": "Section 58(2)(b)  of FSMR",
+   "graph": {
+    "answer": "- **When tokens can be treated as Securities:** FSRA decides case by case whether an ICO falls under FSMR. If the tokens show the characteristics of a Security, FSRA may deem them a Security under section 58(2)(b) of FSMR. Such tokens are called \"Digital Securities,\" and financial services activities in them are regulated under FSMR [P1][P3]. The Regulator can also, by written notice, deem any investment that is not a Security to be a Security for the purposes of the Regulations and Rules, subject to whatever terms and conditions it considers appropriate. It can likewise exclude the application of any requirements, on the same conditional basis [P4]. An order under subsection (1) of that provision takes effect immediately if the notice says so, or otherwise on the date the notice specifies [P10]. The passages do not say which provision subsection (1) belongs to, so it is not clear from them that this timing rule governs the deeming power.\n- **What the passages do not provide:** they do not set out the criteria FSRA applies when assessing whether tokens have security characteristics, or the terms and conditions the Regulator may attach to a notice.\n- **What the issuer should do early:**\n  - Approach FSRA at the earliest opportunity, before launching the ICO [P1].\n  - If the tokens are deemed Digital Securities, anyone offering, dealing in, advising on, custodying, or operating markets in them needs FSRA authorisation as applicable (for example as an FSP holder, MTF, Recognised Investment Exchange or Recognised Clearing House) [P3].\n  - For trading on a Recognised Investment Exchange, the Securities must be admitted to the Official List and offered by way of an Approved Prospectus [P7].\n  - For an MTF, Digital Securities may be offered by Exempt Offer and traded as a primary venue, but membership and trading are limited to non-retail clients. The Exempt Offer document must contain all required information so that FSRA can deem the tokens Securities under section 58(2)(b) [P8].\n  - Plan technology governance from the outset. Paragraphs 51-66, 69-70 and 77-87 of the Virtual Assets Guidance apply, read with Digital Securities in place of Virtual Assets. For an RIE, MIR Rules 2.5 and 2.6 are relevant; for an MTF, GEN Rule 3.3 is relevant [P6][P9].\n- **If the tokens are not deemed Digital Securities:** they fall outside the Securities regime. Utility tokens are treated as commodities and are not Specified Investments, and spot trading in them is generally not a Regulated Activity [P3]. The Virtual Asset Framework does not provide for capital-raising activities [P3]. Investors in such unregulated ICOs lack the safeguards that come with a regulated offer, so the risk of fraud and loss is higher [P2]. The issuer should expect this to affect investor confidence and should plan disclosures accordingly.",
+    "correct": true,
+    "judge": "The candidate covers case-by-case assessment, deeming tokens a Security (Digital Securities) when they show security characteristics, the Regulator's written-notice power with terms and conditions, and approaching FSRA at the earliest opportunity. It adds extra material that does not contradict the reference.",
+    "found_cited_rule": true,
+    "cited_rule_rank": 4
+   },
+   "vector": {
+    "answer": "INSUFFICIENT: The passages do not describe any written notice or terms-and-conditions mechanism for FSRA to treat tokens as Securities, so I can only answer the rest of the question from what they say.\n\nFSRA assesses whether an ICO is regulated under FSMR case by case [P1][P5]. If a token is assessed to have the economic and legal features and characteristics of a Security, FSRA may deem it a Security under Section 58(2)(b) of FSMR. Such a token is called a \"Digital Security\" [P1][P5]. Deeming is discretionary (\"may\"), and FSRA treats this position as one that is not always clear and so requires its review [P1][P5]. Tokens with the features of Securities such as Shares, Debentures or Units in a Fund are the relevant comparison [P9]. Where a token lacks those features, an offer of it is unlikely to be an Offer of Securities, and trading it is unlikely to be a Regulated Activity under FSMR or MKT [P9].\n\nOnce a token is treated as a Security, the offer is subject to FSMR Sections 58 to 71 and MKT Chapter 4 [P2]. For an offer to the public in or from ADGM, this includes publishing a Prospectus under Section 61 of FSMR [P2]. Digital Securities are treated the same as other Securities for regulatory purposes, whether issued through DLT or otherwise [P4].\n\nEarly steps for the issuer:\n- Approach FSRA at the earliest opportunity, before launching the ICO [P1]. FSRA also encourages issuers using DLT to engage as early as possible in the fundraising process [P4].\n- Expect FSRA to generally want the issuer incorporated in ADGM for an Offer of Digital Securities, given the technology and industry risks [P8].\n- Make sure any intermediaries and market operators dealing in the Digital Securities, or their Derivatives, for or on behalf of clients are approved by FSRA as FSP holders, Recognised Investment Exchanges or Recognised Clearing Houses [P3].",
+    "correct": false,
+    "judge": "The answer abstained.",
+    "found_cited_rule": false,
+    "found_citing_rule": true
+   }
+  },
+  {
+   "item_id": "f8985b31532889ee",
+   "question": "If an Issuer is issuing a Prospectus within ADGM and a Mining Reporting Entity is unsure whether to include commercially sensitive ore reserves details, what must the Prospectus include for investors, and what exactly must investors be able to assess from it?",
+   "reference": "If an Issuer is issuing a Prospectus within ADGM, the Prospectus must contain all information that an investor would reasonably require and expect to find so the investor can make an informed assessment. This matters when a Mining Reporting Entity is deciding whether commercially sensitive ore reserves information (for example, pricing or volumes under long-term contractual commitments) should be disclosed: the Mining Reporting Entity is expected to consider carefully whether that information needs to be included to meet the Prospectus disclosure obligation, rather than treating sensitivity as a complete reason to omit it. The Prospectus must enable an informed assessment of specific topics: the assets and liabilities, financial position, profits and losses, and prospects of the Issuer (and any guarantor), and also the nature of the Securities plus the rights and liabilities that attach to those Securities. So, if the sensitive ore reserves information is something investors would reasonably need to assess those listed matters, it should be included in the Prospectus to meet the required standard of completeness for investor decision-making. [#SRC:8597f744-9885-4eb3-9d70-e86ac02e5856] [#TGT:84661a10-aff1-4513-8b63-a9bc2f25e5d9]",
+   "citing_rule": {
+    "pid": "8597f744-9885-4eb3-9d70-e86ac02e5856",
+    "label": "Guidance on Mining 50)",
+    "quote": "ORE RESERVES . The FSRA does expect a Mining Reporting Entity to have to disclose commercially sensitive information (e.g., pricing or volumes under long term contractual commitments) to meet this Rule obligation.  A Mining Reporting Entity (and other relevant entities) may, however, have to carefully consider whether this information needs to be disclosed to meet other disclosure requirements, including in reference to:\n\na)\twhere an Issuer is issuing a Prospectus within ADGM, and the requirement in section 62(1) of FSMR to include all information that investors would reasonably require and ex"
+   },
+   "cited_rule": {
+    "pid": "84661a10-aff1-4513-8b63-a9bc2f25e5d9",
+    "label": "FSMR Part 6.Chapter 1.62.(1)",
+    "quote": "A Prospectus shall contain all the information which an investor would reasonably require and expect to find in a Prospectus for the purpose of making an informed assessment of\u2014\n(a)\tthe assets and liabilities, financial position, profits and losses and prospects of the Issuer and any guarantor; and\n(b)\tthe nature of the Securities and the rights and liabilities attaching to those Securities."
+   },
+   "citation": "section 62(1) of FSMR",
+   "graph": {
+    "answer": "The passages do not give a complete list of everything a Prospectus must contain. The points below cover what they do state.\n\n1. **Core Prospectus test.** A Prospectus must contain all information an investor would reasonably require and expect to find, so that the investor can make an informed assessment of (a) the Issuer's and any guarantor's assets, liabilities, financial position, profits, losses and prospects, and (b) the nature of the Securities and the rights and liabilities attached to them [P6]. For a Mining Reporting Entity issuing a Prospectus in ADGM, the entity must carefully consider whether commercially sensitive ore reserve information, such as pricing or volumes under long-term contracts, must be disclosed to meet this test [P1][P2]. The FSRA expects commercially sensitive information to be disclosed where needed to meet Rule obligations [P1].\n\n2. **Inside information.** The entity must also consider the rule that Inside Information must be disclosed. This is information of a Precise nature that is not generally available, relates to the Issuer or its Financial Instruments, and would be likely to have a significant effect on price if it were generally available [P7]. The passages say this should be considered alongside s95(2) and Rule 7.2.1 [P1][P2].\n\n3. **If commercially sensitive details are withheld**, the entity must:\n   - make a statement that its material economic assumptions are commercially sensitive [P3];\n   - explain why the information is a trade secret or commercially sensitive (this is stated as \"should\") [P3]; and\n   - disclose enough information, which may be narrative rather than numerical where the numbers are sensitive, for investors to understand the methodology used to determine the factors and assumptions and the basis on which the Ore Reserves estimates are reported [P3].\n\n4. **Limits on withholding.** The entity must not claim information is commercially sensitive when it is not. For example, if it has not yet entered into any commercially sensitive contracts underpinning its commodity price, capital expenditure or operating expenditure assumptions, it would be difficult to justify withholding information about those assumptions [P10].\n\n5. **Production Targets and forecasts.** Where a Production Target or forecast financial information is disclosed, the entity must disclose all material economic assumptions. If it considers them commercially sensitive, it must instead give a statement to that effect and an explanation of the methodology used [P5][P4]. It must also disclose all other material assumptions [P5][P4]. If forecast commodity prices are used, it must state that they were arrived at on reasonable grounds [P5]. The Production Target must also show the proportions drawn from Probable and Proved Ore Reserves, from Indicated and Measured Mineral Resources, from Inferred Mineral Resources, and from any Exploration Target [P5]. The same commercial sensitivity considerations apply to Table 1 reporting under the JORC or SAMREC Codes [P8].\n\n6. **What investors must be able to assess.** Investors must be able to assess the Issuer's financial position and prospects and the nature of the Securities [P6]. For ore reserves, investors must be able to understand the methodology used and the basis for the Ore Reserves estimates, even where the underlying numbers are withheld [P3]. For Production Targets and forecasts, investors must have the material economic assumptions, or the statement and methodology explanation where those assumptions are commercially sensitive [P4][P5].",
+    "correct": true,
+    "judge": "The candidate covers the core Prospectus test (all information an investor would reasonably require), the listed assessment topics (assets, liabilities, financial position, profits, losses, prospects of Issuer and guarantor, and nature of Securities with their rights and liabilities), and the need to carefully consider disclosing commercially sensitive ore reserve information. Its extra points about withholding and Production Targets do not contradict the reference.",
+    "found_cited_rule": true,
+    "cited_rule_rank": 6
+   },
+   "vector": {
+    "answer": "The passages do not require the Mining Reporting Entity to publish commercially sensitive figures in every case, but they do not let it simply leave the topic out. If it considers its material economic assumptions commercially sensitive (for example, pricing or volumes under long-term contracts), it must state that they are commercially sensitive, explain the methodology used to determine them, and, where the Rule 11.6.1(1)(a) guidance is relied on, explain why the information is a trade secret or commercially sensitive [P2][P7]. It must also disclose enough information, possibly in narrative rather than numerical form where numbers are sensitive, for investors to understand that methodology and the basis on which Ore Reserves are reported [P7]. The FSRA expects a Mining Reporting Entity to disclose commercially sensitive information where needed to meet this Rule obligation [P1].\n\nWithholding is not a safe default. Before relying on it, the entity must carefully consider whether the information must be disclosed anyway under two other requirements. In a Prospectus, section 62(1) of the FSMR requires all information investors would reasonably require and expect to find for an informed investment decision [P1][P2]. Separately, sections 95(2) FSMR and Rule 7.2.1 require disclosure of information that, if generally available, would be likely to have a significant effect on the price of Financial Instruments [P1][P2]. The entity also must not label information commercially sensitive unless it is; if no commercially sensitive contracts underpin its price, capital expenditure or operating expenditure assumptions, that claim will be hard to justify [P8].\n\nFor Ore Reserves, any disclosure must be prepared under a Mining Reporting Standard and in line with MKT Chapter 11 [P10]. It must also include key information on mining (recovery/dilution) factors, metallurgical factors, cut-off parameters, study status, and relative accuracy/confidence [P9].\n\nThe Prospectus itself must contain, without limiting the general section 62 duty: the Summary (Rule 4.5.2); the Issuer information required in a Registration Statement (APP 1, paragraph A1.1); the Securities information required in a Securities Note (APP 1, paragraph A1.2); and a bold ADGM disclaimer on the front page in the prescribed form [P4]. For a Mining Reporting Entity, it must also include a Valuation Report on its Mineral Reserves and Ore Reserves, prepared by an independent expert under a Valuation Standard, with an effective date no more than 6 months before the Prospectus offer document is lodged [P5][P6]. The passages refer to APP 1 and the Valuation Standard but do not reproduce them, so their full contents cannot be confirmed from these passages.\n\nIn short, investors must be able to assess the methodology behind the material economic assumptions, the basis on which the Ore Reserves estimates are reported, the mining, metallurgical, cut-off and study-status factors above, and enough overall information to make an informed investment decision [P1][P2][P7][P9].",
+    "correct": false,
+    "judge": "The candidate covers the core: the Prospectus must contain all information investors would reasonably require and expect for an informed assessment (s.62), and sensitivity is not a safe reason to omit. However, it never states the specific topics the reference lists (assets and liabilities, financial position, profits and losses, prospects of the Issuer and any guarantor, and the nature, rights and liabilities of the Securities). Its closing 'what investors must assess' list is about methodology and Ore Reserves factors, which is not the reference's list.",
+    "found_cited_rule": false,
+    "found_citing_rule": true
+   }
+  }
+ ]
+}

@@ -175,3 +175,38 @@ On these citation-dependent questions the adaptive walk is 1 to 2 points below t
 uv run niyam eval run --split test --retrievers graph_adaptive,graph_hybrid_adaptive --tag test-answers-adaptive
 uv run niyam eval run --split test --retrievers graph_hybrid_adaptive_vec --tag test-answers-adaptive-vec
 ```
+
+## By rulebook
+
+Added by hand from [`test-by-rulebook.json`](../results/test-by-rulebook.json), written by `scripts/export_compare.py` from the same answer run as the first table (no new model call). Questions are grouped by the rulebook of their citing passage; "Doc N" marks a document with no short name in the corpus. Answer accuracy:
+
+| Rulebook | Questions | Vector RAG | BM25 | Hybrid | Graph | Graph, hybrid seeds |
+|---|---:|---:|---:|---:|---:|---:|
+| PRU | 116 | 66% | 69% | 68% | 85% | 84% |
+| MKT | 107 | 79% | 81% | 84% | 87% | 90% |
+| COBS | 70 | 76% | 71% | 80% | 89% | 86% |
+| MIR | 30 | 73% | 77% | 77% | 93% | 93% |
+| AML | 23 | 78% | 65% | 83% | 91% | 96% |
+| FEES | 22 | 64% | 73% | 73% | 86% | 77% |
+| Fund Passporting Rules | 20 | 40% | 75% | 70% | 100% | 95% |
+| Doc 34 | 17 | 65% | 82% | 82% | 88% | 94% |
+| Doc 19 | 16 | 69% | 88% | 81% | 88% | 94% |
+| GPM | 14 | 86% | 86% | 86% | 100% | 100% |
+| FUNDS | 10 | 80% | 80% | 70% | 90% | 90% |
+| CMC | 10 | 80% | 100% | 100% | 100% | 100% |
+| Doc 33 | 10 | 50% | 60% | 70% | 90% | 90% |
+| Doc 29 | 6 | 0% | 17% | 17% | 83% | 83% |
+| Confidentiality Policy | 5 | 80% | 40% | 80% | 80% | 80% |
+| Guidance on Continuous Disclosure | 5 | 80% | 80% | 60% | 100% | 100% |
+| Guidance on Mining | 4 | 0% | 25% | 0% | 100% | 100% |
+| Doc 39 | 4 | 25% | 50% | 50% | 100% | 50% |
+| IFR | 3 | 67% | 67% | 67% | 67% | 67% |
+| PIN | 3 | 67% | 33% | 100% | 100% | 100% |
+| CIB | 2 | 100% | 50% | 50% | 50% | 100% |
+| Bank Recovery and Resolution Regulations | 2 | 100% | 100% | 100% | 100% | 100% |
+| Doc 35 | 2 | 100% | 100% | 100% | 100% | 100% |
+| GEN | 1 | 100% | 0% | 0% | 100% | 100% |
+
+The graph pipeline has higher accuracy than vector RAG in 18 of the 24 rulebooks, the same in 5 and lower in 1 (CIB, 2 questions); against hybrid search it is higher in 17, the same in 7 and lower in none. 8 rulebooks have fewer than 5 questions, so one answer moves their percentage by 20 points or more: read the rows as a check that the gain is not confined to one rulebook, not as separate results.
+
+Paired on the 502 questions, the graph answers 114 questions correctly that vector RAG gets wrong and loses 19; against hybrid, 87 and 21.
