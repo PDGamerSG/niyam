@@ -1,175 +1,193 @@
 # Niyam
 
-**Compliance answers that follow the cross-references.**
+**Team Vulcan**
 
-Financial regulation is written as a web of rules that point at each other. "Subject to Rule 19.17.1", "as defined in Section 102(2)", "except where Chapter 4 applies". The passage that looks like the answer is often only half of it; the other half sits in the rule it cites. Vector search finds the first half. Niyam builds the regulation as a graph in [HydraDB](https://github.com/hydra-db/hydradb) with [SelfGraph](https://github.com/hydra-db/selfgraph), walks the citation, and answers with both rules, the path between them and the quoted source.
+- Pallab Das
+- Aditya Arnav
 
-*Niyam* (नियम) is the Hindi word for rule.
+Live link: [niyam.pallabdas.me](https://niyam.pallabdas.me/)
 
-**Live:** https://niyam.pallabdas.me (web app and API; the API is under `/api`, for example `/api/health`). The live service answers with the adaptive walk (`graph_adaptive`) by default; the other retrievers can be chosen per question. The vector-seeded retrievers run with keyword seeds there, because the instance does not build the dense index ([docs/DEPLOY.md](docs/DEPLOY.md)).
+<p align="center">
+  <img src="docs/images/hero.png" width="760"
+       alt="The Niyam home page: the headline &quot;The answer is often in the rule it cites.&quot;, a question box with three sample questions, and the citation graph of 13,015 ADGM rules with a walk from one rule to the rule it cites drawn in marigold">
+</p>
 
-## Who it is for
+Judges: start with [JUDGING.md](JUDGING.md) and run `scripts/verify.sh`.
 
-Compliance officers, regulatory lawyers and risk teams at banks, fintechs and asset managers. They answer questions like "may the customer still claim a refund after the deadline?" every day, and each wrong answer is a regulatory finding. See [docs/PLAN.md](docs/PLAN.md) for the market, the product plan and the research behind this choice.
+Niyam answers compliance questions about financial regulations, and it follows the cross-references to do it. Regulation is written as a web of rules that point at each other: "subject to Rule 19.17.1", "as defined in Section 102(2)". The passage that looks like the answer is often only half of it, and the other half sits in the rule it cites. Niyam finds the first rule, walks the citation to the second, and answers with both rules quoted and the path between them. It is built for compliance officers, regulatory lawyers and risk teams at banks, fintechs and asset managers, who answer questions like "may the customer still claim a refund after the deadline?" every day. *Niyam* (नियम) is the Hindi word for rule.
 
-## Benchmark
+The repository holds the Python service (the regulation graph builder, the retrievers, the answer step, the HTTP API and the command-line tool), the web app, the benchmark harness that reproduces every number below, and the Docker and Render files for the live deployment. On the 502 test questions of the public ObliQA-XRef benchmark, keyword search plus the citation walk finds both the citing and the cited rule in the top 10 for 96.4% of questions, against 72.3% for vector RAG and 79.7% for hybrid search ([full results](docs/RESULTS.md)).
 
-[ObliQA-XRef](https://huggingface.co/datasets/RegNLP/ObliQA-XRef) (RegNLP) is a public benchmark for citation-dependent regulatory question answering. Every question is anchored in a real source-to-target cross-reference between two passages of the Abu Dhabi Global Market (ADGM) financial regulations. The benchmark's judge marked the citing passage alone as insufficient for all 502 test questions, and the cited passage alone as insufficient for 480 of them.
+## Features
 
-| | |
-|---|---|
-| Documents | 40 ADGM regulatory documents, 13,015 passages |
-| Official split | train 3,993, dev 497, **test 502** |
-| Gold | reference answer and the source and target passage for every question |
-| Reported on | the official test split only; settings are tuned on dev |
+| Feature | What it does |
+| --- | --- |
+| Answers that follow citations | Ask a question in plain English and get an answer with every rule it used quoted, and the citation that joins them |
+| Answer checks | Each answer is checked for sentences no cited rule supports and for figures no cited rule holds, and the walk says which citations it kept or dropped and why |
+| Rule pages | Each rule shows what it cites, what depends on it up to three hops away, its obligations, its amendments, and its text as of any date |
+| Change impact report | If a rule changes, list the rules that depend on it, the obligations to re-check and what changed, as JSON or a Markdown memo |
+| Keystone and bridge rules | The Insight page ranks the rules a change would reach the furthest and the rules that join separate rulebooks |
+| Review trail | Approve or reject uncertain citation links, record whether a rule applies to the firm, and export an audit memo of any answer |
+| Indian languages | Ask and read answers in Hindi, Tamil, Bengali and other Indian languages |
+| Agent access | The regulation graph is served read-only to AI agents as an MCP server, over stdio or HTTP with a bearer token |
 
-Every pipeline reads the same 13,015 passages, returns the same number of passages (10) and uses the same answer model and prompt. Settings were chosen on dev; test was run afterwards.
-
-### Results on the official test split (502 questions)
-
-Both@10 is the share of questions where both the citing rule and the cited rule are in the top 10. For 480 of the 502 test questions the benchmark marks neither passage as sufficient on its own.
-
-| Pipeline | Both@10 | Recall@10 | Retrieval latency p50 |
-|---|---:|---:|---:|
-| Vector RAG (`bge-base-en-v1.5`) | 72.3% | 85.6% | 38.6 ms |
-| BM25 | 74.1% | 86.7% | 0.5 ms |
-| Hybrid (BM25 + vector, rank fusion) | 79.7% | 89.6% | 44.9 ms |
-| **Graph** (keyword seeds + citation walk in HydraDB, no vectors) | **96.4%** | **97.9%** | 24.8 ms |
-| **Graph with hybrid seeds** | **97.4%** | **98.6%** | 64.6 ms |
-
-**Matched controls.** The same seeds, with and without the graph walk:
-
-| Control | With the walk | Both@10 gain | Questions won / lost | McNemar p |
-|---|---|---:|---:|---:|
-| BM25 | Graph | +22.3 points | 114 / 2 | 1.6e-31 |
-| Hybrid | Graph with hybrid seeds | +17.7 points | 92 / 3 | 7.2e-24 |
-
-The graph is built from the corpus text only: 14,134 citation edges resolved from 10,793 citation mentions (91% resolved). The benchmark's gold pairs are never used to build it. Retrieval makes no paid API call for any pipeline.
-
-Full tables with confidence intervals, pair diagnostics and breakdowns: [docs/BENCHMARK.md](docs/BENCHMARK.md). The benchmark's reference answers are synthetic, not written by lawyers. Its judge marks every test answer as supported by the two passages; its separate, optional answer-validation stage is not marked as passed for the test rows.
-
-### Other questions on the same corpus, and the adaptive walk
-
-The plain citation walk is built for questions that depend on a cross-reference. On general obligation questions it costs recall, because walked passages take places in the top 10 that better keyword matches would have had. The adaptive walk (`graph_adaptive`) decides for each walked passage whether it earns its place, and says why.
-
-All gold passages in the top 10, on three RegNLP test sets over the same 13,015 passages (retrieval only):
-
-| Retriever | ObliQA-XRef, citation-dependent (502) | ObliQA, general (2,786) | ObliQA-MP, multi-passage (447) |
-|---|---:|---:|---:|
-| BM25 | 74.1% | 68.4% | 23.3% |
-| Hybrid | 79.7% | 71.1% | 25.3% |
-| Graph | **96.4%** | 63.0% | 16.6% |
-| Graph with hybrid seeds | **97.4%** | 65.2% | 18.1% |
-| **Graph, adaptive walk** | **95.4%** | **68.3%** | **23.7%** |
-| **Graph with hybrid seeds, adaptive walk** | **96.2%** | 70.5% | **25.7%** |
-| **Graph with hybrid seeds, adaptive walk with vector input** | **96.6%** | 70.9% | **25.7%** |
-
-- With keyword seeds, the adaptive walk keeps the citation win within one point and matches BM25 on the general sets.
-- With hybrid seeds, it keeps the citation win but is 0.5 points below hybrid on ObliQA (p = 0.017), because it reads keyword scores only. A variant that also reads the question's vector similarity (`graph_hybrid_adaptive_vec`, fitted on dev) closes most of that gap: 0.14 points below hybrid, not significant (p = 0.52), and 14 questions won to 3 lost against the keyword-only version (p = 0.013).
-- The settings were fitted on the development splits. The test sets were run once, afterwards.
-- It makes the same two HydraDB reads as the plain walk and adds about one millisecond.
-
-Method and full tables: [docs/ADAPTIVE.md](docs/ADAPTIVE.md), [docs/BENCHMARK-GENERAL.md](docs/BENCHMARK-GENERAL.md). Answer accuracy for the adaptive walk is in the next section.
-
-### Answer accuracy, cost and latency
-
-Every question was then answered by `claude-haiku-5-5` from the 10 retrieved passages, with one prompt for all pipelines, and graded against the benchmark's reference answer by `claude-sonnet-5-5`. The judge sees neither the pipeline nor the passages.
-
-| Pipeline | Answer accuracy | 95% interval |
-|---|---:|---|
-| Vector RAG | 69.9% | 65.7 to 73.9 |
-| BM25 | 73.3% | 69.3 to 76.9 |
-| Hybrid | 75.7% | 71.9 to 79.3 |
-| **Graph** | **88.8%** | 86.1 to 91.4 |
-| **Graph with hybrid seeds** | **88.6%** | 85.7 to 91.2 |
-| Graph, adaptive walk | 87.1% | 84.1 to 89.8 |
-| Graph with hybrid seeds, adaptive walk | 87.6% | 84.7 to 90.6 |
-| **Graph with hybrid seeds, adaptive walk with vector input** | **90.0%** | 87.4 to 92.6 |
-
-The adaptive walk ran later with the same model, prompt, judge and backend. On these citation-dependent questions it is 1.8 and 1.0 points below the plain walk, which is not significant (McNemar p = 0.24 and 0.58); it is built for the general question sets above. The variant that also reads vector similarity reached 90.0%, the highest of all pipelines, but its lead over the plain walk (1.2 points, p = 0.48) is within the run-to-run variation of the model and judge, which is not measured.
-
-Against vector RAG, the graph pipeline answers 114 questions correctly that vector RAG gets wrong, and loses 19. With the same seeds, the walk adds 15.5 points over BM25 (98 won, 20 lost) and 12.9 points over hybrid (88 won, 23 lost).
-
-| Per question, measured through the Anthropic API (hybrid pipeline, 502 questions) | |
-|---|---:|
-| Answer cost | $0.00067 |
-| Total latency, median | 4.0 s |
-| Total latency, 95th percentile | 6.6 s |
-
-Every pipeline sends the same number of passages in the same prompt, so cost per question is the same to within a few percent. The graph walk adds 25 ms of retrieval at the median and no model call. The accuracy run itself went through a command-line model backend whose per-call overhead makes its cost and latency columns unrepresentative; [docs/BENCHMARK.md](docs/BENCHMARK.md) explains which number came from where.
-
-## Run it
-
-```bash
-make setup      # Python 3.12 virtualenv
-cp .env.example .env   # add ANTHROPIC_API_KEY
-make eval       # downloads the data, starts HydraDB, builds the graph, reruns every number
-```
-
-`make eval-smoke` runs 25 questions first. `make api` serves the HTTP API. `make test` runs the unit tests without a database or a key.
-
-## What it does
-
-| For the compliance user | How | Built on |
-|---|---|---|
-| Ask a question, get an answer with the rules used and the citation path | `POST /ask`, `niyam ask` | graph retrieval in HydraDB |
-| See how two rules are connected | `GET /paths`, `niyam graph path` | HydraDB `algo.SPpaths` |
-| See how an answer's sources cite each other | `connections` in `/ask` | HydraDB `algo.MSpaths` |
-| If this rule changes, what depends on it, to three hops | `GET /passages/{pid}/dependents` | HydraDB `algo.SSpaths` |
-| The most-cited rules, and which rulebooks cite which | `GET /rules/most-cited`, `GET /documents/citations` | Cypher aggregates |
-| Keystone rules (a change reaches the most of the rulebook) and bridge rules (they join separate parts) | `GET /rules/centrality`, the Insight page | HydraDB `gds.pageRank`, `gds.betweenness` and `algo.degree` on a citation-only edge type |
-| The source record behind every citation link | `GET /citations/{from}/{to}` | SelfGraph relation evidence |
-| Approve or reject an uncertain link, with a review trail | `POST /citations/{from}/{to}/review` | SelfGraph certification and decisions |
-| Every "must" in a passage as a record: actor, action, condition, deadline | `POST /passages/{pid}/obligations` | LLM extraction into SelfGraph entities, quotes verified |
-| A rule is amended: history, the text as of a date, what changed | `POST /amendments`, `/history`, `/as-of`, `/changes` | SelfGraph versioned facts, supersede, `diff` |
-| The rule as the firm knew it on a past date | `GET /passages/{pid}/replay` | SelfGraph effective time and knowledge time |
-| A check on every answer: unsupported sentences and invented figures | `citation_check` in `/ask` | SelfGraph `check_citations` plus a strict figure check |
-| Which graph state produced this answer | `graph_bookmark` in `/ask` | HydraDB bookmarks and consistency modes |
-| Every HydraDB read behind an answer, with its time, rows and bookmark | `graph_reads` and `request_id` in `/ask` | Bolt transaction metadata `hydradb.correlation_id` and `hydradb.caller.step` |
-| A warning when the question names something the corpus does not contain | `coverage` in `/ask` | the corpus vocabulary, no threshold |
-| Which citations the adaptive walk kept or dropped, and why | `walk` in `/ask` | the walk's scorer over HydraDB citation reads |
-| A change impact report: dependents, obligations to re-check, changes, as JSON or a Markdown memo | `GET /passages/{pid}/impact-report` | HydraDB `algo.SSpaths`, SelfGraph obligations, reviews and `diff` |
-| An audit memo of an answer, with each citation's review status | "Export audit memo" in the web app | `/ask` plus `GET /citations/{from}/{to}` |
-| Ask and read in Hindi, Tamil, Bengali and other Indian languages | `language` in `/ask` | Sarvam |
-| The regulation graph as a tool for an agent | `make mcp` | SelfGraph MCP server, read-only |
-| The same tools over HTTP, with a bearer token | `make mcp-http` | SelfGraph MCP streamable HTTP transport |
-| The citation graph as a file | `niyam graph export` | HydraDB HTTP NDJSON streaming |
-| Health of the graph and the database | `GET /health`, `niyam trust readiness` | HydraDB `/readyz` and `/metrics`, SelfGraph readiness lint |
-
-Details: [docs/API.md](docs/API.md), [docs/HYDRADB.md](docs/HYDRADB.md), [docs/CENTRALITY.md](docs/CENTRALITY.md), [docs/TRUST.md](docs/TRUST.md), [docs/GRAPH.md](docs/GRAPH.md).
-
-### Web app
-
-```bash
-make web        # build web/ once; `make api` then serves it at http://localhost:8080
-make web-dev    # or: hot reload on http://localhost:5180, next to `make api`
-```
-
-The web app asks questions and shows the answer beside the rules it cites, with the citation that joins them. Each answer shows the HydraDB reads behind it, the walk's decisions, the answer check and an audit memo export; each rule page offers a change impact report. The Insight page ranks keystone and bridge rules. It also opens any rule with what it cites and what cites it, lists amendments, and shows the benchmark. The home page draws the whole corpus: 13,015 passages and 14,134 citations. The app calls the API under `/api`. With the API stopped, the recorded test-set answers still open. `make web-data` rebuilds its data files (graph, benchmark, examples) from `data/` and `results/`.
+The full list, with the route or command behind each capability, is in [docs/CAPABILITIES.md](docs/CAPABILITIES.md).
 
 ## How it works
 
-1. **Text to graph.** Each passage becomes a node. SelfGraph writes the document hierarchy (`PART_OF`), every resolved citation (`REFERS_TO`, with the citing phrase kept as evidence) and defined terms (`DEFINES`, `USES_TERM`) into HydraDB.
-2. **Seed.** Keyword search finds passages that look like the question.
-3. **Walk.** From each seed, follow `REFERS_TO` edges in HydraDB to the rules it depends on.
-4. **Answer.** The model answers from the seed passages and the cited passages, and returns the path and the quoted sources.
-5. **Facts that change.** A new circular supersedes an older rule. The graph keeps both versions, returns the text of a rule as of any date and lists what changed. `/ask` itself answers from the current corpus; dated text is read through the history routes.
+A question goes from the web app to the API, which finds seed rules by keyword search and walks their citations in HydraDB before the answer model writes the answer.
 
-## Layout
+```mermaid
+flowchart TB
+  user["Compliance user<br/>browser"]
+  subgraph svc["Niyam service · FastAPI, src/niyam"]
+    direction LR
+    web["Web app<br/>web/, served from web/dist"] --> api["HTTP API<br/>src/niyam/api"]
+    api --> seed["Seed search<br/>src/niyam/retrieve, BM25"]
+    api --> walk["Citation walk<br/>src/niyam/graph"]
+    api --> check["Answer checks<br/>src/niyam/trust"]
+  end
+  db[("HydraDB<br/>13,015 passages, 14,134 citations")]
+  build["Graph build<br/>niyam graph build, SelfGraph"]
+  corpus["ADGM corpus<br/>ObliQA-XRef download"]
+  llm["Anthropic API<br/>answer model"]
+  sarvam["Sarvam API<br/>Indian-language translation"]
 
+  user --> web
+  walk --> db
+  api --> llm
+  api -.-> sarvam
+  corpus --> build --> db
 ```
-src/niyam/data       pinned benchmark download and loaders
-src/niyam/graph      citation resolver, SelfGraph schema, HydraDB build, graph retriever
-src/niyam/retrieve   BM25, vector RAG baseline, hybrid
-src/niyam/answer     LLM client, answer prompt, judge
-src/niyam/eval       metrics, runner, report
-src/niyam/api        HTTP API
-src/niyam/i18n       Indian-language questions and answers (Sarvam)
-src/niyam/temporal   versions, as-of queries, what changed, replay
-src/niyam/trust      evidence, reviewed citations, obligations, answer checks
-web/                 the web app (Vite, React, shadcn/ui)
+
+Before any question is asked, `niyam graph build` turns the ADGM corpus into a graph in HydraDB through SelfGraph: each passage is a node, every resolved citation is a `REFERS_TO` edge with the citing phrase kept as evidence, and the document hierarchy and defined terms are edges too. When a question arrives, keyword search picks seed rules, the walk follows `REFERS_TO` edges in HydraDB to the rules they depend on, and the adaptive walk keeps a cited rule only when it is likely to help. The answer model writes the answer from those rules, and the trust layer checks every sentence and figure against them before the response goes back with the citation path and the HydraDB reads behind it. Questions in Indian languages are translated through Sarvam on the way in and out (dashed, because it runs only when `SARVAM_API_KEY` is set). [The architecture notes](docs/ARCHITECTURE.md) have the component diagram, the request sequence, the data model and the deployment.
+
+## Screenshots
+
+Taken from the live site at 1440 × 900 in Chromium, light theme, with Playwright.
+
+<p align="center">
+  <img src="docs/images/answer.png" width="860"
+       alt="The Ask page with a recorded test question about records an Applicant must hand over. The retriever list is on the left, and the graph view shows the walk from MKT 2.4.7, found by search, to MKT 2.4.8, reached by the walk">
+  <br><em>Ask: the answer's rules in the full graph, and the walk from the rule search found to the rule it cites.</em>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/insight.png"
+         alt="The Insight page: keystone rules ranked by PageRank over the citation graph, with FSMR Schedule 1 first, and the top 20 rules marked in the graph"></td>
+    <td width="50%"><img src="docs/images/benchmark.png"
+         alt="The Benchmark page: bars for both rules in the top 10, from 72.3% for vector search to 97.4% for the graph with hybrid seeds"></td>
+  </tr>
+  <tr>
+    <td><em>Insight: keystone rules from HydraDB PageRank and betweenness.</em></td>
+    <td><em>Benchmark: both rules in the top 10, with 95% intervals.</em></td>
+  </tr>
+</table>
+
+## Results
+
+On the official test split of [ObliQA-XRef](https://huggingface.co/datasets/RegNLP/ObliQA-XRef) (502 questions, 13,015 ADGM passages), every pipeline reads the same passages, returns 10, and uses the same answer model and prompt. Settings were tuned on the dev split and the test split was run once afterwards.
+
+| Pipeline | Both rules in top 10 | Answer accuracy | Retrieval latency p50 |
+| --- | ---: | ---: | ---: |
+| Vector RAG (`bge-base-en-v1.5`) | 72.3% | 69.9% | 38.6 ms |
+| BM25 | 74.1% | 73.3% | 0.5 ms |
+| Hybrid (BM25 + vector, rank fusion) | 79.7% | 75.7% | 44.9 ms |
+| Graph (keyword seeds + citation walk in HydraDB) | 96.4% | 88.8% | 24.8 ms |
+| Graph with hybrid seeds | 97.4% | 88.6% | 64.6 ms |
+
+With the same seeds, the walk adds 22.3 points over BM25 (114 questions won, 2 lost, McNemar p = 1.6e-31). Answers were written by `claude-haiku-5-5` and graded against the reference answer by `claude-sonnet-5-5`. The adaptive walk, the general question sets, confidence intervals and the cost per question are in [docs/RESULTS.md](docs/RESULTS.md), [docs/BENCHMARK.md](docs/BENCHMARK.md) and [docs/ADAPTIVE.md](docs/ADAPTIVE.md).
+
+## Tech stack
+
+| Component | Purpose | License |
+| --- | --- | --- |
+| [HydraDB](https://github.com/hydra-db/hydradb) 0.5.0 | Graph database: stores the regulation graph, runs the citation walk, path queries, PageRank and betweenness | Elastic License 2.0 |
+| [SelfGraph](https://github.com/hydra-db/selfgraph) 0.3 | Writes the graph into HydraDB with a strict schema; relation evidence, reviews, versioned facts, the MCP server | Apache-2.0 |
+| Python 3.12, FastAPI, Uvicorn, Typer | HTTP API and the `niyam` command-line tool | MIT, BSD-3-Clause |
+| Neo4j Python driver | Bolt connection to HydraDB | Apache-2.0 |
+| bm25s, FastEmbed (`BAAI/bge-base-en-v1.5`) | Keyword search and the local vector baseline, no paid API | MIT, Apache-2.0 |
+| Anthropic Python SDK | The answer model and the benchmark judge | Apache-2.0 |
+| Kùzu | Embedded store for rule history in tests and the offline demo | MIT |
+| Sarvam API | Translation for questions and answers in Indian languages | Commercial API |
+| React 19, Vite, Tailwind CSS 4, shadcn/ui on Base UI, Recharts | The web app | MIT |
+| Docker, Render | The live deployment: HydraDB and the API in one container with a persistent disk | Tooling and hosting |
+
+## Quick start
+
+You need Python 3.12 with [uv](https://docs.astral.sh/uv/), Docker for HydraDB, and Node 22 with pnpm 10 for the web app. If a step fails, see [the troubleshooting guide](docs/TROUBLESHOOTING.md).
+
+```bash
+git clone https://github.com/PDGamerSG/niyam.git
+cd niyam
+make setup                 # Python 3.12 virtualenv with the dev extras
+cp .env.example .env       # then set ANTHROPIC_API_KEY, see docs/CONFIGURATION.md
+make graph                 # download the pinned corpus, start HydraDB, build the graph
+make web                   # build the web app once
+make api                   # http://localhost:8080, the web app and the API
 ```
 
-## Licence
+`make eval` runs the benchmark on the test split (it needs a model backend and Docker; see [docs/BENCHMARK.md](docs/BENCHMARK.md#how-to-reproduce)), and `make eval-smoke` runs 25 questions first. `make trust-demo` shows rule history and audit replay on an embedded graph with no server and no key. `make mcp` serves the graph to MCP clients. `make web-dev` runs the web app with hot reload on http://localhost:5180 next to `make api`.
 
-Apache-2.0. The ADGM regulations and the ObliQA-XRef benchmark belong to their owners and are downloaded from the benchmark's own hosting, not redistributed here.
+### Checks
+
+Run every check with one command: `scripts/verify.sh`. Or one at a time:
+
+```bash
+make lint                          # ruff on src and tests
+make test                          # pytest, no database or key needed
+cd web && pnpm lint && pnpm build  # ESLint, TypeScript and the Vite build
+docker build -t niyam .            # the API image with the web app inside
+```
+
+The `ci` workflow in `.github/workflows/ci.yml` runs these on every pull request and push to `main`: the `test` job runs ruff and pytest, the `web` job runs ESLint and the build, and the `docker` job builds the image, starts it with `.env.example` and polls `/health`.
+
+### Deploy
+
+The live site runs on Render from `render.yaml`: one web service built from `deploy/single.Dockerfile`, with HydraDB and the API in one container and the graph on a 10 GB persistent disk. `autoDeploy` is on, so Render redeploys on every push to the branch the blueprint is connected to. Set `ANTHROPIC_API_KEY` (and `SARVAM_API_KEY` for Indian languages) in the Render dashboard; the HydraDB token and the write-route key are generated by Render. Steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Repository map
+
+| Path | What it holds |
+| --- | --- |
+| `src/niyam/data` | Pinned, hash-checked benchmark download and loaders |
+| `src/niyam/graph` | Citation resolver, SelfGraph schema, HydraDB build, graph retriever, adaptive walk, centrality |
+| `src/niyam/retrieve` | BM25, vector RAG baseline and hybrid search |
+| `src/niyam/answer` | LLM client, answer prompt, judge and price table |
+| `src/niyam/eval` | Metrics, benchmark runner and reports |
+| `src/niyam/api` | FastAPI app, routes, schemas and write-route security |
+| `src/niyam/trust` | Citation evidence, reviews, obligations and answer checks |
+| `src/niyam/temporal` | Rule versions, as-of queries, what changed and replay |
+| `src/niyam/i18n` | Indian-language questions and answers through Sarvam |
+| `web/` | The web app (Vite, React, shadcn/ui) |
+| `tests/` | 346 pytest tests, run without HydraDB or an API key |
+| `results/` | Committed benchmark results that the docs and the web app read |
+| `scripts/` | Web data export, adaptive walk fitting, measurement scripts, `verify.sh` |
+| `deploy/`, `Dockerfile`, `docker-compose.yml`, `render.yaml` | Local HydraDB, the API image and the Render deployment |
+| `docs/` | Architecture, benchmark, API and operations docs |
+
+## Documentation
+
+- [Judge guide](JUDGING.md): each scoring area mapped to a command, a file and the expected result.
+- [Docs index](docs/README.md): every doc in `docs/` with one line on what it covers.
+- [Architecture](docs/ARCHITECTURE.md): how the parts fit together, the request flow, the data model and the deployment.
+- [Configuration](docs/CONFIGURATION.md): every environment variable, its default, and what reads it.
+- [User guide](docs/user-guide.md): each page of the web app and what it does.
+- [Troubleshooting](docs/TROUBLESHOOTING.md): setup and deploy problems and their fixes.
+- [Benchmark results](docs/RESULTS.md), [API reference](docs/API.md), [HydraDB reads](docs/HYDRADB.md), [trust features](docs/TRUST.md), [plan](docs/PLAN.md) and [roadmap](docs/ROADMAP.md).
+
+## Known limits
+
+- Only one regulator is ingested: the 40 ADGM rulebooks from the benchmark.
+- 975 of 10,793 citation mentions (9%) are not resolved to a rule, so the walk cannot follow them.
+- The plain citation walk costs recall on questions that do not depend on a citation (ObliQA-MP: 16.6% against 23.3% for BM25). The adaptive walk removes most of that loss, and the live service uses it by default.
+- The live instance has one CPU and does not build the vector index, so the vector-seeded retrievers run with keyword seeds there and the response says so.
+- `/ask` answers from the current corpus. Dated text is read through the history routes, and an amendment does not recompute a rule's citation edges.
+- One shared key protects the write routes. There are no user accounts, and reviewer names are free text.
+- The benchmark's reference answers are synthetic, not written by lawyers, and the run-to-run variation of the answer model and judge is not measured.
+- Answers are research output, not legal advice.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and the [third-party notices](THIRD_PARTY_NOTICES.md). The ADGM regulations and the ObliQA-XRef benchmark belong to their owners and are downloaded from the benchmark's own hosting, not redistributed here.

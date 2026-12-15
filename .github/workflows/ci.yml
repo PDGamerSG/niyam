@@ -6,6 +6,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -13,3 +14,42 @@ jobs:
       - run: uv pip install -e ".[dev]"
       - run: uv run ruff check src tests
       - run: uv run pytest
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.18.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck and build
+        run: pnpm build
+
+  docker:
+    name: Docker image builds and serves /health
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t niyam:ci .
+      - name: Run with the example environment and check /health
+        run: |
+          docker run -d --name niyam --env-file .env.example -p 8080:8080 niyam:ci
+          for _ in $(seq 1 90); do
+            curl -sf http://localhost:8080/health && exit 0
+            sleep 2
+          done
+          docker logs niyam
+          exit 1
